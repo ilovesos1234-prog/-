@@ -18,7 +18,8 @@ const BOOKCSS = fs.readFileSync(path.join(CD, 'book.css'), 'utf8');
 const m = sk.meta;
 const tex = (s) => String(s).replace(/\$([^$]+)\$/g, (_, x) => { try { return katex.renderToString(x, { throwOnError: true, strict: false }); } catch (e) { texErr++; console.error('KaTeX:', x, e.message); return x; } });
 // $ 없는 한 줄 메모의 x^{2n}, a_n 같은 표기를 위·아래 첨자로
-const pretty = (t) => String(t)
+const escH = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const pretty = (t) => escH(t)
   .replace(/([A-Za-z0-9)□])\^\{([^}]+)\}/g, '$1<sup>$2</sup>')
   .replace(/([A-Za-z0-9)□])\^\(([^)]+)\)/g, '$1<sup>$2</sup>')
   .replace(/([A-Za-z0-9)□])\^([A-Za-z0-9]+)/g, '$1<sup>$2</sup>')
@@ -57,7 +58,7 @@ const card = (r) => {
 <span class="src">채수학 개념서 문제편 · ${bookName(c.book)} · p.${c.page} · ${c.step.split(' ').slice(0, 2).join(' ')} · ${c.no}번</span></div>
 <div class="book">${CH[h.id]}</div>${h.note ? `<div class="note">💬 ${h.note.includes('$') ? tex(h.note) : pretty(h.note)}</div>` : ''}</div>`;
   }).join('');
-  return `<section class="card"><div class="ch"><span class="qno">${q.n}번</span><span class="unit">${q.unit} › ${q.sub}</span><span class="pt">${q.type === '서' ? '서술형 · ' : ''}${q.pt}점</span></div>
+  return `<section class="card"><div class="ch"><span class="qno">${q.n}번</span><span class="unit">${escH(q.unit)} › ${escH(q.sub)}</span><span class="pt">${q.type === '서' ? '서술형 · ' : ''}${q.pt}점</span></div>
 <div class="two"><div class="exam"><div class="lab">학교 시험</div><div class="qq">${tex(q.q)}</div>${imgOf(q)}${ch}</div>
 <div class="ours"><div class="lab">채수학 교재</div>${right}</div></div></section>`;
 };
