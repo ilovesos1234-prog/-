@@ -257,3 +257,4 @@ n1p04 c8fb3c7e+c028b3ed+(this) 15곳 OK (new cloud session; corpus rebuilt from 
 n1p05 d23b4819+9dfc3e7a+(this) 15곳 OK. 중1 2중간 75/114
 n1p06 15곳 OK. 이산중은 내용이 중2-2 → 코퍼스에 중2-2 Ⅳ 도형의성질 추가(중1 id 그대로) + myfin_n2.py. 월평중에서 구매자 표시 발견·제거. 중1 2중간 90/114
 n1p07 15곳 OK. 중1 2중간 105/114
+n1p08 9곳 OK. 중1 2중간 114/114 DONE
