@@ -253,3 +253,4 @@ launched n1p01 n1p02 g3j01 (g3k01 = 2024 exams, skipped: out of scope)
 g3j01 72fcf5a 3곳 OK — 고3 1중간 3/3 DONE; launched n1p03
 n1p01 d34075f 15곳 OK; disk ~1.0G — no new launches
 n1p02 d7ad44d 15곳 OK; only n1p03 running
+n1p04 c8fb3c7e+c028b3ed+(this) 15곳 OK (new cloud session; corpus rebuilt from 중1 books only, ids differ from old corpus). 중1 2중간 60/114
