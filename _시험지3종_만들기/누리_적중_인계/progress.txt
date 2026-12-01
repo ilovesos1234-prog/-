@@ -1,0 +1,250 @@
+launched: b01 b02 b03 b04
+launched: b05
+launched: b06
+launched: b07
+done: b01; launched: b08
+done: b02; launched: b09
+launched: b10
+done: b04; launched: b11
+done: b03; launched: b12
+done: b05; launched: b13
+done: b06; launched: b14
+done: b07; launched: b15
+done: b08; launched: b16
+done: b09; launched: b17
+done: b12; launched: b18
+done: b10; launched: b19
+done: b11; launched: b20
+done: b13; launched: b21
+done: b16; launched: b22
+done: b15; launched: b23
+done: b14; launched: b24
+done: b17; launched: b25
+done: b19; launched: b26
+done: b18; launched: b27
+done: b20; launched: b28
+done: b21; launched: b29
+done: b22; launched: b30
+done: b23; launched: b31
+done: b24; launched: b32
+done: b26; launched: b33
+done: b27; launched: b34
+done: b25; launched: b35
+done: b28; launched: b36
+done: b29; launched: b37
+done: b30; launched: b38
+done: b32; launched: b39
+done: b35; launched: b40
+done: b31 b34; launched: b41 b42
+done: b33; launched: b43
+done: b36; launched: b44
+done: b37; launched: b45
+done: b38; launched: b46
+done: b39
+done: b42
+done: b43
+done: b40
+done: b41
+done: b44
+done: b45
+done: b46 — 4번 완료
+h04 done
+h03 done
+h05 done
+h02 done
+h01 done — 2026 고1 중간 25개 완료
+k02 done
+k03 done
+k01 done — 고1 기말 18 완료
+jeok: launched j01-j06; pending j07-j12
+j12 done
+j02 done (e59ca02)
+j03 done (85a45a3)
+j06 done (7d623c3)
+j04 j07 done
+j08 done (3522641)
+j05 done (31281f8)
+j01 done (9cc59c1)
+j11 done (fb6fc40)
+j09 done (5d3c04e)
+j10 done (1ce2ff7) — 적중리포트 113 완료
+m04 m09 done
+m08 done (c56899e)
+m01 done (63fccf9)
+m05 done (1fbbcca)
+m13 done (9fc068e); 원화여고 고2 두 폴더 같은 시험(수학과제 탐구)
+m03 done (cf66d9b)
+m02 m06 m10 done
+m12 done (fdea4c7)
+m11 done (ed15803)
+m07 done (0e1f61e) — 적중 13묶음 완료
+nuri: 중3 1기말 21 batches (n3k01-21); launched 01-05
+n3k04 done f7ceb07; launched n3k06
+n3k01 done ae15cbb; launched n3k07
+n3k03 done ad152fc; launched n3k08
+n3k06 done 98a8ef5; launched n3k09
+n3k05 done f1158b9; launched n3k10
+n3k08 done d2d7d66; launched n3k11; brief quality note added
+n3k07 done a82d7dc; launched n3k12
+n3k02 done 58c6482; launched n3k13
+n3k09 done d949dbc; launched n3k14
+n3k12 done cad82c2; launched n3k15
+n3k11 done 1b82498; launched n3k16
+n3k10 done 8b3b60a; launched n3k17
+n3k14 done 9d86781; launched n3k18
+n3k13 done a6768ba; launched n3k19
+n3k16 done 1c41a56; launched n3k20
+n3k15 done 2c7fb51; launched n3k21 (last of 중3 1기말)
+TODO cleanup: 서술형 안내 잔여(양산여중12,봉서중16,송례중25-26,석촌중20,22,수완하나중23,신창중22,거제여중18,서연중16), 안천중26 <편집팀 (n3k14 says fixed?), 초기 묶음 적중 높음 재점검(n3k01-09)
+n3k17 done 747460e; next 칸 batches made (g1k/g1j/n2k)
+n3k20 done 1bdaaa9 (high: 칠곡중95,태랑중91,포산중89,풍무중88); launched g1k02
+n3k18 done e91a19f; launched g1k03
+n3k19 done 80c0882; launched g1k04
+n3k21 done 93143c1 — 중3 1기말 칸 완료
+구글방: 누리 2941 전부 업로드 완료. 고1 1학기 중간 g1j batches were made at 256 — regenerate before launching. 중2 1/2학기 중간 now complete.
+g1k01 done 0ee76a8; launched g1k06
+g1k04 done 954653f; launched g1k07
+g1k02 done c7068d5; launched g1k08
+g1k03 done 51e100a; launched g1k09
+g1k05 done c2657ef; launched g1k10
+g1k06 done 73975c0; launched g1k11
+g1k07 done 2901ae8; launched g1k12
+g1k08 done ab7d6f2; launched g1k13
+g1k09 done 4596530; blog_report escape fix f01ccda; TODO sweep rebuild reports whose match note has '<'; launched g1k14
+g1k10 done f771582; launched g1k15
+g1k11 done 564569b; launched g1k16
+g1k12 done f4016bc; launched g1k17
+g1k13 done 8fef459; launched g1k18
+g1k14 done 56d6b2c; launched g1k19
+g1k15 done add40ca; launched g1k20
+g1k16 done 1a92574; launched g1k21 (last 고1 1기말)
+g1k21 done 3a1d5ee; g1j batches regenerated; launched g1j01
+mkn.py: per-PDF batches, skip 2026
+g1k17 done 09214a1; launched g1j01,g1j02
+g1k18 done bdf4d11; launched g1j03
+g1k20 done ac75346 (홍대부여/홍대부여고 split exam); launched g1j04
+g1k19 done 19bc760 — 고1 1기말 칸 302/302; launched g1j05
+g1j02 done 6216104; launched g1j06
+g1j01 done 555bf88; launched g1j07
+중3 재점검 done eb99a89 (211 rebuilt); launched g1j08
+g1j03 done 0c3020e; launched g1j09
+g1j05 done a8b02a9; launched g1j10
+g1j04 done 7cd8802; launched g1j11
+g1j06 done 9d22971; launched g1j12
+g1j08 done 279314d; launched g1j13
+g1j07 done bc6b157; launched g1j14
+g1j09 done 72e2da3; launched g1j15
+g1j10 done cb15d71; launched g1j16
+g1j12 done 23f7b53; launched g1j17 (last g1j)
+g1j11 done 9a534b2; TODO sweep: clipchk2/fixtop on ALL earlier batches (top-clipped formulas); next 칸 중2 1기말
+g1j14 done 17acae9; launched n2k02
+g1j13 done b73d34e; launched n2k03
+g1j15 done 3429a2a; launched n2k04
+g1j16 done 8b4daf7; launched n2k05
+g1j17 done 33beb52 — 고1 1중간 250/250; launched n2k06
+n2k02 done 81c91fa (avg ~80%); launched n2k07
+n2k04 done e37c44f; launched n2k08
+n2k01 done 2470d09; launched n2k09
+n2k03 done eab3f51; launched n2k10
+n2k05 done 781ad4d; launched n2k11
+n2k06 eeff37e 15곳 252/340 (74%)
+launched n2k12
+n2k07 a8efbeb 15곳 OK (59-79%); launched n2k13
+n2k09 c65a9ce 15곳 OK (~61%); launched n2k14
+n2k10 724bc6f 15곳 OK (59-80%); launched n2k15
+n2k08 6c39237 15곳 OK; launched n2k16
+n2k11 64379f9 15곳 OK 236/326 (72%); launched n2k17
+n2k15 062a2f7 15곳 OK (62-83%, trimmed to rate - pre-rule); launched n2k18 (last)
+n2k12 2f1b6ef 15곳 OK 233/323 (72%)
+n2k13 46662e7 15곳 OK (74-90%); n3j batches made (257, 18); launched n3j01 n3j02
+n2k14 bff97db 15곳 OK; launched n3j03
+n2k18 f8b6771 5곳 OK; launched n3j04
+n2k16 903c345 15곳 OK; launched n3j05
+n2k17 5158487 15곳 OK (~84%). 중2 1기말 260/260 DONE, 깃허브2 notified; launched n3j06
+n3j01 68979fd 15곳 OK (70-95%); launched n3j07
+n3j02 8ddaece 15곳 OK (75-93%); n3j03 b2a71ee 15곳 OK; disk cleanup (school_out old pdfs, pg dirs) → 3.2G free; launched n3j08 n3j09
+n3j04 dd0d521 15곳 OK 311/339 (92%) — high, recheck sample later; launched n3j10
+n3j05 f391c46 15곳 OK; launched n3j11
+n3j06 519c9cb 15곳 OK (80-92% several); launched n3j12
+n3j09 db44607 15곳 OK (73-100%, 성산 20/20); launched n3j13
+n3j08 031ea0f 15곳 OK 297/337 (88%); launched n3j14
+n3j10 779c8dd 15곳 OK (74-93%); launched n3j15
+n3j07 538d593 15곳 OK (79-94%); nuri_parse leak fixed in common; launched n3j16
+n3j12 07a30fb 15곳 OK; launched n3j17
+n3j11 a28befa 15곳 OK; launched n3j18 (last of 중3 1중간)
+n3j14 60a6cce 15곳 OK (월배·은행 100%)
+g2j batches made (219, 15); launched g2j01
+n3j13 04fbfb2 15곳 OK (용곡 22/23); launched g2j02
+n3j18 80ac786 2곳 OK; launched g2j03
+n3j15 ba4948a 15곳 OK; deleted old relayout/b0-b2 html (1.1G)
+n3j17 51a3d37 15곳 OK 274/336 (82%); launched g2j05
+n3j16 3a61f08 15곳 OK. 중3 1중간 257/257 DONE, 깃허브2 notified; launched g2j06
+g2j02 29a69b4 15곳 OK; 경신고 대수 total 200 -> asked to recheck
+g2j02 fix 69e1a54 경신고 대수 total 125 (1-20=100 printed + 서답형 25)
+g2j03 807fc61 15곳 OK; launched g2j08
+g2j04 646d372 15곳 OK; launched g2j09
+g2j01 03cfd4a 15곳 OK 185/296 (62%); launched g2j10
+g2j05 d6664f1 15곳 OK; launched g2j11
+g2j06 2adb0fc 15곳 OK; launched g2j12
+g2j07 266bf51+d6089ef 15곳 OK; 동북고 Q5 garbled word redrawn as 'college' (guess) -> review; launched g2j13
+g2j08 fe69943 15곳 OK (사우고 = 2학기 content); 'col≤≥'=college is a glyph mapping (le/ge), not a guess; launched g2j14
+g2j09 c854880 15곳 OK; launched g2j15 (last)
+g2j11 36cfb5a 15곳 OK (연수여고 Q20 [1.5점] kept - maybe typo for 5)
+n2j batches made; launched n2j01
+g2j10 f6e5afa 15곳 OK; launched n2j02
+g2j12 85c71ef 15곳 OK; launched n2j03
+g2j15 5e8a6e9 9곳 OK; launched n2j04
+g2j13 012af89 15곳 OK (중동고 4/19, 진선여 6/18 low - missing figures); launched n2j05
+g2j14 ad38b0e 15곳 OK. 고2 1중간 219/219 DONE, 깃허브2 notified; launched n2j06
+n2j01 68958d6 15곳 OK 283/316 (90%; 갈뫼 20/20, 경운 13/13); cleanup → 3.0G; launched n2j07
+n2j03 1c20521 15곳 OK (덕화 20/20, 나래 24/25); launched n2j08
+n2j02 fdc02f3 15곳 OK; launched n2j09
+n2j04 972686b 15곳 OK (85-95% many); launched n2j10
+n2j05 63c44ee 15곳 OK (~85%, 서중 11/11); launched n2j11
+n2j06 3969cff 15곳 OK 300/322 (93%; 석천·성산 100%); launched n2j12 + reviewer
+REVIEW of 5 100% exams: 143 hits, 0 drops, 2 일치→유사 — rates genuine
+n2j07 f12cd7c 15곳 OK; launched n2j13
+n2j08 8c3babf 15곳 OK 295/335 (88%); launched n2j14
+n2j10 47cc15e 15곳 OK; launched n2j15 (last)
+n2j11 23e0b07 15곳 OK
+n2p batches made; launched n2p01
+n2j09 29140c7 15곳 OK (영남삼육중 printed total 200 kept); launched n2p02
+n2j15 15692ab 2곳 OK; launched n2p03
+n2j12 978b041 15곳 OK; launched n2p04
+n2j14 592b14f 15곳 OK (하남 22/22); launched n2p05
+n2j13 c130cb0 15곳 OK. 중2 1중간 212/212 DONE, 깃허브2 notified; launched n2p06
+n2p01 6b7ab5b 15곳 OK (50-85%); launched n2p07
+disk cleanup: build/ + finished w_* temp images & clean pdfs
+n2p02 8272cda 15곳 OK; launched n2p08
+n2p03 546ed20 15곳 OK; WS/build/node_modules restored (katex, fonts) after my cleanup mistake; launched n2p09
+n2p05 f4671bf 15곳 OK (방교중 Q22 printed [1점] → 14 guess); launched n2p10
+n2p04 5f4b15b 15곳 OK; launched n2p11
+n2p06 aa38e9b 15곳 OK; launched n2p12
+n2p07 a4c2f6f 15곳 OK; launched n2p13 (last)
+n2p09 44a77d2 15곳 OK (월계 4/17 low)
+g2k batches made; launched g2k01
+n2p08 afd7d8b+8475252 15곳 OK; launched g2k02
+n2p11 095757e 15곳 OK; launched g2k03
+n2p13 0cdf490 6곳 OK; launched g2k04
+n2p10 98edfb3 15곳 OK (blank marks shown as ?점); launched g2k05
+g2k02 3991584 15곳 OK; launched g2k06
+g2k01 76a82a9 15곳 OK; launched g2k07
+g2k03 d730547 15곳 OK; launched g2k08
+n2p12 21802c2 15곳 OK. 중2 2중간 186/186 DONE, 깃허브2 notified; launched g2k09 (last of 고2 1기말)
+g2k04 653dfa6 15곳 OK
+n3p batches made; launched n3p01
+g2k09 64d8fcb 6곳 OK; launched n3p02
+g2k05 bf18fb9 15곳 OK; launched n3p03
+g2k06 78afd2f 15곳 OK (양청 18/18); launched n3p04
+g2k07 0c897d4 15곳 OK; launched n3p05
+g2k08 4e5102a 15곳 OK. 고2 1기말 126/126 DONE, 깃허브2 notified. disk 1.6G — holding new launches until running n3p batches finish
+n3p01 21a5e21 15곳 OK (광주진흥중 9 problems only); holding launches (disk)
+n3p04 212deda 15곳 OK (신봉중 2 problems only); holding launches (disk 1.5G)
+launched n3p06 (disk stable ~1.6G)
+n3p03 125cace 15곳 OK (성서 21/21); launched n3p07
+n3p02 8e3472a 15곳 OK; launched n3p08
+n3p05 82f2709 15곳 OK (신사중 1 problem); launched n3p09 (last)
+n3p09 b4bf1ea 2곳 OK; NOTE: it deleted all school/*/bak_fix (warned n3p06-08)
+n3p06 4871aee 15곳 OK
+n3p08 03668e7 15곳 OK; only n3p07 running
+n3p07 a2e1d88 15곳 OK. 중3 2중간 122/122 DONE, 깃허브2 notified. Waiting for owner decision (new session vs small 칸s); disk 1.4G
