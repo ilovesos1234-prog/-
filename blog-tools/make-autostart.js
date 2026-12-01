@@ -26,7 +26,11 @@ if ((process.argv[2] || '').includes('끄')) {
 
 // 1) 프로그램 폴더에 시작 파일 (영어만 써서 글자가 깨지지 않게)
 const bat = path.join(cwd, 'autostart.bat');
-fs.writeFileSync(bat, '@echo off\r\ncd /d "%~dp0"\r\nnode server.js --open\r\n', 'ascii');
+// 예약 발행(schedule.js)이 있으면 작은 창으로 같이 켠다
+const lines = ['@echo off', 'cd /d "%~dp0"'];
+if (fs.existsSync(path.join(cwd, 'schedule.js'))) lines.push('start "blog-schedule" /min cmd /c node schedule.js');
+lines.push('node server.js --open');
+fs.writeFileSync(bat, lines.join('\r\n') + '\r\n', 'ascii');
 
 // 2) 윈도우 시작 프로그램 폴더에 바로 가기 (한글 경로도 되도록 PowerShell 로 만든다)
 const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
@@ -50,4 +54,6 @@ if (!fs.existsSync(lnk)) {
 }
 console.log('\n[성공] 이제 컴퓨터를 켜면 블로그 자동화가 저절로 켜지고 대시보드가 열려요!');
 console.log('  - 까만 창은 작업표시줄에 작게(최소화) 떠 있어요. 닫지 마세요.');
+if (fs.existsSync(path.join(cwd, 'schedule.js'))) console.log('  - 예약 발행(schedule.js)도 같이 켜져요.');
+console.log('  - ⚠️ 대시보드의 [자동 시작 해제] 버튼을 눌러 원래 자동 시작은 꺼 주세요. (두 개가 겹치면 안 돼요)');
 console.log('  - 끄고 싶으면:  node make-autostart.js 끄기\n');
