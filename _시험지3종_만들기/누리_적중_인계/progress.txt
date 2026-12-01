@@ -255,3 +255,4 @@ n1p01 d34075f 15곳 OK; disk ~1.0G — no new launches
 n1p02 d7ad44d 15곳 OK; only n1p03 running
 n1p04 c8fb3c7e+c028b3ed+(this) 15곳 OK (new cloud session; corpus rebuilt from 중1 books only, ids differ from old corpus). 중1 2중간 60/114
 n1p05 d23b4819+9dfc3e7a+(this) 15곳 OK. 중1 2중간 75/114
+n1p06 15곳 OK. 이산중은 내용이 중2-2 → 코퍼스에 중2-2 Ⅳ 도형의성질 추가(중1 id 그대로) + myfin_n2.py. 월평중에서 구매자 표시 발견·제거. 중1 2중간 90/114
