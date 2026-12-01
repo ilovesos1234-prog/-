@@ -248,3 +248,8 @@ n3p09 b4bf1ea 2곳 OK; NOTE: it deleted all school/*/bak_fix (warned n3p06-08)
 n3p06 4871aee 15곳 OK
 n3p08 03668e7 15곳 OK; only n3p07 running
 n3p07 a2e1d88 15곳 OK. 중3 2중간 122/122 DONE, 깃허브2 notified. Waiting for owner decision (new session vs small 칸s); disk 1.4G
+owner: new stop limit 80% (was 50%); resumed with 중1 2중간
+launched n1p01 n1p02 g3j01 (g3k01 = 2024 exams, skipped: out of scope)
+g3j01 72fcf5a 3곳 OK — 고3 1중간 3/3 DONE; launched n1p03
+n1p01 d34075f 15곳 OK; disk ~1.0G — no new launches
+n1p02 d7ad44d 15곳 OK; only n1p03 running
