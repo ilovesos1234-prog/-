@@ -1,6 +1,6 @@
 import calendar
 Y=2027
-H={(1,1):"신정",(2,6):"설 연휴",(2,7):"설날",(2,8):"설 연휴",(2,9):"대체공휴일",
+H={(2026,12,25):"성탄절",(1,1):"신정",(2,6):"설 연휴",(2,7):"설날",(2,8):"설 연휴",(2,9):"대체공휴일",
 (3,1):"삼일절",(5,5):"어린이날",(5,13):"부처님오신날",(6,6):"현충일",
 (8,15):"광복절",(8,16):"대체공휴일",(9,14):"추석 연휴",(9,15):"추석",(9,16):"추석 연휴",
 (10,3):"개천절",(10,4):"대체공휴일",(10,9):"한글날",(10,11):"대체공휴일",
@@ -16,13 +16,13 @@ pages=[]
 pages.append(f"""<section class='cover'><div class='tiles'><i style='background:#028AB9'>×</i><i style='background:#B34888'>+</i><i style='background:#6B4C93'>=</i><i style='background:#84AC26'>√</i></div>
 <div class='slogan'>가능성이 열리는 시간</div><div class='year'>2027</div><div class='ctitle'>채수학 탁상 달력</div>
 <div class='cfoot'>채수학교습소 · 010-8677-2263 · 대구 수성구 범어동 261-33 4층 (수성구청역 2번 출구)<br>"수학하는 방법을 가르칩니다"</div></section>""")
-for m in range(1,13):
+for Y,m in [(2026,12)]+[(2027,k) for k in range(1,13)]:
     weeks=cal.monthdatescalendar(Y,m)
     cells=""
     for w in weeks:
         for i,d in enumerate(w):
             if d.month!=m: cells+="<div class='c out'></div>";continue
-            hn=H.get((m,d.day),"")
+            hn=H.get((Y,m,d.day),"") if Y==2026 else H.get((m,d.day),"")
             cls="s" if (i==0 or hn) else ("t" if i==6 else "")
             cells+=f"<div class='c'><span class='n {cls}'>{d.day}</span><span class='hn'>{hn}</span></div>"
     pages.append(f"""<section class='pg'><header><div class='mon'>{m}</div><div class='mt'><div class='yr'>{Y}</div><div class='en'>{EN[m]}</div></div>
