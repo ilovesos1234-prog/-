@@ -60,12 +60,18 @@ CSS = open(__file__.replace("build.py", "style.css"), encoding="utf-8").read()
 
 def step_html(mode, i):
     if mode == "calc":
-        return ('<div class="step"><b>①</b> 어떤 계산? <span class="ops"><i>+</i><i>−</i><i>×</i><i>÷</i></span></div>'
-                '<div class="eqbox"><b>②</b> 식</div>')
+        return ('<div class="step"><b>①</b> 어떤 계산일까요? <span class="ops"><i>+</i><i>−</i><i>×</i><i>÷</i></span></div>'
+                '<div class="eqbox"><b>②</b> 식을 세워 봐요</div>')
     if mode == "var":
-        return ('<div class="step"><b>①</b> 무엇을 x로? <span class="ln"></span></div>'
+        return ('<div class="step"><b>①</b> 무엇을 x로 놓을까요? <span class="ln"></span></div>'
                 '<div class="eqbox"><b>②</b> 식 세우기 · 풀이</div>')
     return '<div class="eqbox"><b>풀이</b></div>'
+
+
+def cell_html(p, i, col, mode):
+    fig = f'<div class="figw">{p["fig"]}</div>' if p["fig"] else ""
+    return (f'<div class="cell"><div class="top"><span class="no" style="color:{col};border-color:{col}">{i}</span>'
+            f'<div class="q">{p["q"]}</div>{fig}</div>{step_html(mode, i)}<div class="ans">답 <span></span></div></div>')
 
 
 def day_page(lv, day, meta, probs, pno):
@@ -73,21 +79,31 @@ def day_page(lv, day, meta, probs, pno):
     ui, uname, tip = meta
     col = UCOL[ui] if ui < 10 else RED
     part = f"Part {ui+1}" if ui < 10 else "Final"
-    cells = []
-    for i, p in enumerate(probs, 1):
-        fig = f'<div class="figw">{p["fig"]}</div>' if p["fig"] else ""
-        cells.append(f'''<div class="cell"><div class="top"><span class="no" style="background:{col}">{i}</span>
-<div class="q">{p["q"]}</div>{fig}</div>{step_html(mode, i)}<div class="ans">답 <span></span></div></div>''')
-    return f'''<section class="page day">
-<div class="tear"><span>✂ 하루 한 장 뜯어서 풀어요</span></div>
-<header>{LOGO}
-<div class="ttl"><div class="t1">겨울방학 60일 문장제 정복 · {short}</div>
+    front = "".join(cell_html(p, i, col, mode) for i, p in enumerate(probs[:5], 1))
+    back = "".join(cell_html(p, i, col, mode) for i, p in enumerate(probs[5:], 6))
+    tipcard = (f'<div class="card tipcard"><div class="ch">💬 채쌤 한마디</div><div class="tipt">{tip}</div>'
+               '<div class="howto"><span>① 천천히 읽고 밑줄</span><span>② 식 세우기</span><span>③ 답에 단위 쓰기</span></div>'
+               '<div class="cheer">오늘도 차근차근, 할 수 있어요! 🌱</div></div>')
+    rec = ('<div class="card reccard"><div class="ch">📝 오늘의 기록</div>'
+           '<div class="recrow">맞은 개수 <b></b> / 10</div>'
+           '<div class="recrow">오늘 기분 <span class="mood">😊</span><span class="mood">🙂</span><span class="mood">😥</span></div>'
+           '<div class="recrow">어려웠던 번호 <b class="w"></b></div>'
+           '<div class="recrow">선생님 확인 <span class="stamp">참 잘했어요</span></div></div>')
+    head = f'''<header>{LOGO}
+<div class="ttl"><div class="t1">겨울방학 60일 문장제 · {short}</div>
 <div class="t2"><span class="chip" style="background:{col}">{part}</span> {uname}</div></div>
-<div class="dayb" style="border-color:{col}"><small>DAY</small><b style="color:{col}">{day:02d}</b></div></header>
-<div class="info"><span>이름 <u></u></span><span>날짜 <u class="s"></u>월 <u class="s"></u>일</span><span>걸린 시간 <u class="s"></u>분</span><span class="tip">💡 {tip}</span></div>
-<div class="grid">{"".join(cells)}</div>
-<footer><div class="score">맞은 개수 <b></b> / 10</div><div class="stars">☆ ☆ ☆</div><div class="sign">확인 <u></u></div>
-<div class="fno">채수학교습소 · {pno}</div></footer></section>'''
+<div class="dayb" style="background:{col}"><small>DAY</small><b>{day:02d}</b></div></header>'''
+    pa = f'''<section class="page day front">
+<div class="tear"><span>✂ 하루 한 장(앞뒤) 뜯어서 풀어요</span></div>{head}
+<div class="info"><span>이름 <u></u></span><span>날짜 <u class="s"></u>월 <u class="s"></u>일</span><span>걸린 시간 <u class="s"></u>분</span></div>
+<div class="grid">{front}{tipcard}</div>
+<footer><span class="next">뒷면에 6~10번이 있어요 →</span><div class="fno">채수학교습소 · {pno}</div></footer></section>'''
+    pb = f'''<section class="page day back">
+<div class="tear"><span>✂ 하루 한 장(앞뒤) 뜯어서 풀어요</span></div>
+<div class="bh"><span class="chip" style="background:{col}">DAY {day:02d}</span> {uname} <small>· 뒷면</small></div>
+<div class="grid">{back}{rec}</div>
+<footer><span class="next">수고했어요! 정답표로 채점해 봐요 ✔</span><div class="fno">채수학교습소 · {pno+1}</div></footer></section>'''
+    return pa + pb
 
 
 def cover(lv):
@@ -117,7 +133,7 @@ def guide(lv):
 <div class="steps4"><div><b>1</b>문제 읽고<br><em>구하는 것</em>에 밑줄</div><div><b>2</b>{s1}</div><div><b>3</b>식 세워 계산</div><div><b>4</b>답에 <em>단위</em> 쓰기</div></div>
 <h2>이렇게 활용해요!</h2>
 <table class="gtab">
-<tr><th>하루 1장</th><td>절취선을 따라 한 장씩 뜯어서 풀어요. 10문제, 약 20~30분</td></tr>
+<tr><th>하루 1장</th><td><b>앞뒤 양면 인쇄</b>하면 하루가 종이 한 장! 앞면 1~5번, 뒷면 6~10번 (약 20~30분)</td></tr>
 <tr><th>채점</th><td>뒤쪽 정답표로 채점하고 맞은 개수를 적어요. (8개 이상 ★★★, 5~7개 ★★, 4개 이하 ★)</td></tr>
 <tr><th>틀린 문제</th><td>정답표의 <b>유형</b>을 보고, 같은 유형이 반복해서 틀리면 그 Part를 다시 풀어요.</td></tr>
 <tr><th>식 먼저</th><td>계산보다 <b>식 세우기</b>가 목표예요. 식이 맞으면 반은 성공!</td></tr>
@@ -159,8 +175,8 @@ def build(lv):
     days = [make_day(units, d, lv) for d in range(1, 61)]
     pages = [cover(lv), guide(lv)]
     for d, (meta, probs) in enumerate(days, 1):
-        pages.append(day_page(lv, d, meta, probs, d + 2))
-    pages += answers(lv, days, 63)
+        pages.append(day_page(lv, d, meta, probs, 2 * d + 1))
+    pages += answers(lv, days, 123)
     doc = f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(pages)}</body></html>'
     return doc
 
