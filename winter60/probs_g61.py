@@ -266,12 +266,11 @@ def g61_3_5(r):
 def g61_3_6(r):
     n = r.randint(7, 12)
     names = {7: "칠", 8: "팔", 9: "구", 10: "십", 11: "십일", 12: "십이"}
-    w = r.choice([("꼭짓점의 수", 2 * n, "×2"), ("면의 수", n + 2, "+2"), ("모서리의 수", 3 * n, "×3")])
-    rows = [["입체도형", "삼각기둥", "사각기둥", "오각기둥"], ["한 밑면의 변의 수", 3, 4, 5],
-            [w[0], *(eval(f"{k}{w[2]}") for k in (3, 4, 5))]]
-    fig = table_rows_html(rows)
+    w = r.choice([("꼭짓점의 수", lambda k: 2 * k, "×2"), ("면의 수", lambda k: k + 2, "+2"), ("모서리의 수", lambda k: 3 * k, "×3")])
+    fig = table_rows_html([["입체도형", "삼각기둥", "사각기둥", "오각기둥"], ["한 밑면의 변의 수", 3, 4, 5],
+                           [w[0]] + [w[1](k) for k in (3, 4, 5)]])
     return P(f"표를 보고 규칙을 찾아 {names[n]}각기둥의 {J(w[0],'은는')} 몇 개인지 구하세요.",
-             f"{n}{w[2]}={w[1]}", f"{w[1]}개", "규칙 찾기(표)", fig)
+             f"{n}{w[2]}={w[1](n)}", f"{w[1](n)}개", "규칙 찾기(표)", fig)
 
 
 def g61_3_7(r):
@@ -698,11 +697,11 @@ def g61_10_4(r):
 def g61_10_5(r):
     a, b = r.choice([100, 200, 300, 400]), r.choice([100, 200, 300])
     c = r.choice([100, 200, 50, 150, 250])
-    v = Decimal(a * b * c) / Decimal(1000000)
+    A, B, C = Decimal(a) / 100, Decimal(b) / 100, Decimal(c) / 100
+    v = A * B * C
     s = r.choice(["창고", "물탱크", "컨테이너"])
     return P(f"가로 {a}cm, 세로 {b}cm, 높이 {c}cm인 직육면체 모양 {s}의 부피는 몇 m³일까요?",
-             f"{a//100 if a%100==0 else a/100}×{D(Decimal(b)/100)}×{D(Decimal(c)/100)}={D(v)}".replace(".0×", "×"),
-             f"{D(v)}m³", "m³ 단위")
+             f"{D(A)}×{D(B)}×{D(C)}={D(v)}", f"{D(v)}m³", "m³ 단위", cuboid_svg(f"{a}cm", f"{b}cm", f"{c}cm"))
 
 
 def g61_10_6(r):

@@ -573,7 +573,7 @@ def g22_9_6(r):
 def g22_9_7(r):
     t, labs = r.choice(SURV); v = [r.randint(2, 9) for _ in range(4)]; k = r.randrange(4)
     others = [f"{labs[i]} {v[i]}명" for i in range(4) if i != k]
-    return P(f"우리 반 {sum(v)}명의 {J(t,'을를')} 조사했습니다. {', '.join(others)}입니다. 나머지는 모두 {J(labs[k],'을를')} 골랐다면 {J(labs[k],'을를')} 고른 학생은 몇 명일까요?",
+    return P(f"우리 반 {sum(v)}명이 {J(t,'을를')} 조사했습니다. {', '.join(others)}입니다. 나머지는 모두 {J(labs[k],'을를')} 골랐다면 {J(labs[k],'을를')} 고른 학생은 몇 명일까요?",
              f"{sum(v)}-" + "-".join(str(v[i]) for i in range(4) if i != k) + f"={v[k]}", f"{v[k]}명", "표의 빈칸")
 
 

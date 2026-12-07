@@ -211,7 +211,7 @@ def c2_1_4(r):
     while True:
         A = rnd_pt(r, -3, 4)
         v = (r.randint(-3, 3), r.randint(-3, 3))
-        t = r.choice([1, 1, 2])
+        t = r.choice([1, 2])
         w = (-v[1] * t, v[0] * t) if r.random() < 0.5 else (v[1] * t, -v[0] * t)
         if v != (0, 0):
             break
