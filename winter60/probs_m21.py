@@ -403,11 +403,11 @@ def m21_3_3(r):
     tW = [(W[0], 1, 0), (W[1], 0, 1), (W[2], 0, 0)]
     if r.random() < 0.5:
         C = [(W[i] + 2 * B[i], *tB[i][1:]) for i in range(3)]
-        q = f"어떤 식에 {poly(tB,va='x',vb='y')}를 더해야 할 것을 잘못하여 뺐더니 {poly(tW,va='x',vb='y')}가 되었습니다. 바르게 계산한 식을 구하세요."
+        q = f"어떤 식에 {J(poly(tB,va='x',vb='y'),'을를')} 더해야 할 것을 잘못하여 뺐더니 {J(poly(tW,va='x',vb='y'),'이가')} 되었습니다. 바르게 계산한 식을 구하세요."
         eq = f"어떤 식=({poly(tW,False,'x','y')})+({poly(tB,False,'x','y')}), 바른 식=어떤 식+({poly(tB,False,'x','y')})"
     else:
         C = [(W[i] - 2 * B[i], *tB[i][1:]) for i in range(3)]
-        q = f"어떤 식에서 {poly(tB,va='x',vb='y')}를 빼야 할 것을 잘못하여 더했더니 {poly(tW,va='x',vb='y')}가 되었습니다. 바르게 계산한 식을 구하세요."
+        q = f"어떤 식에서 {J(poly(tB,va='x',vb='y'),'을를')} 빼야 할 것을 잘못하여 더했더니 {J(poly(tW,va='x',vb='y'),'이가')} 되었습니다. 바르게 계산한 식을 구하세요."
         eq = f"어떤 식=({poly(tW,False,'x','y')})-({poly(tB,False,'x','y')}), 바른 식=어떤 식-({poly(tB,False,'x','y')})"
     return P(q, eq, poly(C, va="x", vb="y"), "잘못 계산한 식", xdef="어떤 식을 A")
 

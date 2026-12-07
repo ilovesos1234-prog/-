@@ -186,10 +186,26 @@ def step_html(mode, i, p=None):
     return f'<div class="eqbox"><b>풀이</b>{hw}</div>'
 
 
+def wide_fig(p):
+    """넓은 표나 큰 그림+긴 문장은 문제 아래에 둔다"""
+    f = p["fig"]
+    if "<table" in f:
+        row = f.split("</tr>")[0]
+        return row.count("<td") + row.count("<th") > 5
+    m = re.search(r"width:(\d+)mm", f)
+    plain = re.sub(r"<[^>]+>", "", p["q"])
+    return bool(m) and int(m.group(1)) >= 38 and len(plain) >= 85
+
+
 def cell_html(p, i, col, mode):
-    fig = f'<div class="figw">{p["fig"]}</div>' if p["fig"] else ""
+    fig, below = "", ""
+    if p["fig"]:
+        if wide_fig(p):
+            below = f'<div class="figb">{p["fig"]}</div>'
+        else:
+            fig = f'<div class="figw">{p["fig"]}</div>'
     return (f'<div class="cell"><div class="top"><span class="no" style="color:{col};border-color:{col}">{i}</span>'
-            f'<div class="q">{p["q"]}</div>{fig}</div>{step_html(mode, i, p)}'
+            f'<div class="q">{p["q"]}</div>{fig}</div>{below}{step_html(mode, i, p)}'
             + (f'<div class="ans"><em class="kd">{p["kind"]}</em> 답 <span class="hwa">{p["ans"]}</span></div></div>' if TEACHER
                else '<div class="ans">답 <span></span></div></div>'))
 

@@ -208,3 +208,6 @@ footer .fno { margin-left: auto; color: #999; font-size: 7.5pt; }
 .bc-info em { font-style: normal; font-weight: 800; color: #5E7D1B; margin-right: 2mm; }
 * { box-shadow: none !important; }
 .eqbox { border-style: solid !important; border-color: #e3ebd2 !important; } .card { border-style: solid !important; } .stamp { border-style: solid !important; } .step .ln { border-bottom-style: solid !important; border-bottom-color: #dfe6cf !important; }
+.figb { margin: 1.2mm 0 0 9mm; }
+.figb .fig { max-width: 100%; }
+.figb table.ftab { max-width: 100%; }

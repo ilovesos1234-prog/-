@@ -146,7 +146,18 @@ def EX(q=1):
 
 
 def LN(n):
-    return X({(1, 0, 0, ((Fraction(n), 1),)): 1}) if n != 1 else X.of(0)
+    """ln n (정수 n=mᵏ 이면 k ln m)"""
+    n = Fraction(n)
+    if n == 1:
+        return X.of(0)
+    if n.denominator == 1:
+        N_ = n.numerator
+        for k in range(int(math.log2(N_)), 1, -1):
+            m = round(N_ ** (1 / k))
+            for mm in (m - 1, m, m + 1):
+                if mm > 1 and mm ** k == N_:
+                    return X({(1, 0, 0, ((Fraction(mm), 1),)): k})
+    return X({(1, 0, 0, ((n, 1),)): 1})
 
 
 def fr(v):
@@ -1081,7 +1092,7 @@ def ca1_10_1(r):
     a = r.choice([1, 1, 2, -1])
     cs = [-a, a * (p + q), -a * p * q]
     area = Fraction(abs(a) * (q - p) ** 3, 6)
-    ck(f"integrate(Abs({psym(cs)}),(x,{p},{q}))", area)
+    ck(f"absint({psym(cs)},x,{p},{q})", area)
     top = max(pv(cs, Fraction(p + q, 2)), 0)
     fig = plot([(lambda x: float(pv(cs, Fraction(x).limit_denominator(1000))), p - 0.7, q + 0.7)],
                xr=(min(p, 0) - 1, q + 1), yr=(min(0, float(pv(cs, Fraction(p + q, 2)))) - 1, float(top) + 1),
@@ -1129,7 +1140,7 @@ def ca1_10_4(r):
     dist = pv(Fc, T) - 2 * pv(Fc, p)
     disp = pv(Fc, T)
     if r.random() < 0.5:
-        ck(f"integrate(Abs(t**2-{p}*t),(t,0,{T}))", dist)
+        ck(f"absint(t**2-{p}*t,t,0,{T})", dist)
         return P(f"수직선 위를 움직이는 점 P의 시각 t에서의 속도가 v(t)={poly([1, -p, 0], 't')}입니다. t=0부터 t={T}까지 P가 실제로 움직인 거리를 구하세요.",
                  f"∫(0→{T})|t²-{p}t|dt, t²-{p}t=0", fr(dist), "움직인 거리")
     ck(f"integrate(t**2-{p}*t,(t,0,{T}))", disp)

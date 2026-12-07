@@ -2,9 +2,9 @@
 import re
 import sympy as sp
 from sympy.parsing.sympy_parser import (parse_expr, standard_transformations,
-                                        implicit_multiplication_application, convert_xor)
+                                        implicit_multiplication_application, convert_xor, rationalize)
 
-TR = standard_transformations + (implicit_multiplication_application, convert_xor)
+TR = standard_transformations + (implicit_multiplication_application, convert_xor, rationalize)
 SYM = {c: sp.Symbol(c) for c in "xytn"}
 RELS = ["≤", "≥", "<", ">", "="]
 FLIP = {"≤": "≥", "≥": "≤", "<": ">", ">": "<", "=": "="}
@@ -22,6 +22,12 @@ def num(v):
     if v.is_Integer:
         return str(v)
     if v.is_Rational:
+        q = v.q
+        while q % 2 == 0: q //= 2
+        while q % 5 == 0: q //= 5
+        if q == 1 and v.q <= 1000:
+            from decimal import Decimal
+            return format((Decimal(v.p) / Decimal(v.q)).normalize(), "f")
         return f"{v.p}/{v.q}(≈{float(v):.1f})"
     return f"(약 {float(v):.1f})"
 
@@ -72,11 +78,13 @@ def one(seg):
         k, rhs = k * m, rhs * m
         if r == "=" and k < 0:
             k, rhs = -k, -rhs
-        if k != 1:
+        if k != 1 and "." not in seg:
             out.append(f"{fmt(k*v)}{r}{fmt(rhs)}")
         rr = FLIP[r] if k < 0 else r
         out.append(f"{v}{rr}{num(rhs / k)}")
     elif deg == 2:
+        if not all(x_.is_Rational for x_ in sp.solve(E, v)):
+            return None, None
         lead = E.coeff(v, 2)
         P = sp.expand(E * (-1 if lead < 0 else 1))
         g = sp.gcd_terms(P)

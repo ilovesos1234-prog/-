@@ -316,7 +316,7 @@ def m31_2_4(r):
     big = ns[max(range(3), key=lambda i: vals[i][0])]
     small = ns[min(range(3), key=lambda i: vals[i][0])]
     return P(f"{ns[0]}, {ns[1]}, {ns[2]}의 {obj} 길이는 각각 {vals[0][1]}, {vals[1][1]}, {vals[2][1]}입니다. {J(obj,'이가')} 가장 긴 사람과 가장 짧은 사람을 구하세요.",
-             f"{k}=√{k*k} → √{a}, √{k*k}, √{b} 비교", f"가장 긴 사람 {big}, 가장 짧은 사람 {small}", "제곱근의 대소", None, None)
+             f"{k}=√{k*k}, 크기 비교", f"긴: {big}<br>짧은: {small}", "제곱근 대소", None, None)
 
 
 def m31_2_5(r):
