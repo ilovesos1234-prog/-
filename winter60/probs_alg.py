@@ -1117,6 +1117,7 @@ def alg10_2(r):
     return P(q, f"{n}×{n+1}×{2*n+1}/6", f"{N(tot)}", "∑k²")
 
 
+SUPD = {5: "⁵", 10: "¹⁰"}
 SAVE = [(5, 10, "1.6"), (2, 10, "1.2"), (4, 10, "1.5"), (3, 10, "1.3"), (10, 5, "1.6")]
 
 
@@ -1128,7 +1129,7 @@ def alg10_3(r):
     begin = r.random() < 0.5
     tot = a * (A - 1) / (R - 1) * (R if begin else 1)
     when = "초" if begin else "말"
-    q = f"매년 {when}에 {a}만 원씩 연이율 {rate}%, 1년마다 복리로 {n}년 동안 적립합니다. {n}년 말의 원리합계는 몇 만 원일까요? ({D(R)}{sup(n)}={apx})"
+    q = f"매년 {when}에 {a}만 원씩 연이율 {rate}%, 1년마다 복리로 {n}년 동안 적립합니다. {n}년 말의 원리합계는 몇 만 원일까요? ({D(R)}{SUPD[n]}={apx})"
     eq = (f"{a}×{D(R)}×({apx}-1)/({D(R)}-1)" if begin else f"{a}×({apx}-1)/({D(R)}-1)")
     tv = N(int(tot)) if tot == int(tot) else D(tot)
     return P(q, eq, f"{tv}만 원", "적금(등비합)")
