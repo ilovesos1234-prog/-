@@ -147,3 +147,56 @@ footer .fno { margin-left: auto; color: #999; font-size: 7.5pt; }
 /* 흰 배경용 보정 */
 .tipt, .howto span, .recrow { border: 0.3mm solid #e2ebcf; }
 .cell { border-color: #dfe8cc; }
+
+/* 표지 보강 */
+.cv-t { margin-top: 4mm; background: #B34888; color: #fff; font-weight: 800; font-size: 14pt; padding: 1.5mm 7mm; border-radius: 6mm; }
+.cv-ops { display: flex; gap: 4mm; margin-top: 12mm; }
+.cv-ops i { font-style: normal; width: 16mm; height: 16mm; border-radius: 4mm; color: #fff; font-size: 24pt; font-weight: 900; text-align: center; line-height: 16mm; font-family: "Noto Sans CJK KR"; }
+.cv-ops i:nth-child(odd) { transform: rotate(-6deg); } .cv-ops i:nth-child(even) { transform: rotate(5deg); }
+.cv-name { margin-top: 14mm; font-size: 13pt; font-weight: 700; color: #555; }
+.cv-name u { display: inline-block; width: 60mm; border-bottom: 0.4mm solid #9db07a; height: 6mm; margin-left: 3mm; }
+
+/* 차례 */
+.guide h2:first-child { margin-top: 0; }
+.toc { border-collapse: collapse; width: 100%; font-size: 10pt; }
+.toc th, .toc td { border-bottom: 0.3mm solid #e2ebcf; padding: 1.7mm 2.5mm; text-align: center; }
+.toc tr:first-child th { background: #fff; color: #5E7D1B; border-bottom: 0.6mm solid #84AC26; }
+.toc tr th { color: #fff; width: 20mm; border-radius: 0; }
+.toc td.l { text-align: left; font-weight: 700; }
+
+/* 좋은 점 */
+.bgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.bcard { border: 0.4mm solid #dfe8cc; border-radius: 5mm; padding: 3mm 4mm; display: grid; grid-template-columns: 11mm 1fr; grid-template-rows: auto auto; column-gap: 2mm; }
+.bcard .be { grid-row: span 2; font-size: 20pt; align-self: center; }
+.bcard b { font-size: 11pt; color: #5E7D1B; }
+.bcard p { font-size: 9pt; color: #444; line-height: 1.5; margin-top: 0.8mm; }
+.bwrap { display: flex; gap: 6mm; align-items: flex-end; }
+.bchart { flex: 1; height: 48mm; display: flex; align-items: flex-end; gap: 3mm; border-bottom: 0.4mm solid #555; padding: 0 2mm; }
+.bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+.bv { width: 100%; background: #84AC26; border-radius: 2.5mm 2.5mm 0 0; position: relative; }
+.bar:nth-child(even) .bv { background: #a8c75a; }
+.bv span { position: absolute; top: -5mm; left: 0; right: 0; text-align: center; font-size: 8.5pt; font-weight: 800; color: #5E7D1B; }
+.bar small { position: absolute; bottom: -5mm; font-size: 8pt; color: #555; }
+.btab { width: 62mm; margin-bottom: 0; }
+.bene .cal { margin-top: 0; }
+.bene h2 { margin-top: 7mm; }
+.bene .bwrap { margin-bottom: 7mm; margin-top: 8mm; }
+
+/* 뒷표지 */
+.backc { padding: 18mm; display: flex; flex-direction: column; align-items: center; }
+.bc-series { text-align: center; }
+.bc-st { font-size: 11pt; color: #5E7D1B; font-weight: 700; }
+.bc-s { display: flex; gap: 3mm; margin-top: 3mm; justify-content: center; }
+.bc-s span { border: 0.4mm solid #c9d9a0; border-radius: 5mm; padding: 1.2mm 6mm; font-weight: 700; color: #777; }
+.bc-s span.on { background: #84AC26; color: #fff; border-color: #84AC26; }
+.bc-mid { margin-top: auto; display: flex; flex-direction: column; align-items: center; }
+.bc-slogan { color: #E72827; font-weight: 800; font-size: 14pt; margin-bottom: 4mm; }
+.bc-logo .logo { transform: scale(2.4); margin: 14mm 0; }
+.bc-main { font-size: 17pt; font-weight: 800; color: #3d3d3d; margin-top: 4mm; }
+.bc-info { margin-top: auto; width: 100%; border: 0.4mm solid #dfe8cc; border-radius: 6mm; padding: 6mm 8mm; font-size: 10.5pt; line-height: 1.9; color: #333; text-align: center; }
+.bc-info b { font-size: 13pt; color: #5E7D1B; }
+.bc-reg { font-size: 9pt; color: #777; margin-top: 1.5mm; }
+.toc { font-size: 11pt; } .toc th, .toc td { padding: 2.3mm 2.5mm; }
+.guide .steps4 div { font-size: 11pt; padding: 5mm 2mm; }
+.guide .gtab { font-size: 11pt; } .guide .gtab td, .guide .gtab th { padding: 3.2mm 3mm; }
+.btab { width: 72mm; } .btab td { white-space: nowrap; }

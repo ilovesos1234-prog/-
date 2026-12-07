@@ -192,40 +192,88 @@ def day_page(lv, day, meta, probs, pno):
 
 def cover(lv):
     short, sub, units, _ = LEVELS[lv]
-    rows = "".join(f'<tr><th style="background:{UCOL[i]}">Part {i+1}</th><td>Day {i*5+1:02d} ~ {i*5+5:02d}</td><td>{u[0]}</td></tr>'
-                   for i, u in enumerate(units))
-    rows += f'<tr><th style="background:{RED}">Final</th><td>Day 51 ~ 60</td><td>종합 복습 (10단원 섞어서)</td></tr>'
-    return f'''<section class="page cover">
+    tch = '<div class="cv-t">교사용 손풀이</div>' if TEACHER else ''
+    return f"""<section class="page cover">
 <div class="cv-top">{LOGO}<div class="slogan">가능성이 열리는 시간</div></div>
 <div class="cv-badge">겨울방학 2달 · 60일 완성</div>
 <h1>하루 한 장<br><em>뜯어 푸는</em> 문장제</h1>
-<div class="cv-lv">{short}편 <small>{sub}</small></div>
+<div class="cv-lv">{short}편 <small>{sub}</small></div>{tch}
 <div class="cv-sum"><div><b>60</b>일</div><div><b>10</b>문제/일</div><div><b>600</b>문제</div></div>
-<table class="cv-tab"><tr><th>구분</th><th>날짜</th><th>내용</th></tr>{rows}</table>
-<div class="cv-foot">채수학교습소 | 010-8677-2263 | 대구 수성구 범어동 261-33 4층 (수성구청역 2번 출구)<br>blog.naver.com/chaemath2263 | "수학하는 방법을 가르칩니다"</div>
-</section>'''
+<div class="cv-ops"><i style="background:{BLUE}">×</i><i style="background:{MAG}">+</i><i style="background:{PURP}">÷</i><i style="background:{GREEN}">−</i></div>
+<div class="cv-name">이름 <u></u></div>
+<div class="cv-foot">채수학교습소 · "수학하는 방법을 가르칩니다"</div>
+</section>"""
 
 
 def guide(lv):
     short, sub, units, mode = LEVELS[lv]
     s1 = {"calc": "어떤 계산인지 고르기 (+ − × ÷)", "var": "구하는 것을 x로 놓기", "none": "구하는 것 · 조건 표시하기"}[mode]
-    cal = ""
-    for w in range(6):
-        cal += "<tr>" + "".join(f'<td><small>Day</small> {w*10+d+1:02d}<i>○</i></td>' for d in range(10)) + "</tr>"
-    return f'''<section class="page guide">
+    rows = "".join(f'<tr><th style="background:{UCOL[i]}">Part {i+1}</th><td class="l">{u[0]}</td><td>Day {i*5+1:02d}~{i*5+5:02d}</td><td>{10*i+3}~{10*i+12}쪽</td></tr>'
+                   for i, u in enumerate(units))
+    rows += f'<tr><th style="background:{RED}">Final</th><td class="l">종합 복습 (10단원 섞어서)</td><td>Day 51~60</td><td>103~122쪽</td></tr>'
+    rows += '<tr><th style="background:#555252">부록</th><td class="l">매일 수학하면 좋은 점 · 60일 도장판</td><td>-</td><td>123쪽</td></tr>'
+    if TEACHER:
+        rows += '<tr><th style="background:#555252">정답</th><td class="l">정답표 (식 · 정답 · 유형)</td><td>-</td><td>124~133쪽</td></tr>'
+    grade = "교사용 손풀이와 정답표로 채점해요." if TEACHER else "선생님께 채점받고 맞은 개수를 적어요."
+    return f"""<section class="page guide">
+<h2>차례</h2>
+<table class="toc"><tr><th>구분</th><th>단원</th><th>날짜</th><th>쪽</th></tr>{rows}</table>
 <h2>이렇게 풀어요!</h2>
 <div class="steps4"><div><b>1</b>문제 읽고<br><em>구하는 것</em>에 밑줄</div><div><b>2</b>{s1}</div><div><b>3</b>식 세워 계산</div><div><b>4</b>답에 <em>단위</em> 쓰기</div></div>
 <h2>이렇게 활용해요!</h2>
 <table class="gtab">
 <tr><th>하루 1장</th><td><b>앞뒤 양면 인쇄</b>하면 하루가 종이 한 장! 앞면 1~5번, 뒷면 6~10번 (약 20~30분)</td></tr>
-<tr><th>채점</th><td>뒤쪽 정답표로 채점하고 맞은 개수를 적어요. (8개 이상 ★★★, 5~7개 ★★, 4개 이하 ★)</td></tr>
-<tr><th>틀린 문제</th><td>정답표의 <b>유형</b>을 보고, 같은 유형이 반복해서 틀리면 그 Part를 다시 풀어요.</td></tr>
+<tr><th>끊어 읽기</th><td>Day 01~10은 <b>/</b> 표시를 따라 끊어 읽고, <span class="qmk">밑줄</span> 친 '구하는 것'을 먼저 확인해요.</td></tr>
+<tr><th>채점</th><td>{grade} (8개 이상 ★★★, 5~7개 ★★, 4개 이하 ★)</td></tr>
 <tr><th>식 먼저</th><td>계산보다 <b>식 세우기</b>가 목표예요. 식이 맞으면 반은 성공!</td></tr>
 </table>
-<h2>60일 체크표 <small>다 푼 날은 ○에 색칠!</small></h2>
+</section>"""
+
+
+def benefits(pno):
+    items = [("🧠", "수학 감각이 살아나요", "긴 방학에도 잊지 않고, 매일 조금씩 감각을 지켜요."),
+             ("📖", "문제 읽는 힘이 자라요", "끊어 읽기와 '구하는 것' 찾기는 다른 과목 공부에도 도움이 돼요."),
+             ("⏰", "공부 습관이 생겨요", "같은 시간에 하루 한 장. 작은 약속이 습관이 돼요."),
+             ("💪", "자신감이 쌓여요", "도장판의 ○가 늘어날수록 '나도 할 수 있다!'는 마음이 커져요."),
+             ("✏️", "실수가 줄어요", "식 세우기와 단위 쓰기를 반복하면 실수가 눈에 띄게 줄어요."),
+             ("🌱", "새 학기가 편해져요", "기초를 단단히 다져 두면 새 학기 수업이 훨씬 쉬워져요.")]
+    cards = "".join(f'<div class="bcard"><span class="be">{e}</span><b>{t}</b><p>{d}</p></div>' for e, t, d in items)
+    bars = "".join(f'<div class="bar"><div class="bv" style="height:{k*6.5:.1f}mm"><span>{k*100}</span></div><small>{k*10}일</small></div>'
+                   for k in range(1, 7))
+    cal = ""
+    for w in range(6):
+        cal += "<tr>" + "".join(f'<td><small>Day</small> {w*10+d+1:02d}<i>○</i></td>' for d in range(10)) + "</tr>"
+    return f"""<section class="page guide bene">
+<h2>매일 수학하면 좋은 점</h2>
+<div class="bgrid">{cards}</div>
+<h2>60일 동안 이만큼 쌓여요! <small>하루 10문제 · 약 20분</small></h2>
+<div class="bwrap"><div class="bchart">{bars}</div>
+<table class="gtab btab"><tr><th>1일</th><td>10문제 · 20분</td></tr><tr><th>1주</th><td>70문제 · 2시간 20분</td></tr>
+<tr><th>30일</th><td>300문제 · 10시간</td></tr><tr><th>60일</th><td><b>600문제 · 20시간</b></td></tr></table></div>
+<h2>나의 60일 도장판 <small>다 푼 날은 ○에 색칠!</small></h2>
 <table class="cal">{cal}</table>
-<div class="motto">"수학하는 방법을 가르칩니다" — 채수학교습소</div>
-</section>'''
+<div class="fno2">채수학교습소 · {pno}</div>
+</section>"""
+
+
+def back_cover(lv):
+    cur = LEVELS[lv][0]
+    series = "".join(f'<span class="{"on" if n == cur else ""}">{n}편</span>' for n in ("초등", "중등", "고등"))
+    return f"""<section class="page backc">
+<div class="bc-series"><div class="bc-st">겨울방학 60일 문장제 시리즈</div><div class="bc-s">{series}</div></div>
+<div class="bc-mid">
+<div class="bc-slogan">가능성이 열리는 시간</div>
+<div class="bc-logo">{LOGO}</div>
+<div class="bc-main">"수학하는 방법을 가르칩니다"</div>
+</div>
+<div class="bc-info">
+<div><b>채수학교습소</b></div>
+<div>📞 010-8677-2263</div>
+<div>📍 대구 수성구 범어동 261-33 4층 (수성구청역 2번 출구)</div>
+<div>💻 blog.naver.com/chaemath2263</div>
+<div class="bc-reg">교습소 등록번호: 교재2015-225</div>
+</div>
+</section>"""
 
 
 import re
@@ -262,7 +310,10 @@ def build(lv, teacher=False):
     pages = [cover(lv), guide(lv)]
     for d, (meta, probs) in enumerate(days, 1):
         pages.append(day_page(lv, d, meta, probs, 2 * d + 1))
-    pages += answers(lv, days, 123)
+    pages.append(benefits(123))
+    if TEACHER:
+        pages += answers(lv, days, 124)
+    pages.append(back_cover(lv))
     doc = f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(pages)}</body></html>'
     return doc
 
