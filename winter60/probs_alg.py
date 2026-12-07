@@ -626,7 +626,7 @@ def alg5_3(r):
     st = r.choice(["어느 도시의 인구", "어느 회사의 매출", "어떤 저수지의 물고기 수"] if fr_ > 1
                   else ["어떤 물질의 양", "어느 마을의 인구", "물속 빛의 세기"])
     fig = table_rows_html([["log 2", "0.3010"], ["log 3", "0.4771"]])
-    q = f"{st}가 해마다 {txt}듭니다. {tw}가 되는 것은 최소 몇 년 후일까요? (표의 값 이용)"
+    q = f"{J(st, '이가')} 해마다 {txt}듭니다. {tw}가 되는 것은 최소 몇 년 후일까요? (표의 값 이용)"
     if txt.endswith("늘어"):
         q = q.replace("늘어듭니다", "늘어납니다")
     return P(q, f"{dv}^n{sym}{tgt[0] if fr_ > 1 else '1/' + str(tgt[0])} → n≥{D(need.quantize(Decimal('0.01')))}",
@@ -1083,7 +1083,7 @@ def alg9_6(r):
             n = (a - k) // d + 1
             if a - n * d < k <= a - (n - 1) * d and 5 <= n <= 60:
                 break
-    q = f"{st[0]}에 {st[1]} {a}{st[2]}가 있습니다. 매일 {d}{st[2]}씩 {st[3]}하면, 남은 {st[1]}이 처음으로 {k}{st[2]} 미만이 되는 것은 며칠 후일까요?"
+    q = f"{st[0]}에 {J(st[1], '이가')} {a}{st[2]} 있습니다. 매일 {d}{st[2]}씩 {st[3]}하면, 남은 {st[1]}이 처음으로 {k}{st[2]} 미만이 되는 것은 며칠 후일까요?"
     q = q.replace(f"{st[1]}이 처음", f"{J(st[1], '이가')} 처음")
     return P(q, f"{a}-{d}n<{k}", f"{n}일 후", "등차 부등식", xdef="n일 후")
 

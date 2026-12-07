@@ -161,15 +161,14 @@ def g62_1_4(r):
 
 
 def g62_1_5(r):
-    n = r.randint(7, 15); b = r.randint(1, 3)
-    while gcd(b, n) != 1:
-        b = r.randint(1, 3)
-    a = r.randint(b * 2 + 1, n - 1)
-    while gcd(a, n) != 1 or a % b == 0:
-        a = r.randint(b * 2 + 1, n - 1)
+    while True:
+        n = r.randint(7, 15); b = r.choice([2, 3, 4]); a = r.randint(b * 2 + 1, n - 1)
+        if gcd(b, n) == 1 and gcd(a, n) == 1 and a % b:
+            break
     q, rem = divmod(a, b)
-    return P(f"설탕 {F(Fraction(a,n))}kg을 한 봉지에 {F(Fraction(b,n))}kg씩 담으려고 합니다. 몇 봉지까지 담을 수 있고, 남는 설탕은 몇 kg일까요?",
-             f"{a}÷{b}={q}…{rem}", f"{q}봉지, {F(Fraction(rem,n))}kg", "나머지")
+    s = r.choice([("설탕", "봉지"), ("소금", "통"), ("쌀", "자루")])
+    return P(f"{s[0]} {F(Fraction(a,n))}kg을 한 {s[1]}에 {F(Fraction(b,n))}kg씩 담으려고 합니다. 몇 {s[1]}까지 담을 수 있고, 남는 {J(s[0],'은는')} 몇 kg일까요?",
+             f"{a}÷{b}={q}…{rem}", f"{q}{s[1]}, {F(Fraction(rem,n))}kg", "몫과 나머지")
 
 
 def g62_1_6(r):

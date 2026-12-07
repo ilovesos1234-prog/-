@@ -181,12 +181,12 @@ def g41_3_6(r):
     while 90 in v:
         v = r.sample(range(25, 176, 5), 4)
     fig = table_html(["각", "크기"], [[k, f"{x}°"] for k, x in zip(ks, v)])
-    if r.randint(0, 1):
+    ob = [x for x in v if x > 90]
+    if r.randint(0, 1) or len(ob) < 2:
         return P(f"각도기로 잰 각의 크기입니다. 가장 큰 각과 가장 작은 각의 크기의 차는 몇 도일까요?",
                  f"{max(v)}°-{min(v)}°={max(v)-min(v)}°", f"{max(v)-min(v)}°", "표 읽기(각도)", fig)
-    ob = [x for x in v if x > 90]
     return P(f"각도기로 잰 각의 크기입니다. 둔각을 모두 찾아 크기를 더하면 몇 도일까요?",
-             ("+".join(f"{x}°" for x in ob) + f"={sum(ob)}°") if ob else "둔각 없음", f"{sum(ob)}°" if ob else "둔각이 없습니다", "표 읽기(각도)", fig)
+             "+".join(f"{x}°" for x in ob) + f"={sum(ob)}°", f"{sum(ob)}°", "표 읽기(각도)", fig)
 
 # ---------- Part 4 삼각형·사각형의 각 ----------
 def g41_4_1(r):
