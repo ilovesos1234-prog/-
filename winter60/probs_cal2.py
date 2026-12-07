@@ -160,6 +160,11 @@ def LN(n):
     return X({(1, 0, 0, ((n, 1),)): 1})
 
 
+def PF(fig, *a, **k):
+    """그림 붙은 P"""
+    return P(*a, fig=fig, **k)
+
+
 def fr(v):
     """분수/정확값 HTML"""
     if isinstance(v, X):
@@ -584,18 +589,19 @@ def ca2_3_4(r):
 
 def ca2_3_5(r):
     T = r.choice([1, 2, 5, 10]); n = r.randint(1, 4)
+    fig = plot([(lambda t: 4 * 2 ** (-t), 0, 5)], xr=(-0.4, 5.3), yr=(-0.4, 4.6), xt=10, yt=10, axl=("t", "양"))
     if r.random() < 0.5:
         M0 = 2 ** n * r.choice([1, 2, 5, 10])
         v = -Fraction(M0, T * 2 ** n) * LN(2)
         what = r.choice(["방사성 물질", "몸속 약 성분"])
         unit = "년" if what == "방사성 물질" else "시간"
         ck(f"diff({M0}*2**(-t/{T}),t).subs(t,{n * T})", v)
-        return P(f"{what} {M0}g은 {T}{unit}마다 절반이 되어 t{unit} 후 {M0}×2<sup>-t/{T}</sup> g입니다. t={n * T}일 때 양의 순간변화율(g/{unit})은?",
+        return PF(fig, f"{what} {M0}g은 {T}{unit}마다 절반이 되어 t{unit} 후 {M0}×2<sup>-t/{T}</sup> g입니다. t={n * T}일 때 양의 순간변화율(g/{unit})은?",
                  f"m'(t)={M0}×2^(-t/{T})×(-ln 2/{T})", fr(v), "지수함수 미분")
     N0 = r.choice([10, 50, 100])
     v = Fraction(N0 * 2 ** n, T) * LN(2)
     ck(f"diff({N0}*2**(t/{T}),t).subs(t,{n * T})", v)
-    return P(f"세균 {N0}마리가 {T}시간마다 2배가 되어 t시간 후 {N0}×2<sup>t/{T}</sup>마리입니다. t={n * T}일 때 세균 수의 순간변화율(마리/시간)은?",
+    return PF(fig, f"세균 {N0}마리가 {T}시간마다 2배가 되어 t시간 후 {N0}×2<sup>t/{T}</sup>마리입니다. t={n * T}일 때 세균 수의 순간변화율(마리/시간)은?",
              f"N'(t)={N0}×2^(t/{T})×(ln 2/{T})", fr(v), "지수함수 미분")
 
 
@@ -884,14 +890,15 @@ def ca2_6_4(r):
 
 def ca2_6_5(r):
     a = r.randint(1, 4)
+    fig = plot([(lambda x: math.exp(x), -2, 1.6), (lambda x: math.e * x, -0.5, 1.6, MAG)], xr=(-2, 2), yr=(-1, 4.5), pts=[(1, math.e)], axl=("x", "y"))
     if r.random() < 0.5:
         v = a * EX(1)
         ck(f"solve([exp({a}*x)-y*x, {a}*exp({a}*x)-y],[x,y])[0][1]", v)
-        return P(f"곡선 y={epow(f'{a}x' if a > 1 else 'x')}와 직선 y=kx가 접할 때, 상수 k의 값을 구하세요.",
+        return PF(fig, f"곡선 y={epow(f'{a}x' if a > 1 else 'x')}와 직선 y=kx가 접할 때, 상수 k의 값을 구하세요.",
                  f"접점 t: e^({a}t)=kt, {a}e^({a}t)=k → t=1/{a}", fr(v), "접할 조건")
     v = X.of(a) * EX(-1)
     ck(f"solve([log({a}*x)-y*x, 1/x-y],[x,y])[0][1]", v)
-    return P(f"곡선 y=ln {a if a > 1 else ''}x와 직선 y=kx가 접할 때, 상수 k의 값을 구하세요.",
+    return PF(fig, f"곡선 y=ln {a if a > 1 else ''}x와 직선 y=kx가 접할 때, 상수 k의 값을 구하세요.",
              f"접점 t: ln {a}t=kt, 1/t=k → ln {a}t=1", fr(v), "접할 조건")
 
 
@@ -994,15 +1001,16 @@ def ca2_8_1(r):
 def ca2_8_2(r):
     R, k = r.randint(1, 10), r.choice([1, 2, 3, 4, 6])
     om = PI / k
+    fig = plot([(lambda x: math.sqrt(max(0, 9 - x * x)), -3, 3), (lambda x: -math.sqrt(max(0, 9 - x * x)), -3, 3)], xr=(-4, 4), yr=(-4, 4), pts=[(3, 0)], xt=10, yt=10)
     what = r.choice(["회전목마 위의 말", "선풍기 날개 끝", "원 궤도의 장난감 기차"])
     if r.random() < 0.5:
         v = om * R
         ck(f"sqrt(diff({R}*cos(pi*t/{k}),t)**2+diff({R}*sin(pi*t/{k}),t)**2).subs(t,1)", v)
-        return P(f"{what}의 시각 t에서의 위치가 x={R}cos{frac('π', k) if k > 1 else 'π'}t, y={R}sin{frac('π', k) if k > 1 else 'π'}t입니다. 이 물체의 속력은?",
+        return PF(fig, f"{what}의 시각 t에서의 위치가 x={R}cos{frac('π', k) if k > 1 else 'π'}t, y={R}sin{frac('π', k) if k > 1 else 'π'}t입니다. 이 물체의 속력은?",
                  f"속도 (-{R}(π/{k})sin(πt/{k}), {R}(π/{k})cos(πt/{k}))", fr(v), "원운동")
     v = om * om * R
     ck(f"sqrt(diff({R}*cos(pi*t/{k}),t,2)**2+diff({R}*sin(pi*t/{k}),t,2)**2).subs(t,1)", v)
-    return P(f"{what}의 시각 t에서의 위치가 x={R}cos{frac('π', k) if k > 1 else 'π'}t, y={R}sin{frac('π', k) if k > 1 else 'π'}t입니다. 가속도의 크기를 구하세요.",
+    return PF(fig, f"{what}의 시각 t에서의 위치가 x={R}cos{frac('π', k) if k > 1 else 'π'}t, y={R}sin{frac('π', k) if k > 1 else 'π'}t입니다. 가속도의 크기를 구하세요.",
              f"가속도 (-{R}(π/{k})²cos(πt/{k}), -{R}(π/{k})²sin(πt/{k}))", fr(v), "원운동")
 
 

@@ -160,6 +160,11 @@ def LN(n):
     return X({(1, 0, 0, ((n, 1),)): 1})
 
 
+def PF(fig, *a, **k):
+    """그림 붙은 P"""
+    return P(*a, fig=fig, **k)
+
+
 def fr(v):
     """분수/정확값 HTML"""
     if isinstance(v, X):
@@ -847,7 +852,7 @@ def geo_8_3(r):
     if r.random() < 0.5:
         v_ = (u[0] - u[1], u[0] + u[1]) if r.random() < 0.5 else (-u[1], u[0])
         ang = 45 if v_ == (u[0] - u[1], u[0] + u[1]) else 90
-        ck(f"acos(Abs({u[0]}*({v_[0]})+({u[1]})*({v_[1]}))/sqrt(({u[0]}**2+{u[1]}**2)*({v_[0]}**2+{v_[1]}**2)))*180/pi", ang)
+        ck(f"acos(Abs({u[0]}*({v_[0]})+({u[1]})*({v_[1]}))/sqrt(({u[0]}**2+({u[1]})**2)*(({v_[0]})**2+({v_[1]})**2)))*180/pi", ang)
         return P(f"방향벡터가 각각 {ptp(*u)}, {ptp(*v_)}인 두 직선이 이루는 각의 크기 θ(0°≤θ≤90°)를 구하세요.",
                  f"cosθ=|u·v|/(|u||v|)", f"{ang}°", "두 직선의 각")
     while True:

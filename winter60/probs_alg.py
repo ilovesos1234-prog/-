@@ -876,14 +876,14 @@ def alg7_5(r):
 
 def alg7_6(r):
     A = 2 * r.randint(1, 6)
-    k = r.choice([2, 3, 6])
+    k = r.choice([2, 6])
     while True:
         t = r.randint(1, 12)
         j = 6 * t // k
         if (6 * t) % k == 0 and sin6(j) is not None and sin6(j) != 0:
             break
     v = A * sin6(j)
-    st = r.choice(["용수철에 매달린 추", "물 위에 뜬 부표", "진동하는 기타 줄의 한 점"])
+    st = r.choice(["용수철에 매달린 추", "물 위에 뜬 부표", "놀이공원 바이킹의 끝"])
     q = f"{st}의 t초 후 위치는 기준점에서 y={A}sin(πt/{k}) (cm)입니다(위쪽이 +). {t}초 후의 위치 y는 몇 cm일까요?"
     return P(q, f"y={A}sin({pip(Fraction(t, k))})", f"{F(v)}cm", "삼각함수 값")
 
@@ -1077,9 +1077,8 @@ def alg9_6(r):
             break
     st = r.choice([("물탱크", "물", "L", "사용"), ("쌀통", "쌀", "kg", "사용"), ("주유 탱크", "기름", "L", "사용")])
     if st[0] == "쌀통":
-        a, d, k = a // 10 * 10, None, None
         while True:
-            d, k = r.randint(2, 9), r.randint(0, 20)
+            a, d, k = r.randint(20, 80), r.randint(1, 5), r.randint(0, 10)
             n = (a - k) // d + 1
             if a - n * d < k <= a - (n - 1) * d and 5 <= n <= 60:
                 break

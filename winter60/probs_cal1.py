@@ -160,6 +160,11 @@ def LN(n):
     return X({(1, 0, 0, ((n, 1),)): 1})
 
 
+def PF(fig, *a, **k):
+    """그림 붙은 P"""
+    return P(*a, fig=fig, **k)
+
+
 def fr(v):
     """분수/정확값 HTML"""
     if isinstance(v, X):
@@ -328,7 +333,7 @@ def ca1_1_2(r):
     c = r.randint(1, 5)
     who = r.choice(["자동차", "자전거", "썰매"])
     ys = [c * (x + k) for x in xs]
-    fig = table_html(["t", *[D(x) for x in xs]], [["평균속력", *[D(y) for y in ys]]])
+    fig = table_html(["t", *[D(x) for x in xs]], [["속력", *[D(y) for y in ys]]])
     ck(f"limit(({c}*t**2-{c}*{k}**2)/(t-{k}),t,{k})", 2 * c * k)
     return P(f"{who}가 출발 후 t초 동안 간 거리는 {c if c > 1 else ''}t² m입니다. 표는 {k}초부터 t초까지의 평균 속력입니다. t가 {k}에 가까워질 때 평균 속력이 가까워지는 값은?",
              f"({c}t²-{c * k * k})/(t-{k})={c}(t+{k}) → {2 * c * k}", f"{2 * c * k} m/s", "표와 극한", fig)
@@ -568,7 +573,7 @@ def ca1_3_3(r):
         p, q = r.randint(1, 4), r.randint(-5, 5)
         a = r.randint(-2, 3); b = a + r.randint(1, 5)
         c = Fraction(a + b, 2)
-        ck(f"solve(diff({p}*x**2+({q})*x,x)-(({p}*{b}**2+({q})*{b})-({p}*({a})**2+({q})*({a})))/({b}-({a})),x)[0]", c)
+        ck(f"solve(diff({p}*x**2+({q})*x,x)-(({p}*({b})**2+({q})*({b}))-({p}*({a})**2+({q})*({a})))/({b}-({a})),x)[0]", c)
         return P(f"함수 f(x)={poly([p, q, 0])}에서 x가 {a}에서 {b}까지 변할 때의 평균변화율과 x=c에서의 미분계수가 같습니다. c의 값은?",
                  f"{2 * p}x{sg(q)}={p * (a + b) + q}", fr(c), "평균값 정리", xdef="c를 x")
     b = r.randint(1, 4)
@@ -658,11 +663,12 @@ def ca1_4_4(r):
 def ca1_4_5(r):
     k = r.randint(1, 3); m = r.randint(2 * k - 3, 2 * k + 4)
     a, b = m - 2 * k, k * k
+    fig = plot([(lambda x: x * x + a * x + b, k - 2.5, k), (lambda x: m * x, k, k + 1.5, MAG)], xr=(min(0, k - 2.5) - 0.5, k + 2), yr=(min(0, (k - 2.5) ** 2 + a * (k - 2.5) + b, -a * a / 4 + b) - 1, m * (k + 1.5) + 1), pts=[(k, m * k)], yt=max(1, m * (k + 2) // 5))
     what = r.choice(["곡선 도로 y=x²+ax+b(x&lt;{k})와 직선 도로 y={m}x(x≥{k})",
                      "미끄럼틀 곡선 y=x²+ax+b(x&lt;{k})와 직선 부분 y={m}x(x≥{k})",
                      "롤러코스터 레일 y=x²+ax+b(x&lt;{k})와 y={m}x(x≥{k})"]).format(k=k, m=m)
     ck(f"solve([{k * k}+{k}*x+y-{m * k},{2 * k}+x-{m}],[x,y])[x]+solve([{k * k}+{k}*x+y-{m * k},{2 * k}+x-{m}],[x,y])[y]", a + b)
-    return P(f"{what}가 x={k}에서 끊기거나 꺾이지 않고 매끄럽게(미분가능하게) 이어집니다. a+b의 값을 구하세요.",
+    return PF(fig, f"{what}가 x={k}에서 끊기거나 꺾이지 않고 매끄럽게(미분가능하게) 이어집니다. a+b의 값을 구하세요.",
              f"연속: {k}x+y={m * k - k * k}, 미분계수: {2 * k}+x={m}", f"{a + b}", "미분가능성", xdef="a를 x, b를 y")
 
 
@@ -841,14 +847,15 @@ def ca1_6_5(r):
 # Part 7 최댓값·최솟값 활용
 # ======================================================================
 def box_svg():
-    return (f'<svg viewBox="0 0 100 80" class="fig" style="width:28mm">'
-            f'<polygon points="15,10 30,10 30,25 70,25 70,10 85,10 85,25 85,25 85,55 70,55 70,70 30,70 30,55 15,55 15,25 30,25 30,25" fill="{LIGHT}" stroke="{DEEP}" stroke-width="1"/>'
-            f'<rect x="15" y="10" width="15" height="15" fill="#fff" stroke="{RED}" stroke-dasharray="2,1.5" stroke-width="0.8"/>'
-            f'<rect x="70" y="10" width="15" height="15" fill="#fff" stroke="{RED}" stroke-dasharray="2,1.5" stroke-width="0.8"/>'
-            f'<rect x="15" y="55" width="15" height="15" fill="#fff" stroke="{RED}" stroke-dasharray="2,1.5" stroke-width="0.8"/>'
-            f'<rect x="70" y="55" width="15" height="15" fill="#fff" stroke="{RED}" stroke-dasharray="2,1.5" stroke-width="0.8"/>'
-            f'<text x="22" y="20" font-size="7" text-anchor="middle" fill="{RED}">x</text>'
-            f'<rect x="15" y="10" width="70" height="60" fill="none" stroke="{CHAR}" stroke-width="0.8"/></svg>')
+    c = "".join(f'<rect x="{x}" y="{y}" width="14" height="14" fill="#fff" stroke="{RED}" stroke-dasharray="2,1.5" stroke-width="0.8"/>'
+                for x, y in ((12, 8), (74, 8), (12, 60), (74, 60)))
+    return (f'<svg viewBox="0 0 100 82" class="fig" style="width:26mm">'
+            f'<rect x="12" y="8" width="76" height="66" fill="{LIGHT}" stroke="{DEEP}" stroke-width="1"/>{c}'
+            f'<line x1="26" y1="22" x2="74" y2="22" stroke="{DEEP}" stroke-width="0.5" stroke-dasharray="1.5,1.5"/>'
+            f'<line x1="26" y1="60" x2="74" y2="60" stroke="{DEEP}" stroke-width="0.5" stroke-dasharray="1.5,1.5"/>'
+            f'<line x1="26" y1="22" x2="26" y2="60" stroke="{DEEP}" stroke-width="0.5" stroke-dasharray="1.5,1.5"/>'
+            f'<line x1="74" y1="22" x2="74" y2="60" stroke="{DEEP}" stroke-width="0.5" stroke-dasharray="1.5,1.5"/>'
+            f'<text x="19" y="18" font-size="7" text-anchor="middle" fill="{RED}">x</text></svg>')
 
 
 def ca1_7_1(r):
@@ -964,16 +971,17 @@ def ca1_8_2(r):
 def ca1_8_3(r):
     v = 10 * r.randint(1, 4); T = v // 5 + r.randint(1, 3)
     h0 = 5 * T * T - v * T
+    fig = plot([(lambda t: h0 + v * t - 5 * t * t, 0, T)], xr=(-0.5, T + 0.8), yr=(-5, h0 + v * v / 20 + 8), xt=1, yt=max(5, int((h0 + v * v / 20) // 4)), axl=("t", "h"))
     what = r.choice(["건물 옥상", "절벽 위", "다리 위"])
     hs = poly([-5, v, h0], "t")
     if r.random() < 0.5:
         H = h0 + v * v // 20
         ck(f"(-5*t**2+{v}*t+{h0}).subs(t,{Fraction(v, 10)})", H)
-        return P(f"높이 {h0}m인 {what}에서 공을 위로 던졌더니 t초 후 지면으로부터의 높이가 ({hs})m였습니다. 공이 가장 높이 올라갔을 때의 높이는?",
+        return PF(fig, f"높이 {h0}m인 {what}에서 공을 위로 던졌더니 t초 후 지면으로부터의 높이가 ({hs})m였습니다. 공이 가장 높이 올라갔을 때의 높이는?",
                  f"v={v}-10t=0", f"{H}m", "최고 높이")
     sp_ = 10 * T - v
     ck(f"Abs(diff(-5*t**2+{v}*t+{h0},t).subs(t,[z for z in solve(-5*t**2+{v}*t+{h0},t) if z>0][0]))", sp_)
-    return P(f"높이 {h0}m인 {what}에서 공을 위로 던졌더니 t초 후 높이가 ({hs})m였습니다. 공이 지면에 닿는 순간의 속력은?",
+    return PF(fig, f"높이 {h0}m인 {what}에서 공을 위로 던졌더니 t초 후 높이가 ({hs})m였습니다. 공이 지면에 닿는 순간의 속력은?",
              f"{h0}+{v}t-5t²=0", f"{sp_} m/s", "속도와 위치", xdef="땅에 닿는 시각 t")
 
 
@@ -1007,15 +1015,16 @@ def ca1_8_5(r):
 def ca1_9_1(r):
     a, b, c, T = 2 * r.randint(1, 5), r.randint(1, 20), r.randrange(10, 201, 10), r.randint(3, 10)
     tot = c + a * T * T // 2 + b * T
+    fig = line_svg([0, T], [b, a * T + b], "t", "속도")
     k = r.randint(0, 2)
     ck(f"{c}+integrate({a}*t+{b},(t,0,{T}))", tot)
     if k == 0:
-        return P(f"물이 {c}L 들어 있는 물탱크에 t분 후 ({a}t+{b})L/분의 속도로 물을 넣습니다. {T}분 후 물탱크의 물은 몇 L일까요?",
+        return PF(fig, f"물이 {c}L 들어 있는 물탱크에 t분 후 ({a}t+{b})L/분의 속도로 물을 넣습니다. {T}분 후 물탱크의 물은 몇 L일까요?",
                  f"{c}+∫(0→{T})({a}t+{b})dt", f"{N(tot)}L", "변화율과 총량")
     if k == 1:
-        return P(f"공연장에 관객 {c}명이 있고, 지금부터 t분 후에는 ({a}t+{b})명/분의 빠르기로 관객이 더 들어옵니다. {T}분 후 관객은 모두 몇 명일까요?",
+        return PF(fig, f"공연장에 관객 {c}명이 있고, 지금부터 t분 후에는 ({a}t+{b})명/분의 빠르기로 관객이 더 들어옵니다. {T}분 후 관객은 모두 몇 명일까요?",
                  f"{c}+∫(0→{T})({a}t+{b})dt", f"{N(tot)}명", "변화율과 총량")
-    return P(f"눈이 {c}mm 쌓여 있었는데 t시간 후 ({a}t+{b})mm/시간의 빠르기로 눈이 더 쌓입니다. {T}시간 후 쌓인 눈의 높이는?",
+    return PF(fig, f"눈이 {c}mm 쌓여 있었는데 t시간 후 ({a}t+{b})mm/시간의 빠르기로 눈이 더 쌓입니다. {T}시간 후 쌓인 눈의 높이는?",
              f"{c}+∫(0→{T})({a}t+{b})dt", f"{N(tot)}mm", "변화율과 총량")
 
 
