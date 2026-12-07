@@ -1,13 +1,39 @@
 # 채수학 겨울방학 60일 문장제 - HTML 생성
 import random, sys, json, html
 from common import *
-import probs_e, probs_m, probs_h, steps
+import importlib, steps
 
-LEVELS = {
-    "elem": ("초등", "초등 3~6학년 기초", probs_e.UNITS, "calc"),
-    "mid": ("중등", "중1~중2 기초", probs_m.UNITS, "var"),
-    "high": ("고등", "고1~고2 기초", probs_h.UNITS, "none"),
+# 책 목록: 키 → (짧은 이름, 부제, 모듈, 풀이칸 모드, 시리즈)
+BOOKS = {
+    "elem": ("초등 기초", "초등 3~6학년 기초", "probs_e", "calc", "기초"),
+    "mid": ("중등 기초", "중1~중2 기초", "probs_m", "var", "기초"),
+    "high": ("고등 기초", "고1~고2 기초", "probs_h", "none", "기초"),
 }
+for g in range(1, 7):
+    for t in (1, 2):
+        BOOKS[f"g{g}{t}"] = (f"초등 {g}-{t}", f"초등학교 {g}학년 {t}학기", f"probs_g{g}{t}", "calc", "초등")
+for g in range(1, 4):
+    for t in (1, 2):
+        BOOKS[f"m{g}{t}"] = (f"중등 {g}-{t}", f"중학교 {g}학년 {t}학기", f"probs_m{g}{t}", "var", "중등")
+for k, n, sub in [("c1", "공통수학1", "고등 공통과목"), ("c2", "공통수학2", "고등 공통과목"), ("alg", "대수", "고등 일반선택"),
+                  ("cal1", "미적분Ⅰ", "고등 일반선택"), ("stat", "확률과 통계", "고등 일반선택"),
+                  ("cal2", "미적분Ⅱ", "고등 진로선택"), ("geo", "기하", "고등 진로선택")]:
+    BOOKS[k] = (n, sub, f"probs_{k}", "none", "고등")
+
+# 학년별로 아직 안 배운 연산 기호는 칸에서 뺌
+OPS = {"g11": "+−", "g12": "+−", "g21": "+−×", "g22": "+−×"}
+
+
+class _Levels(dict):
+    def __missing__(self, k):
+        short, sub, mod, mode, _ = BOOKS[k]
+        v = (short, sub, importlib.import_module(mod).UNITS, mode)
+        self[k] = v
+        return v
+
+
+LEVELS = _Levels()
+CUR = None
 UCOL = [GREEN, BLUE, MAG, PURP, "#E39B1B", GREEN, BLUE, MAG, PURP, "#E39B1B"]
 
 
@@ -68,7 +94,9 @@ XDEF = {
 }
 
 
-def xdef(tid):
+def xdef(tid, p=None):
+    if p and p.get("xdef"):
+        return p["xdef"]
     return XDEF.get(tid) or XDEF.get(tid.split("_")[0], "")
 
 
@@ -140,11 +168,11 @@ def step_html(mode, i, p=None):
     hw = hand(p, mode) if TEACHER else ""
     if mode == "calc":
         ops = used_ops(p["eq"]) if TEACHER else set()
-        chips = "".join(f'<i class="{"on" if o in ops else ""}">{o}</i>' for o in ("+", "−", "×", "÷"))
+        chips = "".join(f'<i class="{"on" if o in ops else ""}">{o}</i>' for o in OPS.get(CUR, "+−×÷"))
         return (f'<div class="step"><b>①</b> 어떤 계산일까요? <span class="ops">{chips}</span></div>'
                 f'<div class="eqbox"><b>②</b> 식을 세워 봐요{hw}</div>')
     if mode == "var":
-        xl = f'<span class="hwl">{xdef(p["tid"])}</span>' if TEACHER else ""
+        xl = f'<span class="hwl">{xdef(p["tid"], p)}</span>' if TEACHER else ""
         return (f'<div class="step"><b>①</b> 무엇을 x로 놓을까요? <span class="ln">{xl}</span></div>'
                 f'<div class="eqbox"><b>②</b> 식 세우기 · 풀이{hw}</div>')
     return f'<div class="eqbox"><b>풀이</b>{hw}</div>'
@@ -165,12 +193,12 @@ def day_page(lv, day, meta, probs, pno):
     part = f"Part {ui+1}" if ui < 10 else "Final"
     front = "".join(cell_html(p, i, col, mode) for i, p in enumerate(probs[:5], 1))
     back = "".join(cell_html(p, i, col, mode) for i, p in enumerate(probs[5:], 6))
-    tipcard = (f'<div class="card tipcard"><div class="ch">💬 채쌤 한마디</div><div class="tipt">{tip}</div>'
+    tipcard = (f'<div class="card tipcard"><div class="ch">채쌤 한마디</div><div class="tipt">{tip}</div>'
                '<div class="howto"><span>① 천천히 읽고 밑줄</span><span>② 식 세우기</span><span>③ 답에 단위 쓰기</span></div>'
-               '<div class="cheer">오늘도 차근차근, 할 수 있어요! 🌱</div></div>')
-    rec = ('<div class="card reccard"><div class="ch">📝 오늘의 기록</div>'
+               '<div class="cheer">오늘도 차근차근, 할 수 있어요!</div></div>')
+    rec = ('<div class="card reccard"><div class="ch">오늘의 기록</div>'
            '<div class="recrow">맞은 개수 <b></b> / 10</div>'
-           '<div class="recrow">오늘 기분 <span class="mood">😊</span><span class="mood">🙂</span><span class="mood">😥</span></div>'
+           '<div class="recrow">오늘 기분 <span class="mood">○ 좋아요</span><span class="mood">○ 보통</span><span class="mood">○ 힘들어요</span></div>'
            '<div class="recrow">어려웠던 번호 <b class="w"></b></div>'
            '<div class="recrow">선생님 확인 <span class="stamp">참 잘했어요</span></div></div>')
     head = f'''<header>{LOGO}
@@ -186,7 +214,7 @@ def day_page(lv, day, meta, probs, pno):
 <div class="tear"><span>✂ 하루 한 장(앞뒤) 뜯어서 풀어요</span></div>
 <div class="bh"><span class="chip" style="background:{col}">DAY {day:02d}</span> {uname} <small>· 뒷면</small></div>
 <div class="grid">{back}{rec}</div>
-<footer><span class="next">수고했어요! 정답표로 채점해 봐요 ✔</span><div class="fno">채수학교습소 · {pno+1}</div></footer></section>'''
+<footer><span class="next">{"수고했어요! 정답표로 채점해 봐요 ✔" if TEACHER else "수고했어요! 선생님께 채점받아요 ✔"}</span><div class="fno">채수학교습소 · {pno+1}</div></footer></section>'''
     return pa + pb
 
 
@@ -197,7 +225,7 @@ def cover(lv):
 <div class="cv-top">{LOGO}<div class="slogan">가능성이 열리는 시간</div></div>
 <div class="cv-badge">겨울방학 2달 · 60일 완성</div>
 <h1>하루 한 장<br><em>뜯어 푸는</em> 문장제</h1>
-<div class="cv-lv">{short}편 <small>{sub}</small></div>{tch}
+<div class="cv-lv">{short} <small>{sub}</small></div>{tch}
 <div class="cv-sum"><div><b>60</b>일</div><div><b>10</b>문제/일</div><div><b>600</b>문제</div></div>
 <div class="cv-ops"><i style="background:{BLUE}">×</i><i style="background:{MAG}">+</i><i style="background:{PURP}">÷</i><i style="background:{GREEN}">−</i></div>
 <div class="cv-name">이름 <u></u></div>
@@ -231,12 +259,12 @@ def guide(lv):
 
 
 def benefits(pno):
-    items = [("🧠", "수학 감각이 살아나요", "긴 방학에도 잊지 않고, 매일 조금씩 감각을 지켜요."),
-             ("📖", "문제 읽는 힘이 자라요", "끊어 읽기와 '구하는 것' 찾기는 다른 과목 공부에도 도움이 돼요."),
-             ("⏰", "공부 습관이 생겨요", "같은 시간에 하루 한 장. 작은 약속이 습관이 돼요."),
-             ("💪", "자신감이 쌓여요", "도장판의 ○가 늘어날수록 '나도 할 수 있다!'는 마음이 커져요."),
-             ("✏️", "실수가 줄어요", "식 세우기와 단위 쓰기를 반복하면 실수가 눈에 띄게 줄어요."),
-             ("🌱", "새 학기가 편해져요", "기초를 단단히 다져 두면 새 학기 수업이 훨씬 쉬워져요.")]
+    items = [("1", "수학 감각이 살아나요", "긴 방학에도 잊지 않고, 매일 조금씩 감각을 지켜요."),
+             ("2", "문제 읽는 힘이 자라요", "끊어 읽기와 '구하는 것' 찾기는 다른 과목 공부에도 도움이 돼요."),
+             ("3", "공부 습관이 생겨요", "같은 시간에 하루 한 장. 작은 약속이 습관이 돼요."),
+             ("4", "자신감이 쌓여요", "도장판의 ○가 늘어날수록 '나도 할 수 있다!'는 마음이 커져요."),
+             ("5", "실수가 줄어요", "식 세우기와 단위 쓰기를 반복하면 실수가 눈에 띄게 줄어요."),
+             ("6", "새 학기가 편해져요", "기초를 단단히 다져 두면 새 학기 수업이 훨씬 쉬워져요.")]
     cards = "".join(f'<div class="bcard"><span class="be">{e}</span><b>{t}</b><p>{d}</p></div>' for e, t, d in items)
     bars = "".join(f'<div class="bar"><div class="bv" style="height:{k*6.5:.1f}mm"><span>{k*100}</span></div><small>{k*10}일</small></div>'
                    for k in range(1, 7))
@@ -257,8 +285,8 @@ def benefits(pno):
 
 
 def back_cover(lv):
-    cur = LEVELS[lv][0]
-    series = "".join(f'<span class="{"on" if n == cur else ""}">{n}편</span>' for n in ("초등", "중등", "고등"))
+    grp = BOOKS[lv][4]
+    series = "".join(f'<span class="{"on" if k == lv else ""}">{v[0]}</span>' for k, v in BOOKS.items() if v[4] == grp)
     return f"""<section class="page backc">
 <div class="bc-series"><div class="bc-st">겨울방학 60일 문장제 시리즈</div><div class="bc-s">{series}</div></div>
 <div class="bc-mid">
@@ -268,9 +296,9 @@ def back_cover(lv):
 </div>
 <div class="bc-info">
 <div><b>채수학교습소</b></div>
-<div>📞 010-8677-2263</div>
-<div>📍 대구 수성구 범어동 261-33 4층 (수성구청역 2번 출구)</div>
-<div>💻 blog.naver.com/chaemath2263</div>
+<div><em>전화</em> 010-8677-2263</div>
+<div><em>주소</em> 대구 수성구 범어동 261-33 4층 (수성구청역 2번 출구)</div>
+<div><em>블로그</em> blog.naver.com/chaemath2263</div>
 <div class="bc-reg">교습소 등록번호: 교재2015-225</div>
 </div>
 </section>"""
@@ -303,8 +331,8 @@ def answers(lv, days, start_pno):
 
 
 def build(lv, teacher=False):
-    global TEACHER
-    TEACHER = teacher
+    global TEACHER, CUR
+    TEACHER, CUR = teacher, lv
     units = LEVELS[lv][2]
     days = [make_day(units, d, lv) for d in range(1, 61)]
     pages = [cover(lv), guide(lv)]
@@ -320,7 +348,7 @@ def build(lv, teacher=False):
 
 if __name__ == "__main__":
     out = sys.argv[1]
-    for lv in sys.argv[2:] or LEVELS:
+    for lv in sys.argv[2:] or BOOKS:
         open(f"{out}/{lv}.html", "w", encoding="utf-8").write(build(lv))
         open(f"{out}/{lv}_t.html", "w", encoding="utf-8").write(build(lv, True))
         print("ok", lv)

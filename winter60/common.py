@@ -79,8 +79,9 @@ def S(n):
     return f"({n})" if n < 0 else str(n)
 
 
-def P(q, eq, ans, kind, fig=None):
-    return {"q": q, "eq": eq, "ans": ans, "kind": kind, "fig": fig}
+def P(q, eq, ans, kind, fig=None, xdef=None):
+    """q: 문제(HTML 가능), eq: 식(평문), ans: 정답(HTML 가능), kind: 유형, fig: 그림/표 HTML, xdef: 교사용 'x로 놓을 것'"""
+    return {"q": q, "eq": eq, "ans": ans, "kind": kind, "fig": fig, "xdef": xdef}
 
 
 # ---------------- 그림 ----------------
