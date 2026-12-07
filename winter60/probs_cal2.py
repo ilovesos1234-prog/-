@@ -352,19 +352,19 @@ def ca2_1_3(r):
         d = r.choice([100, 200, 300, 400, 600])
         v = d / (1 - rr)
         ck(f"limit({d}*(1-({rr})**n)/(1-{rr}),n,oo)", v)
-        return P(f"매일 아침 약 {d}mg을 먹는데, 하루가 지나면 몸속 약의 {fr(rr)}만 남습니다. 약을 먹은 직후 몸속 약의 양은 날이 지날수록 몇 mg에 가까워질까요?",
-                 f"aₙ={d}(1-({Fp(rr)})ⁿ)/(1-{Fp(rr)}) → {d}/(1-{Fp(rr)})", f"{fr(v)}mg", "수열의 극한")
+        return P(f"매일 아침 약 {d}mg을 먹는데, 하루가 지나면 몸속 약의 {fr(rr)} 만 남습니다. 약을 먹은 직후 몸속 약의 양은 날이 지날수록 몇 mg에 가까워질까요?",
+                 f"aₙ={d}(1-({Fp(rr)})ⁿ)/(1-{Fp(rr)}) → {d}/(1-{Fp(rr)})", f"{fr(v)} mg", "수열의 극한")
     if k == 1:
         d = r.choice([60, 120, 240])
         v = d / (1 - rr)
         ck(f"limit({d}*(1-({rr})**n)/(1-{rr}),n,oo)", v)
-        return P(f"연못에 매년 봄 물고기 {d}마리를 풀어 주는데, 1년이 지나면 물고기의 {fr(rr)}만 남습니다. 풀어 준 직후 물고기 수는 몇 마리에 가까워질까요?",
+        return P(f"연못에 매년 봄 물고기 {d}마리를 풀어 주는데, 1년이 지나면 물고기의 {fr(rr)} 만 남습니다. 풀어 준 직후 물고기 수는 몇 마리에 가까워질까요?",
                  f"aₙ={d}(1-({Fp(rr)})ⁿ)/(1-{Fp(rr)}) → {d}/(1-{Fp(rr)})", f"{fr(v)}마리", "수열의 극한")
     d = r.choice([10, 20, 30])
     v = d / (1 - rr)
     ck(f"limit({d}*(1-({rr})**n)/(1-{rr}),n,oo)", v)
-    return P(f"호수에 매주 오염물질 {d}kg이 흘러들고, 한 주가 지나면 정화되어 {fr(rr)}만 남습니다. 흘러든 직후 오염물질의 양은 몇 kg에 가까워질까요?",
-             f"aₙ={d}(1-({Fp(rr)})ⁿ)/(1-{Fp(rr)}) → {d}/(1-{Fp(rr)})", f"{fr(v)}kg", "수열의 극한")
+    return P(f"호수에 매주 오염물질 {d}kg이 흘러들고, 한 주가 지나면 정화되어 {fr(rr)} 만 남습니다. 흘러든 직후 오염물질의 양은 몇 kg에 가까워질까요?",
+             f"aₙ={d}(1-({Fp(rr)})ⁿ)/(1-{Fp(rr)}) → {d}/(1-{Fp(rr)})", f"{fr(v)} kg", "수열의 극한")
 
 
 def ca2_1_4(r):
@@ -405,7 +405,7 @@ def ca2_1_5(r):
     ck(f"limit({a}**2*(n-1)/(2*n),n,oo)", v)
     what = r.choice(["직각이등변삼각형 모양 땅", "직각이등변삼각형 모양 종이", "삼각형 모양 텃밭"])
     return P(f"두 변이 {a}m인 {what} 안에 그림처럼 같은 폭의 n칸 계단 모양을 채웠더니 넓이가 {a * a}(n-1)/(2n) m²였습니다. n→∞일 때 넓이의 극한값은?",
-             f"{a * a}(n-1)/(2n) → {a * a}/2", f"{fr(v)}m²", "도형과 극한", stair_svg())
+             f"{a * a}(n-1)/(2n) → {a * a}/2", f"{fr(v)} m²", "도형과 극한", stair_svg())
 
 
 # ======================================================================
@@ -417,8 +417,8 @@ def ca2_2_1(r):
     tot = h * (1 + rr) / (1 - rr)
     what = r.choice(["공", "고무공", "탱탱볼"])
     ck(f"{h}+2*Sum({h}*({rr})**n,(n,1,oo)).doit()", tot)
-    return P(f"{h}m 높이에서 떨어뜨린 {what}이 땅에 닿을 때마다 직전 높이의 {fr(rr)}만큼 튀어 오릅니다. {what}이 멈출 때까지 움직인 거리의 총합은?",
-             f"{h}+2×{Fp(h * rr)}/(1-{Fp(rr)})", f"{fr(tot)}m", "튀는 공 거리")
+    return P(f"{h}m 높이에서 떨어뜨린 {what}이 땅에 닿을 때마다 직전 높이의 {fr(rr)} 만큼 튀어 오릅니다. {what}이 멈출 때까지 움직인 거리의 총합은?",
+             f"{h}+2×{Fp(h * rr)}/(1-{Fp(rr)})", f"{fr(tot)} m", "튀는 공 거리")
 
 
 def nest_svg():
@@ -438,16 +438,16 @@ def ca2_2_2(r):
         v = Fraction(2 * a * a)
         ck(f"Sum({a * a}*Rational(1,2)**n,(n,0,oo)).doit()", v)
         return P(f"한 변이 {a}cm인 정사각형의 각 변의 중점을 이어 정사각형을 그리는 일을 한없이 반복합니다. 그린 모든 정사각형의 넓이의 합은? (처음 정사각형 포함)",
-                 f"{a * a}+{Fp(Fraction(a * a, 2))}+… = {a * a}/(1-1/2)", f"{fr(v)}cm²", "넓이의 합", nest_svg())
+                 f"{a * a}+{Fp(Fraction(a * a, 2))}+… = {a * a}/(1-1/2)", f"{fr(v)} cm²", "넓이의 합", nest_svg())
     if k == 1:
         v = 2 * a * a * PI
         ck(f"Sum(pi*{a * a}*Rational(1,2)**n,(n,0,oo)).doit()", v)
         return P(f"반지름 {a}cm인 원에 내접하는 정사각형, 그 정사각형에 내접하는 원을 계속 그립니다. 그린 모든 원의 넓이의 합은? (처음 원 포함)",
-                 f"반지름² 비 1/2 → {a * a}π/(1-1/2)", f"{fr(v)}cm²", "넓이의 합", nest_svg())
+                 f"반지름² 비 1/2 → {a * a}π/(1-1/2)", f"{fr(v)} cm²", "넓이의 합", nest_svg())
     v = rt(3) * Fraction(a * a, 3)
     ck(f"Sum(sqrt(3)/4*{a * a}*Rational(1,4)**n,(n,0,oo)).doit()", v)
     return P(f"한 변이 {a}cm인 정삼각형의 세 변의 중점을 이어 정삼각형을 그리는 일을 한없이 반복합니다. 그린 모든 정삼각형의 넓이의 합은?",
-             f"(√3/4)×{a * a}/(1-1/4)", f"{fr(v)}cm²", "넓이의 합", nest_svg())
+             f"(√3/4)×{a * a}/(1-1/4)", f"{fr(v)} cm²", "넓이의 합", nest_svg())
 
 
 def ca2_2_3(r):
@@ -537,7 +537,7 @@ def ca2_3_2(r):
     v = A * EX(Fraction(rate, 100))
     ck(f"limit({A}*(1+Rational({rate},100)/n)**n,n,oo)", v)
     return P(f"{A}만 원을 연이율 {rate}%로 1년 동안 맡깁니다. 1년을 n번 나누어 복리로 계산하면 {A}(1+{frac(D(Decimal(rate) / 100), 'n')})ⁿ만 원입니다. n→∞일 때 원리합계는?",
-             f"{A}×((1+{rate}/(100n))^(100n/{rate}))^({rate}/100)", f"{fr(v)}만 원", "연속 복리")
+             f"{A}×((1+{rate}/(100n))^(100n/{rate}))^({rate}/100)", f"{fr(v)} 만 원", "연속 복리")
 
 
 def ca2_3_3(r):
@@ -904,16 +904,16 @@ def ca2_7_1(r):
         v = X.of(2 * R * R)
         ck(f"Max(*[(2*{R}**2*sin(2*x)).subs(x,z) for z in solve(diff(sin(2*x),x),x)])", v)
         return P(f"반지름이 {R}cm인 원 모양 나무판에서 원에 내접하는 직사각형 판을 잘라 냅니다. 직사각형의 넓이의 최댓값은?",
-                 f"S=4×{R}cosθ×{R}sinθ={2 * R * R}sin2θ", f"{fr(v)}cm²", "넓이의 최대", xdef="중심각 θ")
+                 f"S=4×{R}cosθ×{R}sinθ={2 * R * R}sin2θ", f"{fr(v)} cm²", "넓이의 최대", xdef="중심각 θ")
     if k == 1:
         v = X.of(R * R)
         ck(f"({R}**2*sin(2*x)).subs(x,pi/4)", v)
         return P(f"반지름이 {R}m인 반원 모양 꽃밭 안에 한 변이 지름 위에 있는 직사각형 화단을 만듭니다. 화단 넓이의 최댓값은?",
-                 f"S=2×{R}cosθ×{R}sinθ={R * R}sin2θ", f"{fr(v)}m²", "넓이의 최대", xdef="각 θ")
+                 f"S=2×{R}cosθ×{R}sinθ={R * R}sin2θ", f"{fr(v)} m²", "넓이의 최대", xdef="각 θ")
     v = rt(3) * Fraction(3 * R * R, 4)
     ck(f"({R}**2*sin(x)*(1+cos(x))).subs(x,pi/3)", v)
     return P(f"반지름 {R}cm인 원에 내접하는 이등변삼각형 중 넓이가 가장 큰 삼각형의 넓이를 구하세요.",
-             f"S={R * R}sinθ(1+cosθ), S'=0 → cosθ=1/2", f"{fr(v)}cm²", "넓이의 최대", xdef="중심각 θ")
+             f"S={R * R}sinθ(1+cosθ), S'=0 → cosθ=1/2", f"{fr(v)} cm²", "넓이의 최대", xdef="중심각 θ")
 
 
 def ca2_7_2(r):
@@ -922,7 +922,7 @@ def ca2_7_2(r):
     if r.random() < 0.5:
         ck(f"({a}*t*exp(-t/{c})).subs(t,solve(diff(t*exp(-t/{c}),t),t)[0])", v)
         return P(f"약을 먹은 지 t시간 후 혈액 속 약의 농도가 {a}t{epow(f'-t/{c}' if c > 1 else '-t')} mg/L입니다. 농도의 최댓값을 구하세요.",
-                 f"C'(t)={a}(1-t/{c})e^(-t/{c})=0", f"{fr(v)}mg/L", "최댓값")
+                 f"C'(t)={a}(1-t/{c})e^(-t/{c})=0", f"{fr(v)} mg/L", "최댓값")
     ck(f"solve(diff(t*exp(-t/{c}),t),t)[0]", c)
     return P(f"광고를 시작한 지 t주 후 하루 방문자가 {a * 100}t{epow(f'-t/{c}' if c > 1 else '-t')}명입니다. 방문자가 가장 많은 것은 몇 주 후일까요?",
              f"y'={a * 100}(1-t/{c})e^(-t/{c})=0", f"{c}주 후", "최댓값")
@@ -942,7 +942,7 @@ def ca2_7_3(r):
         v = rt(3) * Fraction(3 * a * a, 4)
         ck(f"({a}**2*sin(x)*(1+cos(x))).subs(x,pi/3)", v)
         return P(f"폭 {a}cm인 판 3장으로 그림처럼 물길(밑면 {a}cm, 옆면 {a}cm, 벽과 바닥 연장선의 각 θ)을 만듭니다. 단면 넓이의 최댓값은?",
-                 f"S={a * a}sinθ(1+cosθ), S'={a * a}(2cos²θ+cosθ-1)=0", f"{fr(v)}cm²", "넓이의 최대", trap_svg(), "각 θ")
+                 f"S={a * a}sinθ(1+cosθ), S'={a * a}(2cos²θ+cosθ-1)=0", f"{fr(v)} cm²", "넓이의 최대", trap_svg(), "각 θ")
     ck(f"[z for z in solve(2*x**2+x-1,x) if z>0][0]", Fraction(1, 2))
     return P(f"폭 {a}cm인 판 3장으로 단면이 그림과 같은 물길을 만듭니다. 단면 넓이가 최대가 되는 θ를 구하세요. (0&lt;θ&lt;π/2)",
              "S'∝2cos²θ+cosθ-1=0, 2x²+x-1=0", fr(PI / 3), "넓이의 최대", trap_svg(), "cosθ를 x")
@@ -1114,7 +1114,7 @@ def ca2_9_4(r):
     v = a * c * (1 - EX(-m))
     ck(f"integrate({a}*exp(-t/{c}),(t,0,{m * c}))", v)
     return P(f"물탱크에서 t분 후 {a}{epow(f'-t/{c}' if c > 1 else '-t')} L/분의 빠르기로 물이 빠집니다. t=0부터 t={m * c}까지 빠진 물은 몇 L일까요?",
-             f"∫(0→{m * c}){a}e^(-t/{c})dt", f"{fr(v)}L", "변화율과 총량")
+             f"∫(0→{m * c}){a}e^(-t/{c})dt", f"{fr(v)} L", "변화율과 총량")
 
 
 def ca2_9_5(r):

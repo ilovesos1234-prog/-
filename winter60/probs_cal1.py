@@ -891,7 +891,7 @@ def ca1_7_3(r):
     ck(f"{psym(cs)}.subs(x,[z for z in solve(diff({psym(cs)},x),x) if z>0][0])", v)
     what = r.choice(["과자", "인형", "텀블러"])
     return P(f"{J(what, '을를')} x백 개(x&gt;0) 생산하여 팔 때 이익이 ({poly(cs)})만 원입니다. 이익이 최대일 때의 이익을 구하세요.",
-             f"P'(x)={poly(pd(cs))}=0", f"{fr(v)}만 원", "이익의 최대", xdef="생산량 x백 개")
+             f"P'(x)={poly(pd(cs))}=0", f"{fr(v)} 만 원", "이익의 최대", xdef="생산량 x백 개")
 
 
 def ca1_7_4(r):
@@ -923,11 +923,11 @@ def ca1_7_6(r):
         L = 12 * n; A = Fraction(L * L, 24)
         ck(f"(x*({L}-3*x)/2).subs(x,solve(diff(x*({L}-3*x)/2,x),x)[0])", A)
         return P(f"길이 {L}m인 울타리로 직사각형 모양 밭을 두르고, 가운데에 울타리 하나를 더 세워 두 칸으로 나눕니다. 전체 넓이의 최댓값은?",
-                 f"3x+2y={L}, S=x({L}-3x)/2, {L}-6x=0", f"{fr(A)}m²", "울타리 넓이 최대", xdef="칸막이 방향 x m")
+                 f"3x+2y={L}, S=x({L}-3x)/2, {L}-6x=0", f"{fr(A)} m²", "울타리 넓이 최대", xdef="칸막이 방향 x m")
     L = 6 * n; A = Fraction(L * L, 12)
     ck(f"(x*({L}-3*x)).subs(x,solve(diff(x*({L}-3*x),x),x)[0])", A)
     return P(f"한쪽이 담장인 곳에 길이 {L}m 철망으로 직사각형 우리를 만들고, 담장에 수직인 칸막이 하나로 두 칸을 만듭니다. 넓이의 최댓값은?",
-             f"S=x({L}-3x), {L}-6x=0", f"{fr(A)}m²", "울타리 넓이 최대", xdef="담장에 수직인 쪽 x m")
+             f"S=x({L}-3x), {L}-6x=0", f"{fr(A)} m²", "울타리 넓이 최대", xdef="담장에 수직인 쪽 x m")
 
 
 # ======================================================================
@@ -1034,7 +1034,7 @@ def ca1_9_2(r):
     cs = [Fraction(p, 3), Fraction(q, 2), abs(s), d]; v = pv(cs, k)
     ck(f"{d}+integrate({p}*x**2+({q})*x+({abs(s)}),(x,0,{k}))", v)
     return P(f"높이 {d}cm인 식물의 키는 x주 후 ({poly([p, q, abs(s)])})cm/주의 빠르기로 자랍니다. {k}주 후 식물의 키는 몇 cm일까요?",
-             f"h(x)={poly(cs[:-1] + [0])}+{d}", f"{fr(v)}cm", "부정적분")
+             f"h(x)={poly(cs[:-1] + [0])}+{d}", f"{fr(v)} cm", "부정적분")
 
 
 def ca1_9_3(r):
@@ -1156,12 +1156,12 @@ def ca1_10_5(r):
         who = r.choice(["자동차", "열차", "스케이트보드"])
         fig = line_svg([0, m], [v0, 0], "t", "v")
         return P(f"달리던 {who}가 브레이크를 밟은 지 t초 후의 속도가 v(t)=({v0}-{a if a > 1 else ''}t)m/s입니다. 정지할 때까지 움직인 거리는?",
-                 f"{v0}-{a}t=0, ∫(0→{m})({v0}-{a}t)dt", f"{fr(d)}m", "정지 거리", fig)
+                 f"{v0}-{a}t=0, ∫(0→{m})({v0}-{a}t)dt", f"{fr(d)} m", "정지 거리", fig)
     k, T = r.randint(1, 3), r.randint(2, 5)
     d = Fraction(2 * k * T ** 3, 3)
     ck(f"integrate({k}*({T * T}-t**2),(t,0,{T}))", d)
     return P(f"엘리베이터가 움직이기 시작해서 t초 후의 속도가 v(t)={k if k > 1 else ''}({T * T}-t²)m/s입니다. 속도가 0이 될 때까지 움직인 거리는?",
-             f"{T * T}-t²=0, ∫(0→{T}){k if k > 1 else ''}({T * T}-t²)dt", f"{fr(d)}m", "정지 거리")
+             f"{T * T}-t²=0, ∫(0→{T}){k if k > 1 else ''}({T * T}-t²)dt", f"{fr(d)} m", "정지 거리")
 
 
 UNITS = [

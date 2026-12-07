@@ -343,11 +343,11 @@ def dish_svg():
 def geo_1_1(r):
     p, k = r.randint(1, 5), r.randint(1, 3)
     d = p * k * k; D = 4 * p * k
-    what, unit = r.choice([("파라볼라 안테나", "cm"), ("손전등 반사경", "cm"), ("태양열 조리기 반사판", "cm")])
+    what, unit, dev = r.choice([("파라볼라 안테나", "cm", "수신기"), ("손전등 반사경", "cm", "전구"), ("태양열 조리기 반사판", "cm", "냄비")])
     if unit == "cm" and what == "파라볼라 안테나":
         d, D = d * 10, D * 10; p = p * 10
     ck(f"solve(({D}/2)**2-4*x*{d},x)[0]", p)
-    return P(f"{J(what, '은는')} 단면이 포물선이고, 지름 {D}{unit}, 깊이 {d}{unit}입니다. 수신기(초점)는 꼭짓점에서 몇 {unit} 떨어진 곳에 두어야 할까요?",
+    return P(f"{J(what, '은는')} 단면이 포물선이고, 지름 {D}{unit}, 깊이 {d}{unit}입니다. {dev}(초점 위치)는 꼭짓점에서 몇 {unit} 떨어진 곳에 두어야 할까요?",
              f"y²=4px에 ({d}, {D // 2}) 대입: {(D // 2) ** 2}=4x×{d}", f"{p}{unit}", "포물선의 초점", dish_svg(), "초점 거리 p를 x")
 
 
@@ -380,7 +380,7 @@ def geo_1_4(r):
     y = Fraction(q * q, 4 * p)
     what = r.choice(["다리 아치", "분수의 물줄기 단면", "자동차 전조등 반사경 단면"])
     ck(f"Rational({q * q},4*{p})", y)
-    return P(f"{what}가 초점 F(0, {p}), 준선 y=-{p}인 포물선 모양입니다. 이 포물선 위에서 x좌표가 {q}인 점의 y좌표를 구하세요.",
+    return P(f"{J(what, '이가')} 초점 F(0, {p}), 준선 y=-{p}인 포물선 모양입니다. 이 포물선 위에서 x좌표가 {q}인 점의 y좌표를 구하세요.",
              f"x²=4×{p}y, {q * q}={4 * p}y", fr(y), "포물선의 방정식")
 
 
@@ -429,10 +429,10 @@ def geo_2_3(r):
         v = 2 * rt(q * Q)
         ck(f"2*sqrt(((({q}+{Q})/2)**2-(({Q}-{q})/2)**2))", v)
         return P(f"{k}의 궤도가 태양(지구)을 한 초점으로 하는 타원입니다. 초점에서 가장 가까울 때 {q}, 가장 멀 때 {Q}(억 km)일 때 단축의 길이는?",
-                 f"a+c={Q}, a-c={q} → b²=a²-c²", f"{fr(v)}억 km", "타원의 활용")
+                 f"a+c={Q}, a-c={q} → b²=a²-c²", f"{fr(v)} 억 km", "타원의 활용")
     ck(f"({Q}-{q})/2", Fraction(Q - q, 2))
     return P(f"{k}의 궤도가 한 초점에 태양(지구)이 있는 타원입니다. 초점에서 가장 가까울 때 {q}, 가장 멀 때 {Q}(억 km)일 때 타원의 중심과 초점 사이 거리는?",
-             f"a+c={Q}, a-c={q}", f"{fr(Fraction(Q - q, 2))}억 km", "타원의 활용")
+             f"a+c={Q}, a-c={q}", f"{fr(Fraction(Q - q, 2))} 억 km", "타원의 활용")
 
 
 def geo_2_4(r):
@@ -601,7 +601,7 @@ def geo_5_1(r):
     ck(f"sqrt({a}**2+{b}**2+2*{a}*{b}*cos(pi*{th}/180))", v)
     who = r.choice(["두 사람이 수레를", "두 예인선이 배를", "두 줄로 상자를"])
     return P(f"{who} 크기가 {a}N, {b}N인 힘으로 끌고 있습니다. 두 힘 사이의 각이 {th}°일 때, 합력의 크기는 몇 N일까요?",
-             f"|F|²={a}²+{b}²+2×{a}×{b}×cos{th}°", f"{fr(v)}N", "힘의 합성")
+             f"|F|²={a}²+{b}²+2×{a}×{b}×cos{th}°", f"{fr(v)} N", "힘의 합성")
 
 
 def geo_5_2(r):
@@ -609,14 +609,14 @@ def geo_5_2(r):
     s, t = Fraction(n, m + n), Fraction(m, m + n)
     if r.random() < 0.5:
         ck(f"Rational({n},{m + n})-Rational({m},{m + n})", s - t)
-        return P(f"선분 AB를 {m}:{n}으로 내분하는 점 P에 대하여 {vec('OP')}=s{vec('OA')}+t{vec('OB')}일 때, s-t의 값을 구하세요.",
+        return P(f"선분 AB를 {m}:{J(n, '으로')} 내분하는 점 P에 대하여 {vec('OP')}=s{vec('OA')}+t{vec('OB')}일 때, s-t의 값을 구하세요.",
                  f"OP=({n}OA+{m}OB)/({m}+{n})", fr(s - t), "위치벡터")
     m2 = m + r.randint(1, 3)
     while m2 == n:
         m2 += 1
     s2, t2 = Fraction(-n, m2 - n), Fraction(m2, m2 - n)
     ck(f"Rational({-n},{m2 - n})*Rational({m2},{m2 - n})", s2 * t2)
-    return P(f"선분 AB를 {m2}:{n}으로 외분하는 점 Q에 대하여 {vec('OQ')}=s{vec('OA')}+t{vec('OB')}일 때, st의 값을 구하세요.",
+    return P(f"선분 AB를 {m2}:{J(n, '으로')} 외분하는 점 Q에 대하여 {vec('OQ')}=s{vec('OA')}+t{vec('OB')}일 때, st의 값을 구하세요.",
              f"OQ=({m2}OB-{n}OA)/({m2}-{n})", fr(s2 * t2), "위치벡터")
 
 
@@ -641,7 +641,7 @@ def geo_5_3(r):
     s, t = -al, -(al + be)   # αu+βv = -α a -(α+β) b  (a=AB=v-u, b=AF=-v)
     ck(f"{s}+{t}", s + t)
     return P(f"정육각형 ABCDEF에서 {vec('AB')}={vec('a')}, {vec('AF')}={vec('b')}라 할 때, {vec(tg)}=s{vec('a')}+t{vec('b')}입니다. s+t의 값을 구하세요.",
-             f"{tg}={s}a{sg(t)}b".replace("+1b", "+b").replace("-1b", "-b"), f"{s + t}", "벡터의 분해", hex_svg())
+             f"{tg}={lin([s, t], 'ab')}", f"{s + t}", "벡터의 분해", hex_svg())
 
 
 def geo_5_4(r):
@@ -654,7 +654,7 @@ def geo_5_4(r):
                  f"|pa+qb|²=({p}×{m})²+({q}×{n})²", fr(v), "벡터의 크기")
     v = rt(p * p * m * m + q * q * n * n)
     return P(f"드론이 동쪽으로 {p * m}km 날고, 이어서 {'북' if q > 0 else '남'}쪽으로 {abs(q) * n}km 날았습니다. 출발점에서 도착점까지의 변위의 크기는 몇 km일까요?",
-             f"√({p * m}²+{abs(q) * n}²)", f"{fr(v)}km", "벡터의 크기")
+             f"√({p * m}²+{abs(q) * n}²)", f"{fr(v)} km", "벡터의 크기")
 
 
 def geo_5_5(r):
@@ -696,7 +696,7 @@ def geo_6_1(r):
     v = rt(w[0] ** 2 + w[1] ** 2)
     ck(f"sqrt(({p}*({a[0]})+({q})*({b[0]}))**2+({p}*({a[1]})+({q})*({b[1]}))**2)", v)
     return P(f"두 벡터 {vec('a')}={ptp(*a)}, {vec('b')}={ptp(*b)}에 대하여 |{p if p > 1 else ''}{vec('a')}{sg(q)[0]}{abs(q) if abs(q) > 1 else ''}{vec('b')}|의 값을 구하세요.",
-             f"{p}a{sg(q)[0]}{abs(q)}b={ptp(*w)}", fr(v), "성분과 크기")
+             f"{lin([p, q], 'ab')}={ptp(*w)}", fr(v), "성분과 크기")
 
 
 def geo_6_2(r):
@@ -727,8 +727,8 @@ def geo_6_4(r):
     F3 = (-(F1[0] + F2[0]), -(F1[1] + F2[1]))
     v = rt(F3[0] ** 2 + F3[1] ** 2)
     ck(f"sqrt(({F1[0]}+({F2[0]}))**2+({F1[1]}+({F2[1]}))**2)", v)
-    who = r.choice(["세 사람이 고리 하나를 줄로", "세 마리 강아지가 장난감을", "세 개의 밧줄이 고리를"])
-    return P(f"{who} 당겨 고리가 움직이지 않습니다. 두 힘이 {vec('F₁')}={ptp(*F1)}, {vec('F₂')}={ptp(*F2)}일 때, 세 번째 힘의 크기는?",
+    who, obj = r.choice([("세 사람이 줄로 고리 하나를", "고리"), ("세 마리 강아지가 장난감 하나를", "장난감"), ("세 개의 밧줄이 상자 하나를", "상자")])
+    return P(f"{who} 당기는데 {J(obj, '이가')} 움직이지 않습니다. 두 힘이 {vec('F₁')}={ptp(*F1)}, {vec('F₂')}={ptp(*F2)}일 때, 세 번째 힘의 크기는?",
              f"F₃=-(F₁+F₂)={ptp(*F3)}", fr(v), "힘의 평형", arrow_svg([(F1, "F₁"), (F2, "F₂")], 7))
 
 
@@ -887,7 +887,7 @@ def geo_8_5(r):
     ck(f"Abs({a}*({x0})+{b}*({y0})+({c}))/sqrt({a * a + b * b})", v)
     what = r.choice(["로봇 청소기", "공", "드론의 그림자"])
     return P(f"{J(what, '이가')} 점 ({x0}, {y0})에 있습니다. 직선 모양의 벽 {lin([a, b, c])}=0까지의 최단 거리를 구하세요.",
-             f"|{a}×{S(x0)}+{b}×{S(y0)}{sg(c)}|/√({a}²+{b}²)", fr(v), "점과 직선 거리")
+             f"|{a}×{S(x0)}+{b}×{S(y0)}{sg(c)}|/√({S(a)}²+{b}²)", fr(v), "점과 직선 거리")
 
 
 # ======================================================================
@@ -909,7 +909,7 @@ def geo_9_1(r):
         v = cs * (rr * rr) * PI; what = f"반지름이 {rr}cm인 원판"
         ck(f"pi*{rr * rr}*cos(pi*{th}/180)", v)
     return P(f"{J(what, '을를')} 바닥과 {th}°를 이루도록 기울여 놓고 바로 위에서 빛을 비췄습니다. 바닥에 생긴 그림자(정사영)의 넓이는?",
-             f"S'=S×cos{th}°", f"{fr(v)}cm²", "정사영의 넓이")
+             f"S'=S×cos{th}°", f"{fr(v)} cm²", "정사영의 넓이")
 
 
 def geo_9_2(r):
@@ -918,7 +918,7 @@ def geo_9_2(r):
     ck(f"sqrt({a}**2+{b}**2)", v)
     what = r.choice(["깃대", "전봇대", "가로등"])
     return P(f"평평한 땅에 높이 {a}m인 {J(what, '이가')} 수직으로 서 있고, 그 밑에서 직선 도로까지 수직 거리는 {b}m입니다. {what} 꼭대기에서 도로까지의 거리는?",
-             f"삼수선 정리: √({a}²+{b}²)", f"{fr(v)}m", "삼수선 정리")
+             f"삼수선 정리: √({a}²+{b}²)", f"{fr(v)} m", "삼수선 정리")
 
 
 SOLIDS = {
@@ -988,7 +988,7 @@ def geo_9_5(r):
         ck(f"{L}*cos(pi*{th}/180)", v)
         what = r.choice(["막대", "사다리", "장대"])
         return P(f"길이 {L}m인 {J(what, '이가')} 바닥과 {th}°를 이루도록 비스듬히 놓여 있습니다. 바로 위에서 비춘 빛에 의한 그림자(정사영)의 길이는?",
-                 f"{L}×cos{th}°", f"{fr(v)}m", "정사영의 길이")
+                 f"{L}×cos{th}°", f"{fr(v)} m", "정사영의 길이")
     v = L * 2
     ck(f"{L}/cos(pi/3)", v)
     return P(f"평면과 60°를 이루는 선분 AB의 평면 위로의 정사영의 길이가 {L}일 때, 선분 AB의 길이를 구하세요.",
@@ -1010,7 +1010,7 @@ def geo_10_1(r):
         d2 = sum((A[i] - B[i]) ** 2 for i in range(3)); v = rt(d2)
         ck(f"sqrt({d2})", v)
         return P(f"두 드론이 공간의 점 A{ptp(*A)}, B{ptp(*B)}에 떠 있습니다(단위 m). 두 드론 사이의 거리는?",
-                 f"√(({B[0]}-{S(A[0])})²+({B[1]}-{S(A[1])})²+({B[2]}-{S(A[2])})²)", f"{fr(v)}m", "두 점 사이 거리")
+                 f"√(({B[0]}-{S(A[0])})²+({B[1]}-{S(A[1])})²+({B[2]}-{S(A[2])})²)", f"{fr(v)} m", "두 점 사이 거리")
     return P(f"좌표공간의 두 점 A{ptp(*A)}, B{ptp(*B)} 사이의 거리를 구하세요.",
              f"√(({B[0]}-{S(A[0])})²+({B[1]}-{S(A[1])})²+({B[2]}-{S(A[2])})²)", fr(v), "두 점 사이 거리")
 
@@ -1022,14 +1022,14 @@ def geo_10_2(r):
         B = tuple(A[i] + (m + n) * r.randint(-2, 2) for i in range(3))
         Pp = tuple(Fraction(m * B[i] + n * A[i], m + n) for i in range(3))
         ck(f"({m}*({B[0]})+{n}*({A[0]}))/({m}+{n})", Pp[0])
-        return P(f"두 점 A{ptp(*A)}, B{ptp(*B)}에 대하여 선분 AB를 {m}:{n}으로 내분하는 점의 좌표를 구하세요.",
+        return P(f"두 점 A{ptp(*A)}, B{ptp(*B)}에 대하여 선분 AB를 {m}:{J(n, '으로')} 내분하는 점의 좌표를 구하세요.",
                  f"(({m}×x₂+{n}×x₁)/{m + n}, …)", pt(*Pp), "내분점")
     while m == n:
         n = r.randint(1, 4)
     B = tuple(A[i] + (m - n) * r.randint(-2, 2) for i in range(3))
     Q = tuple(Fraction(m * B[i] - n * A[i], m - n) for i in range(3))
     ck(f"({m}*{B[1]}-{n}*({A[1]}))/({m}-{n})", Q[1])
-    return P(f"두 점 A{ptp(*A)}, B{ptp(*B)}에 대하여 선분 AB를 {m}:{n}으로 외분하는 점의 좌표를 구하세요.",
+    return P(f"두 점 A{ptp(*A)}, B{ptp(*B)}에 대하여 선분 AB를 {m}:{J(n, '으로')} 외분하는 점의 좌표를 구하세요.",
              f"(({m}×x₂-{n}×x₁)/({m}-{n}), …)", pt(*Q), "외분점")
 
 
@@ -1056,7 +1056,7 @@ def geo_10_4(r):
     v = PI * (R * R - c[idx] ** 2)
     ck(f"pi*({R}**2-({c[idx]})**2)", v)
     cen = f"({xm(c[0])})²+({xm(c[1], 'y')})²+({xm(c[2], 'z')})²".replace("(x)", "x").replace("(y)", "y").replace("(z)", "z")
-    return P(f"구 {cen}={R * R}와 {pl}이 만나서 생기는 원의 넓이를 구하세요.",
+    return P(f"구 {cen}={J(R * R, '과와')} {pl}이 만나서 생기는 원의 넓이를 구하세요.",
              f"반지름²={R * R}-{c[idx] ** 2}", fr(v), "구와 평면")
 
 
