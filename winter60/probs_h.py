@@ -116,7 +116,7 @@ def h3_3(r):
         a, b = r.randrange(800, 1501, 100), r.randrange(300, 701, 100); n = r.randint(8, 15)
         T1 = r.randrange(b * n, a * n, 500); T2 = T1 + r.randrange(1000, 3001, 500)
         xs = [x for x in range(0, n + 1) if T1 <= a * x + b * (n - x) <= T2]
-        if xs and len(xs) < n and xs == list(range(xs[0], xs[-1] + 1)):
+        if len(xs) >= 2 and xs[0] > 0 and xs[-1] < n and xs == list(range(xs[0], xs[-1] + 1)):
             break
     return P(f"한 개에 {N(a)}원인 과자와 {N(b)}원인 사탕을 합하여 {n}개 사려고 합니다. 전체 금액이 {N(T1)}원 이상 {N(T2)}원 이하일 때, 과자는 몇 개 이상 몇 개 이하일까요?",
              f"{T1}≤{a}x+{b}({n}-x)≤{T2}", f"{xs[0]}개 이상 {xs[-1]}개 이하", "연립일차부등식")

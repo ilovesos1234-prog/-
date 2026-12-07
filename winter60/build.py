@@ -1,7 +1,7 @@
 # 채수학 겨울방학 60일 문장제 - HTML 생성
 import random, sys, json, html
 from common import *
-import probs_e, probs_m, probs_h
+import probs_e, probs_m, probs_h, steps
 
 LEVELS = {
     "elem": ("초등", "초등 3~6학년 기초", probs_e.UNITS, "calc"),
@@ -48,8 +48,79 @@ def make_day(units, day, lv):
             if p["q"] not in texts:
                 break
         texts.add(p["q"])
+        p["tid"] = t.__name__
+        if day <= 10:
+            p["q"] = chunk(p["q"])
         probs.append(p)
     return meta, probs
+
+
+TEACHER = False
+
+XDEF = {
+    "m1": "x 없이 바로 계산", "m2": "x는 문제에서 정해 줌", "m9": "x, y는 문제에서 정해 줌", "m10": "x 없이 경우 세기",
+    "m3_1": "가장 작은 수를 x", "m3_2": "x년 후", "m3_3": "사과 x개", "m3_4": "어떤 수를 x", "m3_5": "학생 x명", "m3_6": "작은 홀수를 x",
+    "m4_1": "올라간 거리 x km", "m4_2": "형이 걸은 시간 x분", "m4_3": "만나는 시간 x분", "m4_4": "원가 x원", "m4_5": "기차 길이 x m",
+    "m5_1": "x분 동안 y L", "m5_2": "x명이면 y일", "m5_3": "B가 x바퀴", "m5_4": "표의 x, y", "m5_5": "1분에 x L, y분", "m5_6": "x m의 무게 y g",
+    "m6_1": "닭 x, 토끼 y", "m6_2": "어른 x, 어린이 y", "m6_3": "2점슛 x, 3점슛 y", "m6_4": "큰 수 x, 작은 수 y", "m6_5": "사과 x원, 배 y원", "m6_6": "100원 x개, 500원 y개",
+    "m7_1": "십의 자리 x, 일의 자리 y", "m7_2": "걸은 거리 x, 뛴 거리 y", "m7_3": "진한 쪽 y g, 연한 쪽 x g", "m7_4": "작년 남 x, 여 y", "m7_5": "학생 x, 의자 y", "m7_6": "연필 x원, 지우개 y원",
+    "m8_1": "초콜릿 x개", "m8_2": "통화 x분", "m8_3": "네 번째 점수 x", "m8_4": "상자 x개", "m8_5": "인원 x명", "m8_6": "세로 x cm",
+}
+
+
+def xdef(tid):
+    return XDEF.get(tid) or XDEF.get(tid.split("_")[0], "")
+
+
+# ---------- 끊어 읽기 ----------
+import re as _re
+SL_END = ("고", "서", "면", "는데", "때", "후", "후에", "동안", "씩", "중에서", "다면", "더니", "하여", "에서", "부터")
+NO_WORD = {"최고", "해수면", "지면", "정면", "표면", "최저", "처음"}
+NO_BEFORE = ("있", "합니다", "싶", "놓", "나타", "구하", "만들", "하면", "했", "생각", "간", "온", "갔", "왔", "줄어", "늘어")
+
+
+def chunk(q):
+    prot = _re.sub(r"<[^>]+>", lambda m: m.group(0).replace(" ", "\x00"), q)
+    tk = prot.split(" ")
+    out, pos = [], 0
+    # 마지막 문장(구하는 것) 시작 위치
+    qs = 0
+    for i, t in enumerate(tk[:-1]):
+        if t.endswith("니다.") or t.endswith("다.") or t.endswith("요."):
+            qs = i + 1
+    for i, t in enumerate(tk):
+        bare = _re.sub(r"<[^>]+>", "", t.replace("\x00", " ")).rstrip(",")
+        nxt = tk[i + 1] if i + 1 < len(tk) else ""
+        mark = False
+        if i < len(tk) - 1 and not t.endswith((".", "?")):
+            if t.endswith(","):
+                mark = bool(_re.search(r"\d", bare)) or bare.endswith(("때", "고", "서", "면", "데", "후"))
+            elif bare.endswith(SL_END) and len(bare) >= 2 and bare.split("(")[-1] not in NO_WORD and not nxt.startswith(NO_BEFORE):
+                mark = True
+            elif pos <= 1 and bare.endswith(("는", "은")) and len(bare) >= 2 and bare not in ("남은", "있는", "같은", "많은", "어떤", "작은", "큰"):
+                mark = True
+        if i == qs and qs > 0:
+            t = '<span class="qmk">' + t
+        out.append([t, mark])
+        pos = 0 if t.endswith((".", "?")) else pos + 1
+    if qs == 0:  # 한 문장짜리: 마지막 끊는 곳 뒤를 밑줄
+        ms = [i for i, (t, m) in enumerate(out) if m]
+        if ms:
+            qs = ms[-1] + 1
+            out[qs][0] = '<span class="qmk">' + out[qs][0]
+    res = " ".join(t + (' <i class="sl">/</i>' if m else "") for t, m in out)
+    if qs > 0:
+        res += "</span>"
+    return res.replace("\x00", " ")
+
+
+def hand(p, mode):
+    """교사용 손풀이"""
+    lines = [eqfmt(x) for x in _re.split(r", | → ", p["eq"])]
+    if mode != "calc":
+        lines += ["→ " + eqfmt(x) for x in steps.solve_lines(p["eq"])]
+    body = "".join(f"<div>{l}</div>" for l in lines)
+    return f'<div class="hw">{body}</div>'
 
 
 LOGO = f'''<div class="logo"><div class="lt"><span>채수학</span><small>chae math</small></div>
@@ -58,20 +129,33 @@ LOGO = f'''<div class="logo"><div class="lt"><span>채수학</span><small>chae m
 CSS = open(__file__.replace("build.py", "style.css"), encoding="utf-8").read()
 
 
-def step_html(mode, i):
+def used_ops(eq):
+    last = eq.split(", ")[-1].split(" → ")[-1]
+    last = _re.sub(r"^□=", "", last)
+    left = last.split("=")[0]
+    return {o for o, ch in (("+", "+"), ("−", "-"), ("×", "×"), ("÷", "÷")) if ch in left}
+
+
+def step_html(mode, i, p=None):
+    hw = hand(p, mode) if TEACHER else ""
     if mode == "calc":
-        return ('<div class="step"><b>①</b> 어떤 계산일까요? <span class="ops"><i>+</i><i>−</i><i>×</i><i>÷</i></span></div>'
-                '<div class="eqbox"><b>②</b> 식을 세워 봐요</div>')
+        ops = used_ops(p["eq"]) if TEACHER else set()
+        chips = "".join(f'<i class="{"on" if o in ops else ""}">{o}</i>' for o in ("+", "−", "×", "÷"))
+        return (f'<div class="step"><b>①</b> 어떤 계산일까요? <span class="ops">{chips}</span></div>'
+                f'<div class="eqbox"><b>②</b> 식을 세워 봐요{hw}</div>')
     if mode == "var":
-        return ('<div class="step"><b>①</b> 무엇을 x로 놓을까요? <span class="ln"></span></div>'
-                '<div class="eqbox"><b>②</b> 식 세우기 · 풀이</div>')
-    return '<div class="eqbox"><b>풀이</b></div>'
+        xl = f'<span class="hwl">{xdef(p["tid"])}</span>' if TEACHER else ""
+        return (f'<div class="step"><b>①</b> 무엇을 x로 놓을까요? <span class="ln">{xl}</span></div>'
+                f'<div class="eqbox"><b>②</b> 식 세우기 · 풀이{hw}</div>')
+    return f'<div class="eqbox"><b>풀이</b>{hw}</div>'
 
 
 def cell_html(p, i, col, mode):
     fig = f'<div class="figw">{p["fig"]}</div>' if p["fig"] else ""
     return (f'<div class="cell"><div class="top"><span class="no" style="color:{col};border-color:{col}">{i}</span>'
-            f'<div class="q">{p["q"]}</div>{fig}</div>{step_html(mode, i)}<div class="ans">답 <span></span></div></div>')
+            f'<div class="q">{p["q"]}</div>{fig}</div>{step_html(mode, i, p)}'
+            + (f'<div class="ans"><em class="kd">{p["kind"]}</em> 답 <span class="hwa">{p["ans"]}</span></div></div>' if TEACHER
+               else '<div class="ans">답 <span></span></div></div>'))
 
 
 def day_page(lv, day, meta, probs, pno):
@@ -91,11 +175,11 @@ def day_page(lv, day, meta, probs, pno):
            '<div class="recrow">선생님 확인 <span class="stamp">참 잘했어요</span></div></div>')
     head = f'''<header>{LOGO}
 <div class="ttl"><div class="t1">겨울방학 60일 문장제 · {short}</div>
-<div class="t2"><span class="chip" style="background:{col}">{part}</span> {uname}</div></div>
+<div class="t2"><span class="chip" style="background:{col}">{part}</span> {uname}{' <span class="tchip">교사용 손풀이</span>' if TEACHER else ''}</div></div>
 <div class="dayb" style="background:{col}"><small>DAY</small><b>{day:02d}</b></div></header>'''
     pa = f'''<section class="page day front">
 <div class="tear"><span>✂ 하루 한 장(앞뒤) 뜯어서 풀어요</span></div>{head}
-<div class="info"><span>이름 <u></u></span><span>날짜 <u class="s"></u>월 <u class="s"></u>일</span><span>걸린 시간 <u class="s"></u>분</span></div>
+<div class="info"><span>이름 <u></u></span><span>날짜 <u class="s"></u>월 <u class="s"></u>일</span><span>걸린 시간 <u class="s"></u>분</span>{'<span class="slguide"><i class="sl">/</i> 끊어 읽기 · <span class="qmk">밑줄</span>은 구하는 것</span>' if day <= 10 else ''}</div>
 <div class="grid">{front}{tipcard}</div>
 <footer><span class="next">뒷면에 6~10번이 있어요 →</span><div class="fno">채수학교습소 · {pno}</div></footer></section>'''
     pb = f'''<section class="page day back">
@@ -170,7 +254,9 @@ def answers(lv, days, start_pno):
     return pages
 
 
-def build(lv):
+def build(lv, teacher=False):
+    global TEACHER
+    TEACHER = teacher
     units = LEVELS[lv][2]
     days = [make_day(units, d, lv) for d in range(1, 61)]
     pages = [cover(lv), guide(lv)]
@@ -185,4 +271,5 @@ if __name__ == "__main__":
     out = sys.argv[1]
     for lv in sys.argv[2:] or LEVELS:
         open(f"{out}/{lv}.html", "w", encoding="utf-8").write(build(lv))
+        open(f"{out}/{lv}_t.html", "w", encoding="utf-8").write(build(lv, True))
         print("ok", lv)
