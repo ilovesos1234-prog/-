@@ -271,7 +271,7 @@ def m22_1_3(r):
     m, h = r.randint(3, 12), r.randint(4, 15)
     ctx = r.choice(["텐트의 입구", "지붕의 옆면", "삼각형 깃발"])
     return P(f"{J(ctx,'은는')} AB=AC인 이등변삼각형 ABC 모양이고, ∠A의 이등분선이 BC와 만나는 점은 D입니다. BC={2*m}cm, AD={h}cm일 때 BD의 길이와 △ABC의 넓이를 구하세요.",
-             f"BD={2*m}÷2={m}, 넓이={2*m}×{h}÷2={m*h}", f"BD={m}cm, {m*h}cm²", "꼭지각의 이등분선",
+             f"BD={2*m}÷2={m}, 넓이={2*m}×{h}÷2={m*h}", f"BD={m}cm, {m*h}cm²", "꼭지각 이등분",
              iso_fig(bis=True), xdef="x 없이 수직이등분")
 
 
@@ -281,14 +281,14 @@ def m22_1_4(r):
         if b >= 2 * x:
             b = x
         return P(f"∠B=∠C인 삼각형 ABC 모양의 꽃밭이 있습니다. BC={b}m이고 둘레가 {2*x+b}m일 때, AB의 길이를 구하세요.",
-                 f"2x+{b}={2*x+b}", f"{x}m", "두 밑각이 같으면", iso_fig(base=f"{b}m"), xdef="AB=AC=x m")
+                 f"2x+{b}={2*x+b}", f"{x}m", "밑각이 같으면", iso_fig(base=f"{b}m"), xdef="AB=AC=x m")
     while True:
         p, q = r.randint(2, 4), r.randint(1, 6)
         x = r.randint(2, 9); c = (p - 1) * x + q
         if c > 0:
             break
     return P(f"삼각형 ABC에서 ∠B=∠C이고, AB=({p}x+{q})cm, AC=(x+{c})cm입니다. x의 값과 AB의 길이를 구하세요.",
-             f"{p}x+{q}=x+{c}", f"x={x}, AB={p*x+q}cm", "두 밑각이 같으면", xdef="AB=AC로 식")
+             f"{p}x+{q}=x+{c}", f"x={x}, AB={p*x+q}cm", "밑각이 같으면", xdef="AB=AC로 식")
 
 
 def m22_1_5(r):
@@ -314,7 +314,7 @@ def m22_2_1(r):
     st = r.choice(["분수대", "가로등", "스프링클러"])
     rr = Fraction(c, 2)
     return P(f"빗변의 길이가 {c}m인 {ctx}이 있습니다. 세 꼭짓점에서 같은 거리에 {J(st,'을를')} 세우려고 할 때, {st}에서 각 꼭짓점까지의 거리는?",
-             f"외심=빗변의 중점, {c}÷2={ND(rr)}", f"{ND(rr)}m", "외심(직각삼각형)", xdef="x 없이 외심")
+             f"외심=빗변의 중점, {c}÷2={ND(rr)}", f"{ND(rr)}m", "직각△의 외심", xdef="x 없이 외심")
 
 
 def m22_2_2(r):
@@ -538,7 +538,7 @@ def m22_5_3(r):
             break
     st = r.choice(["나무", "가로등", "건물", "국기 게양대"])
     return P(f"길이가 {h}m인 막대의 그림자 길이가 {ND(s1)}m일 때, 같은 시각에 {st}의 그림자 길이는 {s2}m였습니다. {st}의 높이는 몇 m일까요?",
-             f"{h}:{ND(s1)}=x:{s2} → {ND(s1)}x={h*s2}", f"{ND(H)}m", "높이 재기", shadow_fig(f"{h}m", f"{ND(s1)}m", f"{s2}m"), xdef=f"{st} 높이 x m")
+             f"{h}:{ND(s1)}=x:{s2} → {ND(s1)}x={h*s2}", f"{ND(H)}m", "높이 재기", shadow_fig(f"{h}m", f"{ND(s1)}m", f"{s2}m"), xdef="높이 x m")
 
 
 def m22_5_4(r):
@@ -561,7 +561,7 @@ def m22_5_5(r):
             break
     who = nm(r)
     return P(f"{J(who,'은는')} 바닥에 거울을 놓고, 거울에서 {d1}m 떨어진 곳에 서서 거울에 비친 건물 꼭대기를 보았습니다. 눈높이가 {ND(h)}m이고 거울에서 건물까지 {d2}m일 때, 건물의 높이는?",
-             f"{ND(h)}:{d1}=x:{d2} → {d1}x={ND(h*d2)}", f"{ND(H)}m", "높이 재기(거울)", xdef="건물 높이 x m")
+             f"{ND(h)}:{d1}=x:{d2} → {d1}x={ND(h*d2)}", f"{ND(H)}m", "거울로 높이", xdef="건물 높이 x m")
 
 
 def m22_5_6(r):
@@ -628,7 +628,7 @@ def m22_6_5(r):
             break
     st = r.choice(["사다리꼴 ABCD", "사다리꼴 모양의 선반 ABCD", "사다리꼴 모양의 화단 ABCD"])
     return P(f"AD∥BC인 {st}에서 AB, DC의 중점을 각각 M, N이라 합니다. AD={a}cm, BC={b}cm일 때, MN의 길이를 구하세요.",
-             f"x=({a}+{b})÷2", f"{(a+b)//2}cm", "사다리꼴 중점연결", mid_fig(True, f"{a}", f"{b}", "x"), xdef="MN=x cm")
+             f"x=({a}+{b})÷2", f"{(a+b)//2}cm", "사다리꼴 중점", mid_fig(True, f"{a}", f"{b}", "x"), xdef="MN=x cm")
 
 
 def m22_6_6(r):
@@ -826,7 +826,7 @@ def m22_9_4(r):
     st = r.choice(["반 회장 후보", "동아리 회원", "봉사 활동 지원자"])
     if r.random() < 0.5:
         return P(f"{st} {n}명 중에서 회장 1명, 부회장 1명을 뽑는 방법은 모두 몇 가지일까요?",
-                 f"{n}×{n-1}={n*(n-1)}", f"{n*(n-1)}가지", "대표 뽑기(순서)", xdef="x 없이 세기")
+                 f"{n}×{n-1}={n*(n-1)}", f"{n*(n-1)}가지", "회장·부회장", xdef="x 없이 세기")
     return P(f"{st} {n}명 중에서 대표 2명을 뽑는 방법은 모두 몇 가지일까요?",
              f"{n}×{n-1}÷2={n*(n-1)//2}", f"{n*(n-1)//2}가지", "대표 뽑기", xdef="x 없이 세기")
 
@@ -937,9 +937,9 @@ def m22_10_5(r):
     st = r.choice([("제비", "당첨 제비"), ("카드", "별 모양 카드"), ("쿠폰", "당첨 쿠폰")])
     if r.random() < 0.5:
         return P(f"{n}개의 {st[0]} 중 {J(st[1],'이가')} {a}개 있습니다. 한 개를 뽑아 확인하고 다시 넣지 않은 채 한 개를 더 뽑을 때, 두 개 모두 {st[1]}일 확률은?".replace("카드가", "카드가"),
-                 f"{a}/{n}×{a-1}/{n-1}", Fq(Fraction(a, n) * Fraction(a - 1, n - 1)), "꺼낸 것 안 넣기", xdef="x 없이 곱하기")
+                 f"{a}/{n}×{a-1}/{n-1}", Fq(Fraction(a, n) * Fraction(a - 1, n - 1)), "안 넣고 뽑기", xdef="x 없이 곱하기")
     return P(f"{n}개의 {st[0]} 중 {J(st[1],'이가')} {a}개 있습니다. 한 개를 뽑아 확인하고 다시 넣은 후 한 개를 더 뽑을 때, 두 개 모두 {st[1]}일 확률은?",
-             f"{a}/{n}×{a}/{n}", Fq(Fraction(a, n) ** 2), "꺼낸 것 다시 넣기", xdef="x 없이 곱하기")
+             f"{a}/{n}×{a}/{n}", Fq(Fraction(a, n) ** 2), "넣고 다시 뽑기", xdef="x 없이 곱하기")
 
 
 def m22_10_6(r):

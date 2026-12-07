@@ -311,7 +311,7 @@ def g42_6_6(r):
 def g42_7_1(r):
     a, b = r.randint(2, 15), r.randint(2, 15)
     if r.randint(0, 1):
-        return P(f"직선 가, 나, 다가 서로 평행합니다. 가와 나 사이의 거리는 {a}cm, 나와 다 사이의 거리는 {b}cm입니다. 가와 다 사이의 거리는 몇 cm일까요? (나는 가와 다 사이에 있음)",
+        return P(f"평행한 직선 가, 나, 다가 차례로 있습니다. 가와 나 사이의 거리는 {a}cm, 나와 다 사이의 거리는 {b}cm입니다. 가와 다 사이의 거리는 몇 cm일까요?",
                  f"{a}+{b}={a+b}", f"{a+b}cm", "평행선 사이 거리")
     return P(f"평행한 직선 가, 나, 다가 차례로 있습니다. 가와 다 사이의 거리는 {a+b}cm이고, 가와 나 사이의 거리는 {a}cm입니다. 나와 다 사이의 거리는 몇 cm일까요?",
              f"{a+b}-{a}={b}", f"{b}cm", "평행선 사이 거리")
@@ -403,13 +403,13 @@ def line_data(r, n=5, step=None, base=0):
 
 def g42_9_1(r):
     labs = ["9시", "10시", "11시", "12시", "1시"]
-    step, v = line_data(r, step=r.choice([1, 2]))
+    step, v = line_data(r, step=1, base=14)
     i, j = sorted(r.sample(range(5), 2))
     while v[i] == v[j]:
         i, j = sorted(r.sample(range(5), 2))
     up = v[j] > v[i]
     return P(f"교실의 온도를 조사하여 꺾은선그래프로 나타냈습니다. {labs[i]}에서 {labs[j]}까지 온도는 몇 도 {'올랐을' if up else '내려갔을'}까요?",
-             f"{max(v[i],v[j])}-{min(v[i],v[j])}={abs(v[i]-v[j])}", f"{abs(v[i]-v[j])}°C", "꺾은선 읽기", lgraph(labs, v, step, "°C", "교실 온도"))
+             f"{max(v[i],v[j])}-{min(v[i],v[j])}={abs(v[i]-v[j])}", f"{abs(v[i]-v[j])}°C", "꺾은선 읽기", lgraph(labs, v, step, "°C", "교실 온도", 14))
 
 
 def g42_9_2(r):

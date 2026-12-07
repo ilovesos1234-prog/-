@@ -130,6 +130,14 @@ def mat_svg(M, w=None, inline=False):
     return "".join(s)
 
 
+def rect2_svg(w_lab, h_lab):
+    """직사각형 (긴 식 이름표용)"""
+    return (f'<svg viewBox="0 0 130 66" class="fig" style="width:34mm">'
+            f'<rect x="6" y="6" width="74" height="40" fill="{LIGHT}" stroke="{DEEP}" stroke-width="1.4"/>'
+            f'<text x="43" y="57" font-size="8" text-anchor="middle" fill="#222">{w_lab}</text>'
+            f'<text x="83" y="29" font-size="8" fill="#222">{h_lab}</text></svg>')
+
+
 def matmul(A, B):
     return [[sum(A[i][k] * B[k][j] for k in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))]
 
@@ -155,7 +163,7 @@ def c1_1_1(r):
     pr = pmul([a, b], [c, d])
     return P(f"가로가 ({lin(a, b)})m, 세로가 ({lin(c, d)})m인 직사각형 모양 {J(obj, '이가')} 있습니다. 이 {obj}의 넓이를 x에 대한 다항식으로 나타내세요.",
              f"({lin(a, b)})({lin(c, d)})={pstr(pr)}", f"({pstr(pr)})m²", "다항식의 곱",
-             rect_svg(f"({lin(a, b)})m", f"({lin(c, d)})m"))
+             rect2_svg(f"({lin(a, b)})m", f"({lin(c, d)})m"))
 
 
 def c1_1_2(r):

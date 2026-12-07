@@ -92,13 +92,15 @@ def circ_str(a, b, r2):
     return f"{xs}+{ys}={r2}"
 
 
-def coord_svg(pts, segs=(), circ=None, curve=None, vl=(), hl=(), dseg=(), w=34):
+def coord_svg(pts, segs=(), circ=None, curve=None, vl=(), hl=(), dseg=(), w=34, box=None):
     """작은 좌표평면. pts=[(이름,x,y)], segs=[((x1,y1),(x2,y2))], circ=(a,b,r), curve=[(x,y)...]"""
     xs = [p[1] for p in pts] + [0]; ys = [p[2] for p in pts] + [0]
     if circ:
         a, b, rr = circ
         xs += [a - rr, a + rr]; ys += [b - rr, b + rr]
     xs += list(vl); ys += list(hl)
+    if box:
+        xs += [box[0], box[1]]; ys += [box[2], box[3]]
     x0, x1, y0, y1 = min(xs) - 1, max(xs) + 1, min(ys) - 1, max(ys) + 1
     span = max(x1 - x0, y1 - y0)
     x1, y1 = x0 + span, y0 + span
@@ -841,7 +843,7 @@ def c2_10_3(r):
     k = r.choice([-3, -2, -1, 1, 2, 3])
     lo, hi = min(p, q) - 4, max(p, q) + 4
     pt1 = (p + 1, q + k)
-    fig = coord_svg([("P", *pt1)], vl=[p], hl=[q], curve=hyper_pts(k, p, q, lo, hi))
+    fig = coord_svg([("P", *pt1)], vl=[p], hl=[q], curve=hyper_pts(k, p, q, lo, hi), box=(p - 4, p + 4, q - 4, q + 4))
     ans = f"y={'-' if k < 0 else ''}{frac_(abs(k), 'x' + term(-p, ''))}{term(q, '')}"
     return P(f"그림은 점근선이 x={p}, y={q}이고 점 {JP('P' + pt(*pt1), '을를')} 지나는 유리함수 y=k/(x-p)+q의 그래프입니다. 이 함수의 식을 구하세요.",
              f"{q+k}=x/({p+1}-{S(p)})+{S(q)}", ans, "유리함수의 식", fig, xdef="k를 x로")
