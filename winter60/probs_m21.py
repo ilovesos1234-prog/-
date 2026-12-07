@@ -973,7 +973,7 @@ def m21_10_2(r):
     fig = axes_svg([((0, A), (tmax, A - p * tmax)), ((0, B), (tmax, B + q * tmax))], tmax, A, [x], [A, y] + ([B] if B else []),
                    "x(분)", "y(L)", ["A", "B"])
     return P(f"물이 {A}L 든 물통 A에서는 1분에 {p}L씩 물이 빠지고, 물이 {B}L 든 물통 B에는 1분에 {q}L씩 물을 넣습니다. 두 물통의 물의 양이 같아지는 것은 몇 분 후일까요?".replace("물이 0L 든", "빈"),
-             f"y={A}-{p}x, y={B}+{q}x → {A}-{p}x={B}+{q}x", f"{x}분 후 ({y}L)", "두 그래프 교점", fig, xdef="x분 후 y L")
+             f"{A}-{p}x={B}+{q}x", f"{x}분 후 ({y}L)", "두 그래프 교점", fig, xdef="x분 후 y L")
 
 
 def m21_10_3(r):
@@ -1035,7 +1035,7 @@ def m21_10_6(r):
     x = (A - B) // (p - q); y = A - p * x
     st = r.choice(["양초", "향초"])
     return P(f"길이가 {A}cm인 {st} A는 1분에 {p}cm씩, 길이가 {B}cm인 {st} B는 1분에 {q}cm씩 짧아집니다. 동시에 불을 붙일 때 두 {st}의 길이가 같아지는 것은 몇 분 후일까요?",
-             f"y={A}-{p}x, y={B}-{q}x → {A}-{p}x={B}-{q}x".replace("-1x", "-x"), f"{x}분 후 ({y}cm)", "두 그래프 교점",
+             f"{A}-{p}x={B}-{q}x".replace("-1x", "-x"), f"{x}분 후 ({y}cm)", "두 그래프 교점",
              axes_svg([((0, A), (x + 1, A - p * (x + 1))), ((0, B), (x + 1, B - q * (x + 1)))], x + 1, A, [x], [A, B, y], "x(분)", "y(cm)", ["A", "B"]),
              xdef="x분 후 y cm")
 
