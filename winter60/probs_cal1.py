@@ -206,6 +206,11 @@ def pint(cs):
     return [Fraction(c) / (n - i + 1) for i, c in enumerate(cs)] + [0]
 
 
+def xm(a, v="x"):
+    """x-a 꼴 (a<0 이면 x+|a|)"""
+    return poly([1, -Fraction(a)], v)
+
+
 def sg(v):
     """+3 / -3 꼴 (식 이어 쓰기용)"""
     v = Fraction(v)
@@ -355,7 +360,7 @@ def ca1_1_4(r):
         ck(f"{p}{sg(q) if ask == 'p+q' else '*(' + str(q) + ')'}", v)
     ans = f"{v}" if v is not None else f"p={p}, q={q}"
     return P(f"{LIM(f'x→{a}')}{frac('x²+px+q', f'x-{S(a)}' if a > 0 else f'x+{-a}')}={L}일 때, 상수 {ask}의 값을 구하세요.",
-             f"{a * a}+({a})p+q=0, 분자=(x-{S(a)})(x-{S(b)}) → {a}-({b})={L}", ans, "미정계수", xdef="상수 p, q")
+             f"{a * a}+({a})p+q=0, 분자=({xm(a)})({xm(b)}) → {a}-({b})={L}", ans, "미정계수", xdef="상수 p, q")
 
 
 def ca1_1_5(r):
@@ -369,7 +374,7 @@ def ca1_1_5(r):
         a = r.randrange(2000, 8001, 500); b = r.randrange(50000, 300001, 10000)
         thing = r.choice(["단체 티셔츠", "학급 문집", "동아리 배지"])
         ck(f"limit(({a}*x+{b})/x,x,oo)", a)
-        return P(f"{thing}를 x개 만드는 비용은 ({N(a)}x+{N(b)})원입니다. 만드는 개수 x를 한없이 늘리면 1개당 비용은 몇 원에 가까워질까요?",
+        return P(f"{J(thing, '을를')} x개 만드는 비용은 ({N(a)}x+{N(b)})원입니다. 만드는 개수 x를 한없이 늘리면 1개당 비용은 몇 원에 가까워질까요?",
                  f"({a}x+{b})/x={a}+{b}/x → {a}", f"{N(a)}원", "∞/∞ 꼴 극한")
     a, b = r.randint(2, 6), r.randint(2, 6)
     c, d = r.randint(1, 9), r.randint(1, 9)
@@ -437,7 +442,7 @@ def ca1_2_2(r):
                  f"k={LIM(f'x→{a}')}(x{sg(b)})".replace("<sub>", "_").replace("</sub>", ""), f"{v}", "연속 조건", xdef="상수 k")
     v = a + b
     ck(f"limit({psym([1, b - a, -a * b])}/(x-{a}),x,{a})", v)
-    return P(f"모든 실수 x에 대하여 (x-{a})f(x)={num}을 만족하는 함수 f(x)가 연속일 때, f({a})의 값을 구하세요.",
+    return P(f"모든 실수 x에 대하여 (x-{a})f(x)={J(num, '을를')} 만족하는 함수 f(x)가 연속일 때, f({a})의 값을 구하세요.",
              f"x≠{a}이면 f(x)=x{sg(b)}, f({a})={a}{sg(b)}", f"{v}", "연속 조건")
 
 
@@ -477,7 +482,7 @@ def ca1_2_3(r):
     cnt = sum(1 for x in xs if 0 < x < T)
     ck(f"{len([x for x in xs if x < T])}", cnt)
     fig = step_svg(xs, ys, T, ys[-1], unit, yl)
-    return P(f"{what}는 처음 {first}{unit}까지 {N(base)}원이고, {u if u > 1 else ''}{unit}마다 {N(add)}원씩 늘어납니다(그래프). 0&lt;x&lt;{T}에서 요금 함수가 불연속인 x는 몇 개일까요?",
+    return P(f"{J(what, '은는')} 처음 {first}{unit}까지 {N(base)}원이고, {u if u > 1 else ''}{unit}마다 {N(add)}원씩 늘어납니다(그래프). 0&lt;x&lt;{T}에서 요금 함수가 불연속인 x는 몇 개일까요?",
              "그래프가 끊어지는 곳 세기", f"{cnt}개", "불연속점 찾기", fig)
 
 
@@ -665,7 +670,7 @@ def ca1_5_1(r):
     ck(f"diff({psym(cs)},x).subs(x,{a})*(0-({a}))+{psym(cs)}.subs(x,{a})" + ("" if ask == "y절편" else f"+diff({psym(cs)},x).subs(x,{a})"), v)
     q = (f"곡선 y={poly(cs)} 위의 점 ({a}, {pv(cs, a)})에서의 접선의 y절편을 구하세요." if ask == "y절편" else
          f"곡선 y={poly(cs)} 위의 x={a}인 점에서의 접선이 y=mx+n일 때, m+n의 값을 구하세요.")
-    return P(q, f"y'={poly(pd(cs))}, 기울기 {m} → y={m}(x-{S(a)})+{pv(cs, a)}", f"{v}", "접선의 방정식")
+    return P(q, f"y'={poly(pd(cs))}, 기울기 {m} → y={m}({xm(a)}){sg(pv(cs, a))}", f"{v}", "접선의 방정식")
 
 
 def ca1_5_2(r):
@@ -724,7 +729,7 @@ def ca1_5_5(r):
         xo = -2 * a - b
         ck(f"[s for s in solve({psym(cs)}-(diff({psym(cs)},x).subs(x,{a})*(x-({a}))+{psym(cs)}.subs(x,{a})),x) if s!={a}][0]", xo)
         return P(f"곡선 y={poly(cs)} 위의 x={a}인 점에서 그은 접선이 이 곡선과 다시 만나는 점의 x좌표를 구하세요.",
-                 f"x³{sg(b) + 'x²' if b else ''}+…-(접선)=(x-{S(a)})²(x-α) → 2({a})+α={-b}", f"{xo}", "접선과 곡선")
+                 f"(곡선)-(접선)=({xm(a)})²(x-α), 근과 계수: 2×({a})+α={-b}", f"{xo}", "접선과 곡선")
     while True:
         cs = [r.choice([1, -1]), r.randint(-4, 4), r.randint(-4, 6)]
         a = r.randint(-2, 3); m = pv(pd(cs), a)
@@ -733,7 +738,7 @@ def ca1_5_5(r):
     xo = a - pv(cs, a) / m
     ck(f"solve(diff({psym(cs)},x).subs(x,{a})*(x-({a}))+{psym(cs)}.subs(x,{a}),x)[0]", xo)
     return P(f"곡선 y={poly(cs)} 위의 점 ({a}, {pv(cs, a)})에서 접선 방향으로 공을 굴렸습니다. 이 접선이 x축과 만나는 점의 x좌표는?",
-             f"y={m}(x-{S(a)})+{pv(cs, a)}=0".replace("-0)", ")"), fr(xo), "접선의 방정식")
+             f"y={m}({xm(a)}){sg(pv(cs, a))}=0", fr(xo), "접선의 방정식")
 
 
 # ======================================================================
@@ -762,7 +767,7 @@ def ca1_6_1(r):
         1: f"Min(*[{fs}.subs(x,z) for z in solve(diff({fs},x),x)])",
         2: f"Max(*[{fs}.subs(x,z) for z in solve(diff({fs},x),x)])-Min(*[{fs}.subs(x,z) for z in solve(diff({fs},x),x)])"}[k], v)
     d = pd(cs)
-    return P(f"함수 f(x)={poly(cs)}의 {what}을 구하세요.",
+    return P(f"함수 f(x)={poly(cs)}의 {J(what, '을를')} 구하세요.",
              f"f'(x)={poly(d)}, {poly(d)}=0", fr(v), "극값 구하기")
 
 
@@ -772,9 +777,9 @@ def ca1_6_2(r):
     d = pd(cs)
     ck(f"solve(diff({psym(cs)},x),x)[1]-solve(diff({psym(cs)},x),x)[0]+1", q - p + 1)
     if r.random() < 0.5:
-        return P(f"함수 f(x)={poly(cs)}가 감소하는 구간에 속하는 정수 x는 모두 몇 개일까요?",
+        return P(f"함수 f(x)={J(poly(cs), '이가')} 감소하는 구간에 속하는 정수 x는 모두 몇 개일까요?",
                  f"f'(x)={poly(d)}≤0", f"{q - p + 1}개", "증가와 감소")
-    return P(f"함수 f(x)={poly(cs)}가 감소하는 x의 값의 범위를 구하세요.",
+    return P(f"함수 f(x)={J(poly(cs), '이가')} 감소하는 x의 값의 범위를 구하세요.",
              f"f'(x)={poly(d)}≤0", f"{p}≤x≤{q}", "증가와 감소")
 
 
@@ -786,7 +791,7 @@ def ca1_6_3(r):
         sgn = r.choice([1, -1])
         f_ = f"x³+ax²+{3 * k}x+1" if sgn > 0 else f"-x³+ax²-{3 * k}x+2"
         word = "증가" if sgn > 0 else "감소"
-        return P(f"함수 f(x)={f_}가 실수 전체에서 {word}하도록 하는 정수 a의 개수를 구하세요.",
+        return P(f"함수 f(x)={J(f_, '이가')} 실수 전체에서 {word}하도록 하는 정수 a의 개수를 구하세요.",
                  f"f'(x)의 판별식 D/4=a²-{9 * k}≤0, x²≤{9 * k}", f"{cnt}개", "항상 증가 조건", xdef="a를 x")
     k = r.randint(1, 4)
     cnt = 3 * k + 1
@@ -805,7 +810,7 @@ def ca1_6_4(r):
     c = M - (2 * p ** 3 + a * p * p + b * p)
     ck(f"solve(2*({p})**3+({a})*({p})**2+({b})*({p})+x-({M}),x)[0]+({a})+({b})", a + b + c)
     return P(f"함수 f(x)=2x³+ax²+bx+c가 x={p}, x={q}에서 극값을 갖고 극댓값이 {M}입니다. a+b+c의 값을 구하세요.",
-             f"f'(x)=6(x-{S(p)})(x-{S(q)}), a={a}, b={b}, f({p})={M}", f"{a + b + c}", "극값과 미정계수")
+             f"f'(x)=6({xm(p)})({xm(q)}), a={a}, b={b}, f({p})={M}", f"{a + b + c}", "극값과 미정계수")
 
 
 def ca1_6_5(r):
@@ -818,7 +823,7 @@ def ca1_6_5(r):
     cs = cub(p, q, 0); c = M - pv(cs, p); cs[3] = c
     ck(f"{psym(cs)}.subs(x,{q})", m)
     return P(f"삼차함수 f(x)=x³+ax²+bx+c의 증감표가 오른쪽과 같고 극댓값이 {M}입니다. 극솟값을 구하세요.",
-             f"f'(x)=3(x-{S(p)})(x-{S(q)}), f({p})={M}", fr(m), "증감표와 극값", fig)
+             f"f'(x)=3({xm(p)})({xm(q)}), f({p})={M}", fr(m), "증감표와 극값", fig)
 
 
 # ======================================================================
@@ -856,11 +861,11 @@ def ca1_7_2(r):
         ck(f"solve(diff(x**2*({3 * k}-x),x),x)[1]", 2 * k)
         what = r.choice(["원기둥 모양 통", "원기둥 모양 저금통", "원기둥 모양 화분"])
         return P(f"밑면의 반지름과 높이의 합이 {3 * k}cm인 {what}을 만듭니다. 부피가 최대일 때의 부피를 구하세요.",
-                 f"V=πx²({3 * k}-x), {6 * k}x-3x²=0", f"{fr(V)}cm³", "부피의 최대", xdef="반지름 x cm")
+                 f"V=πx²({3 * k}-x), {6 * k}x-3x²=0", f"{fr(V)} cm³", "부피의 최대", xdef="반지름 x cm")
     V = Fraction(4 * k ** 3, 3) * PI
     ck(f"(pi*x**2*({3 * k}-x)/3).subs(x,{2 * k})", V)
     return P(f"밑면의 반지름과 높이의 합이 {3 * k}cm인 원뿔 모양 고깔모자를 만듭니다. 부피가 최대일 때의 부피를 구하세요.",
-             f"V=(1/3)πx²({3 * k}-x), {6 * k}x-3x²=0", f"{fr(V)}cm³", "부피의 최대", xdef="반지름 x cm")
+             f"V=(1/3)πx²({3 * k}-x), {6 * k}x-3x²=0", f"{fr(V)} cm³", "부피의 최대", xdef="반지름 x cm")
 
 
 def ca1_7_3(r):
@@ -874,7 +879,7 @@ def ca1_7_3(r):
     v = pv(cs, m)
     ck(f"{psym(cs)}.subs(x,[z for z in solve(diff({psym(cs)},x),x) if z>0][0])", v)
     what = r.choice(["과자", "인형", "텀블러"])
-    return P(f"{what}를 x백 개 생산하여 팔 때 이익이 ({poly(cs)})만 원입니다. (x&gt;0) 이익이 최대일 때의 이익을 구하세요.",
+    return P(f"{J(what, '을를')} x백 개(x&gt;0) 생산하여 팔 때 이익이 ({poly(cs)})만 원입니다. 이익이 최대일 때의 이익을 구하세요.",
              f"P'(x)={poly(pd(cs))}=0", f"{fr(v)}만 원", "이익의 최대", xdef="생산량 x백 개")
 
 
@@ -890,15 +895,15 @@ def ca1_7_4(r):
 
 
 def ca1_7_5(r):
-    m = r.randint(1, 3); k = 3 * m
+    m = r.randint(1, 2); k = 3 * m
     A = 12 * m ** 3 * rt(3)
     ck(f"(2*x*({k * k}-x**2)).subs(x,sqrt(3)*{m})", A)
     what = r.choice(["터널 입구", "포물선 모양 아치 문", "비닐하우스 단면"])
     fig = plot([(lambda x: k * k - x * x, -k, k)], xr=(-k - 1, k + 1), yr=(-1, k * k + 1),
                fill=[(-math.sqrt(3) * m, 0), (math.sqrt(3) * m, 0), (math.sqrt(3) * m, 6 * m * m), (-math.sqrt(3) * m, 6 * m * m)],
                xt=m * 3, yt=k * k // 3)
-    return P(f"{what}가 곡선 y={k * k}-x²와 x축으로 둘러싸인 모양입니다. 그림처럼 밑변이 x축 위에 있는 직사각형 간판의 넓이의 최댓값은? (단위 m)",
-             f"S=2x({k * k}-x²), S'={2 * k * k}-6x²=0", f"{fr(A)}m²", "넓이의 최대", fig, xdef="꼭짓점 (x, y)")
+    return P(f"{J(what, '이가')} 곡선 y={k * k}-x²와 x축으로 둘러싸인 모양입니다. 그림처럼 밑변이 x축 위에 있는 직사각형 간판의 넓이의 최댓값은? (단위 m)",
+             f"S=2x({k * k}-x²), S'={2 * k * k}-6x²=0", f"{fr(A)} m²", "넓이의 최대", fig, xdef="꼭짓점 (x, y)")
 
 
 def ca1_7_6(r):
@@ -997,7 +1002,7 @@ def ca1_9_1(r):
         return P(f"물이 {c}L 들어 있는 물탱크에 t분 후 ({a}t+{b})L/분의 속도로 물을 넣습니다. {T}분 후 물탱크의 물은 몇 L일까요?",
                  f"{c}+∫(0→{T})({a}t+{b})dt", f"{N(tot)}L", "변화율과 총량")
     if k == 1:
-        return P(f"관객 {c}명이 입장한 공연장에 공연 t분 전부터가 아니라, 문을 연 지 t분 후 ({a}t+{b})명/분씩 더 입장합니다. {T}분 후 관객은 모두 몇 명일까요?",
+        return P(f"공연장에 관객 {c}명이 있고, 지금부터 t분 후에는 ({a}t+{b})명/분의 빠르기로 관객이 더 들어옵니다. {T}분 후 관객은 모두 몇 명일까요?",
                  f"{c}+∫(0→{T})({a}t+{b})dt", f"{N(tot)}명", "변화율과 총량")
     return P(f"눈이 {c}mm 쌓여 있었는데 t시간 후 ({a}t+{b})mm/시간의 빠르기로 눈이 더 쌓입니다. {T}시간 후 쌓인 눈의 높이는?",
              f"{c}+∫(0→{T})({a}t+{b})dt", f"{N(tot)}mm", "변화율과 총량")
@@ -1044,13 +1049,13 @@ def ca1_9_4(r):
         b = -c * c - a * c
         v = 2 * k + a
         ck(f"diff(x**2+({a})*x+({b}),x).subs(x,{k})", v)
-        return P(f"모든 실수 x에 대하여 ∫<sub>{c}</sub><sup>x</sup>f(t)dt=x²+ax{sg(b)}일 때, f({k})의 값을 구하세요. (a는 상수)",
-                 f"x={c} 대입: {c * c}+{c}x{sg(b)}=0, f(x)=2x+a", f"{v}", "적분과 미분의 관계", xdef="상수 a를 x")
+        return P(f"모든 실수 x에 대하여 ∫<sub>{c}</sub><sup>x</sup>f(t)dt=x²+ax{sg(b) if b else ''}일 때, f({k})의 값을 구하세요. (a는 상수)",
+                 f"x={c} 대입: {poly([c, c * c + b])}=0, f(x)=2x+a", f"{v}", "적분과 미분의 관계", xdef="상수 a를 x")
     b = c ** 3 + a * c
     v = 3 * k * k + a
     ck(f"diff(x**3+({a})*x-({b}),x).subs(x,{k})", v)
-    return P(f"모든 실수 x에 대하여 ∫<sub>{c}</sub><sup>x</sup>f(t)dt=x³+ax{sg(-b)}일 때, f({k})의 값을 구하세요. (a는 상수)",
-             f"x={c} 대입: {c ** 3}+{c}x{sg(-b)}=0, f(x)=3x²+a", f"{v}", "적분과 미분의 관계", xdef="상수 a를 x")
+    return P(f"모든 실수 x에 대하여 ∫<sub>{c}</sub><sup>x</sup>f(t)dt=x³+ax{sg(-b) if b else ''}일 때, f({k})의 값을 구하세요. (a는 상수)",
+             f"x={c} 대입: {poly([c, c ** 3 - b])}=0, f(x)=3x²+a", f"{v}", "적분과 미분의 관계", xdef="상수 a를 x")
 
 
 def ca1_9_5(r):
@@ -1059,7 +1064,7 @@ def ca1_9_5(r):
     ck(f"{Fx}+integrate({p}*x+{q},(x,0,{n}))", tot)
     if r.random() < 0.5:
         thing = r.choice(["모자", "컵", "필통"])
-        return P(f"{thing}를 x개 만들 때 비용의 변화율이 ({p}x+{q})천 원/개이고, 고정비는 {Fx}천 원입니다. {n}개 만들 때의 총비용은?",
+        return P(f"{J(thing, '을를')} x개 만들 때 비용의 변화율이 ({p}x+{q})천 원/개이고, 고정비는 {Fx}천 원입니다. {n}개 만들 때의 총비용은?",
                  f"C(x)={Fx}+∫(0→x)({p}t+{q})dt", f"{N(tot)}천 원", "변화율과 총량")
     return P(f"어느 마을의 인구는 지금 {Fx}명이고, x년 후 인구의 증가 속도는 ({p}x+{q})명/년입니다. {n}년 후 인구는 몇 명일까요?",
              f"{Fx}+∫(0→{n})({p}x+{q})dx", f"{N(tot)}명", "변화율과 총량")
@@ -1096,7 +1101,7 @@ def ca1_10_2(r):
         m, n = p + q, -p * q
         area = Fraction((q - p) ** 3, 6)
         ck(f"integrate({m}*x+({n})-x**2,(x,{p},{q}))", area)
-        return P(f"곡선 y=x²과 직선 y={poly([m, n])}로 둘러싸인 부분의 넓이를 구하세요.",
+        return P(f"곡선 y=x²과 직선 y={J(poly([m, n]), '으로')} 둘러싸인 부분의 넓이를 구하세요.",
                  f"x²={poly([m, n])} → x²{sg(-m) + 'x' if m else ''}{sg(-n) if n else ''}=0", fr(area), "두 그래프 사이 넓이")
     s = r.randint(1, 3)
     area = Fraction(8 * s ** 3, 3)
@@ -1114,7 +1119,7 @@ def ca1_10_3(r):
     pos = x0 + Fraction(a * T * T, 2) - Fraction(b * T ** 3, 3)
     ck(f"{x0}+integrate({a}*t-{b}*t**2,(t,0,{T}))", pos)
     who = r.choice(["점 P", "드론", "로봇 청소기"])
-    return P(f"수직선 위의 {who}가 시각 t=0일 때 위치 {x0}에서 출발하여, 시각 t의 속도가 v(t)={poly([-b, a, 0], 't')}입니다. t={T}일 때의 위치를 구하세요.",
+    return P(f"수직선 위의 {J(who, '이가')} 시각 t=0일 때 위치 {x0}에서 출발하여, 시각 t의 속도가 v(t)={poly([-b, a, 0], 't')}입니다. t={T}일 때의 위치를 구하세요.",
              f"x({T})={x0}+∫(0→{T})({poly([-b, a, 0], 't')})dt", fr(pos), "위치와 정적분")
 
 
@@ -1145,7 +1150,7 @@ def ca1_10_5(r):
     d = Fraction(2 * k * T ** 3, 3)
     ck(f"integrate({k}*({T * T}-t**2),(t,0,{T}))", d)
     return P(f"엘리베이터가 움직이기 시작해서 t초 후의 속도가 v(t)={k if k > 1 else ''}({T * T}-t²)m/s입니다. 속도가 0이 될 때까지 움직인 거리는?",
-             f"{T * T}-t²=0, ∫(0→{T}){k}({T * T}-t²)dt", f"{fr(d)}m", "정지 거리")
+             f"{T * T}-t²=0, ∫(0→{T}){k if k > 1 else ''}({T * T}-t²)dt", f"{fr(d)}m", "정지 거리")
 
 
 UNITS = [

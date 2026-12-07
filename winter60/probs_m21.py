@@ -113,10 +113,25 @@ def hm(t):
     return f"{h}시간 {int(m)}분" if h else f"{int(m)}분"
 
 
+def svgt(s):
+    """HTML 위첨자 -> SVG tspan"""
+    return str(s).replace("<sup>", '<tspan baseline-shift="super" font-size="5.5">').replace("</sup>", "</tspan>")
+
+
+def rect_fig(w_lab, h_lab, square=False):
+    """직사각형(긴 글자도 잘리지 않게)"""
+    rw, rh = (48, 48) if square else (70, 40)
+    x, y = 10, 8
+    return (f'<svg viewBox="0 0 130 {y+rh+14}" class="fig" style="width:34mm">'
+            f'<rect x="{x}" y="{y}" width="{rw}" height="{rh}" fill="{LIGHT}" stroke="{DEEP}" stroke-width="1.4"/>'
+            f'<text x="{x+rw/2}" y="{y+rh+10}" font-size="8" text-anchor="middle" fill="#222">{svgt(w_lab)}</text>'
+            f'<text x="{x+rw+3}" y="{y+rh/2+3}" font-size="8" fill="#222">{svgt(h_lab)}</text></svg>')
+
+
 # ---------- 그림 ----------
 def axes_svg(lines, xmax, ymax, xt, yt, xlab="x", ylab="y", names=None, w=38):
     """lines: [((x1,y1),(x2,y2)), ...] 1사분면 직선 그래프(여러 개)"""
-    W, H = 130, 100
+    W, H = 142, 100
     x0, y0, gw, gh = 22, 84, 96, 72
     X = lambda v: x0 + gw * v / xmax
     Y = lambda v: y0 - gh * v / ymax
@@ -129,6 +144,10 @@ def axes_svg(lines, xmax, ymax, xt, yt, xlab="x", ylab="y", names=None, w=38):
         s.append(f'<line x1="{x0}" y1="{Y(v):.1f}" x2="{x0+gw}" y2="{Y(v):.1f}" stroke="#e4e4e4" stroke-width="0.5"/>')
         s.append(f'<text x="{x0-3}" y="{Y(v)+2:.1f}" font-size="6" text-anchor="end">{v}</text>')
     for i, ((a, b), (c, d)) in enumerate(lines):
+        if d < 0:  # x축 아래는 자르기
+            c = a + (c - a) * b / (b - d); d = 0
+        if d > ymax:
+            c = a + (c - a) * (ymax - b) / (d - b); d = ymax
         s.append(f'<line x1="{X(a):.1f}" y1="{Y(b):.1f}" x2="{X(c):.1f}" y2="{Y(d):.1f}" stroke="{cols[i%3]}" stroke-width="1.6"/>')
         if names:
             s.append(f'<text x="{X(c)-2:.1f}" y="{Y(d)-3:.1f}" font-size="7" font-weight="700" text-anchor="end" fill="{cols[i%3]}">{names[i]}</text>')
@@ -143,13 +162,13 @@ def axes_svg(lines, xmax, ymax, xt, yt, xlab="x", ylab="y", names=None, w=38):
 
 def box_svg(a_lab, b_lab, h_lab):
     """직육면체"""
-    return (f'<svg viewBox="0 0 110 76" class="fig" style="width:30mm">'
+    return (f'<svg viewBox="-22 0 150 78" class="fig" style="width:38mm">'
             f'<polygon points="15,30 70,30 70,66 15,66" fill="{LIGHT}" stroke="{DEEP}" stroke-width="1.3"/>'
             f'<polygon points="15,30 35,14 90,14 70,30" fill="#e6efcf" stroke="{DEEP}" stroke-width="1.3"/>'
             f'<polygon points="70,30 90,14 90,50 70,66" fill="#d9e7b8" stroke="{DEEP}" stroke-width="1.3"/>'
-            f'<text x="42" y="75" font-size="8" text-anchor="middle">{a_lab}</text>'
-            f'<text x="88" y="64" font-size="8">{b_lab}</text>'
-            f'<text x="12" y="51" font-size="8" text-anchor="end">{h_lab}</text></svg>')
+            f'<text x="42" y="75" font-size="7.5" text-anchor="middle">{svgt(a_lab)}</text>'
+            f'<text x="83" y="64" font-size="7.5">{svgt(b_lab)}</text>'
+            f'<text x="12" y="51" font-size="7.5" text-anchor="end">{svgt(h_lab)}</text></svg>')
 
 
 # ===================== Part 1 유리수와 순환소수 =====================
@@ -316,10 +335,10 @@ def m21_2_4(r):
     if r.random() < 0.5:
         return P(f"가로의 길이가 {w}, 세로의 길이가 {h}인 {J(st,'이가')} 있습니다. 이 {st.split()[-1]}의 넓이를 식으로 나타내세요.",
                  f"{mono(c1,a1,b1,html=False)}×{mono(c2,a2,b2,html=False)}={mono(*A,html=False)}", mono(*A), "단항식의 곱셈",
-                 rect_svg(w, h), xdef="x 없이 식 계산")
+                 rect_fig(w, h), xdef="x 없이 식 계산")
     return P(f"넓이가 {mono(*A)}인 {st}의 가로의 길이가 {w}입니다. 세로의 길이를 식으로 나타내세요.",
              f"{mono(*A,html=False)}÷{mono(c1,a1,b1,html=False)}={mono(c2,a2,b2,html=False)}", h, "단항식의 나눗셈",
-             rect_svg(w, "?"), xdef="x 없이 식 계산")
+             rect_fig(w, "?"), xdef="x 없이 식 계산")
 
 
 def m21_2_5(r):
@@ -361,7 +380,7 @@ def m21_3_1(r):
     st = r.choice(["꽃밭", "액자", "운동장", "게시판"])
     return P(f"가로의 길이가 ({W})m, 세로의 길이가 ({H})m인 직사각형 모양의 {J(st,'이가')} 있습니다. 둘레를 식으로 나타내고, a={a}, b={b}일 때의 값을 구하세요.",
              f"2{{({poly([(p,1,0),(q,0,1)],False)})+({poly([(s,1,0),(-t,0,1)],False)})}}={poly(per,False)}", f"({poly(per)})m, {val}m", "다항식 덧셈",
-             rect_svg(f"({W})m", f"({H})m"), xdef="x 없이 식 계산")
+             rect_fig(f"({W})m", f"({H})m"), xdef="x 없이 식 계산")
 
 
 def m21_3_2(r):
@@ -371,7 +390,7 @@ def m21_3_2(r):
     st = r.choice(["텃밭", "화단", "주차장", "수영장 바닥"])
     return P(f"가로의 길이가 {k}a cm, 세로의 길이가 ({poly([(s,1,0),(t,0,1)])})cm인 직사각형 모양의 {st}의 넓이를 식으로 나타내고, a={a}, b={b}일 때의 값을 구하세요.",
              f"{k}a×({poly([(s,1,0),(t,0,1)],False)})={poly(A,False)}", f"({poly(A)})cm², {k*a*(s*a+t*b)}cm²", "단항식×다항식",
-             rect_svg(f"{k}a", f"{poly([(s,1,0),(t,0,1)])}"), xdef="x 없이 식 계산")
+             rect_fig(f"{k}a", f"{poly([(s,1,0),(t,0,1)])}"), xdef="x 없이 식 계산")
 
 
 def m21_3_3(r):
@@ -511,7 +530,7 @@ def m21_4_5(r):
         x = (Pp - 2 * a) // 4
         st = r.choice(["직사각형 모양의 꽃밭", "직사각형 모양의 울타리", "직사각형 모양의 액자"])
         return P(f"가로의 길이가 세로의 길이보다 {a}m 긴 {st}을 만들려고 합니다. 둘레가 {Pp}m 이하가 되게 하려면 세로의 길이는 최대 몇 m일까요? (자연수)".replace("울타리을", "울타리를").replace("액자을", "액자를"),
-                 f"2{{x+(x+{a})}}≤{Pp}", f"{x}m", "도형(둘레)", rect_svg("(x+" + str(a) + ")m", "x m"), xdef="세로 x m")
+                 f"2{{x+(x+{a})}}≤{Pp}", f"{x}m", "도형(둘레)", rect_fig("(x+" + str(a) + ")m", "x m"), xdef="세로 x m")
     S = r.randint(40, 150)
     k = r.choice(["짝수", "홀수", "자연수"])
     if k == "자연수":
@@ -820,7 +839,7 @@ def m21_8_4(r):
         sl = Fraction(b, a)
         return P(f"수평 거리로 {a}m 갈 때 높이가 {b}m 올라가는 {st}가 있습니다. 이 {st}의 기울기를 구하고, 수평 거리로 {c}m 갈 때 몇 m 올라가는지 구하세요.".replace("길가", "길이"),
                  f"기울기={b}/{a}={Fp(sl)}, y={Fp(sl)}x, y={Fp(sl)}×{c}", f"기울기 {F(sl, mixed=False)}, {b*c//a}m", "기울기의 뜻",
-                 f'<svg viewBox="0 0 110 60" class="fig" style="width:30mm"><polygon points="10,50 100,50 100,15" fill="{LIGHT}" stroke="{DEEP}" stroke-width="1.3"/><text x="55" y="58" font-size="8" text-anchor="middle">{a}m</text><text x="103" y="36" font-size="8">{b}m</text></svg>',
+                 f'<svg viewBox="0 0 122 60" class="fig" style="width:32mm"><polygon points="10,50 100,50 100,15" fill="{LIGHT}" stroke="{DEEP}" stroke-width="1.3"/><text x="55" y="58" font-size="8" text-anchor="middle">{a}m</text><text x="103" y="36" font-size="8">{b}m</text></svg>',
                  xdef="수평 x, 높이 y")
     a = r.choice([-3, -2, 2, 3, 4]); dx = r.randint(2, 5)
     px, py = r.randint(1, 4), r.randint(-5, 8)
@@ -950,8 +969,8 @@ def m21_10_2(r):
             break
     x = (A - B) // (p + q)
     y = A - p * x
-    tmax = 2 * x
-    fig = axes_svg([((0, A), (tmax, A - p * tmax)), ((0, B), (tmax, B + q * tmax))], tmax, max(A, B + q * tmax), [x, tmax], [A, y],
+    tmax = x + max(2, x // 2)
+    fig = axes_svg([((0, A), (tmax, A - p * tmax)), ((0, B), (tmax, B + q * tmax))], tmax, A, [x], [A, y] + ([B] if B else []),
                    "x(분)", "y(L)", ["A", "B"])
     return P(f"물이 {A}L 든 물통 A에서는 1분에 {p}L씩 물이 빠지고, 물이 {B}L 든 물통 B에는 1분에 {q}L씩 물을 넣습니다. 두 물통의 물의 양이 같아지는 것은 몇 분 후일까요?".replace("물이 0L 든", "빈"),
              f"y={A}-{p}x, y={B}+{q}x → {A}-{p}x={B}+{q}x", f"{x}분 후 ({y}L)", "두 그래프 교점", fig, xdef="x분 후 y L")

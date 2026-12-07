@@ -1,6 +1,6 @@
 # 초등 4-2 문장제 템플릿 (2022 개정: 분수의 덧셈과 뺄셈, 삼각형, 소수의 덧셈과 뺄셈, 사각형, 꺾은선그래프, 다각형)
 from common import *
-from probs_g31 import ju, fh, mh, mp, imp_h, imp_p, lgraph, shape_svg, tri_ang_svg, reg_svg, table_html, table_rows_html
+from probs_g31 import rect_svg, ju, fh, mh, mp, imp_h, imp_p, lgraph, shape_svg, tri_ang_svg, reg_svg, table_html, table_rows_html
 
 PNAME = {3: "정삼각형", 4: "정사각형", 5: "정오각형", 6: "정육각형", 7: "정칠각형", 8: "정팔각형", 9: "정구각형", 10: "정십각형"}
 NNAME = {4: "사각형", 5: "오각형", 6: "육각형", 7: "칠각형", 8: "팔각형"}

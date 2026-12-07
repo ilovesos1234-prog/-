@@ -97,6 +97,16 @@ def tri2_svg(a_lab, b_lab, ang):
             f'<text x="{43 if obt else 19}" y="58" font-size="6.5" fill="{RED}">{ang}°</text></svg>')
 
 
+def para2_svg(a_lab, b_lab, ang):
+    """평행사변형: 밑변 a, 옆변 b, 끼인각 표시"""
+    ob = ang > 90
+    return (f'<svg viewBox="0 0 130 72" class="fig" style="width:34mm">'
+            f'<polygon points="{"40,58 108,58 78,12 10,12" if ob else "12,58 80,58 110,12 42,12"}" fill="{LIGHT}" stroke="{DEEP}" stroke-width="1.3"/>'
+            f'<text x="{74 if ob else 46}" y="69" font-size="7.5" text-anchor="middle">{a_lab}</text>'
+            f'<text x="{19 if ob else 23}" y="38" font-size="7.5" text-anchor="end">{b_lab}</text>'
+            f'<text x="{44 if ob else 22}" y="54" font-size="6.5" fill="{RED}">{ang}°</text></svg>')
+
+
 def chord_svg(r_lab="", d_lab="", ab_lab=""):
     return (f'<svg viewBox="0 0 110 86" class="fig" style="width:28mm">'
             f'<circle cx="55" cy="40" r="32" fill="{LIGHT}" stroke="{DEEP}" stroke-width="1.3"/>'
@@ -314,11 +324,11 @@ def m32_2_4(r):
     (t1, v1), (t2, v2) = r.sample(T, 2)
     who = nm(r)
     if r.random() < 0.5:
-        return P(f"{J(who,'이가')} 뽑은 두 카드에 '{t1}'과 '{t2}'가 적혀 있습니다. 두 카드의 값의 합을 구하세요.",
+        return P(f"{J(who,'이가')} 뽑은 두 카드에 '{t1}'와 '{t2}'가 적혀 있습니다. 두 카드의 값의 합을 구하세요.",
                  f"{Fp(v1)}+{Fp(v2)}", fr(v1 + v2), "특수각 계산", None, None)
     if v1 < v2:
         (t1, v1), (t2, v2) = (t2, v2), (t1, v1)
-    return P(f"{J(who,'이가')} 뽑은 두 카드에 '{t1}'과 '{t2}'가 적혀 있습니다. 큰 값에서 작은 값을 뺀 값을 구하세요.",
+    return P(f"{J(who,'이가')} 뽑은 두 카드에 '{t1}'와 '{t2}'가 적혀 있습니다. 큰 값에서 작은 값을 뺀 값을 구하세요.",
              f"{Fp(v1)}-{Fp(v2)}", fr(v1 - v2), "특수각 계산", None, None)
 
 
@@ -337,7 +347,7 @@ def m32_2_5(r):
 def m32_2_6(r):
     k = r.randint(2, 15)
     t = r.randint(0, 2)
-    obj = r.choice(["경사로", "사다리", "밧줄", "미끄럼틀"])
+    obj = r.choice(["경사로", "비탈길", "미끄럼틀"])
     if t == 0:
         q, ans, eq = f"길이가 {2*k}m인 {J(obj,'이가')} 높이 {k}m인 곳까지 비스듬히 놓여 있습니다. {J(obj,'이가')} 지면과 이루는 각의 크기는?", "30°", f"sin x={k}/{2*k}=1/2"
     elif t == 1:
@@ -444,7 +454,7 @@ def m32_4_2(r):
             break
     th = 180 - ang
     obj = r.choice(["삼각형 모양의 텃밭", "삼각형 모양의 공원", "삼각형 모양의 광장"])
-    return P(f"{obj}의 두 변의 길이가 {a}m, {b}m이고 그 끼인각이 {ang}°입니다. 이 땅의 넓이를 구하세요. (sin({ang}°)는 sin {th}°와 같아요.)",
+    return P(f"{obj}의 두 변의 길이가 {a}m, {b}m이고 그 끼인각이 {ang}°입니다. 이 땅의 넓이를 구하세요. (sin {ang}°는 sin {th}°와 같아요.)",
              f"1/2×{a}×{b}×sin {th}°=1/2×{a}×{b}×{SPS[('sin',th)]}", f"{_area(a*b//4,ang)}m²", "둔각 삼각형", tri2_svg(f"{a}m", f"{b}m", ang), None)
 
 
@@ -458,7 +468,7 @@ def m32_4_3(r):
     obj = r.choice(["평행사변형 모양의 주차 구역", "평행사변형 모양의 타일", "평행사변형 모양의 화단"])
     u = "cm" if "타일" in obj else "m"
     return P(f"이웃하는 두 변의 길이가 {a}{u}, {b}{u}이고 그 끼인각이 {ang}°인 {obj}의 넓이를 구하세요.",
-             f"{a}×{b}×sin {th}°={a}×{b}×{SPS[('sin',th)]}", f"{_area(a*b//2,ang)}{u}²", "평행사변형 넓이", para_svg(f"{a}{u}", f"{ang}°"), None)
+             f"{a}×{b}×sin {th}°={a}×{b}×{SPS[('sin',th)]}", f"{_area(a*b//2,ang)}{u}²", "평행사변형 넓이", para2_svg(f"{a}{u}", f"{b}{u}", ang), None)
 
 
 def m32_4_4(r):
@@ -503,9 +513,9 @@ def m32_5_1(r):
 
 def m32_5_2(r):
     d, h, R = _tri(r)
-    obj = r.choice(["원 모양의 시계", "둥근 접시", "원 모양의 호수"])
-    return P(f"{obj}에서 길이가 {2*h}cm인 현 AB와 원의 중심 O 사이의 거리가 {d}cm입니다. 이 원의 반지름의 길이를 구하세요.",
-             f"x²={h}²+{d}²={R*R}", f"{R}cm", "반지름 구하기", chord_svg("x", f"{d}", f"AB={2*h}"), "반지름 x cm")
+    obj, u = r.choice([("원 모양의 시계", "cm"), ("둥근 접시", "cm"), ("원 모양의 호수", "m")])
+    return P(f"{obj}에서 길이가 {2*h}{u}인 현 AB와 원의 중심 O 사이의 거리가 {d}{u}입니다. 이 원의 반지름의 길이를 구하세요.",
+             f"x²={h}²+{d}²={R*R}", f"{R}{u}", "반지름 구하기", chord_svg("x", f"{d}", f"AB={2*h}"), "반지름 x cm")
 
 
 def m32_5_3(r):
@@ -722,7 +732,8 @@ def m32_8_4(r):
         if lo <= x <= hi:
             break
     who = nm(r)
-    return P(f"{who}의 {lab} {n-1}번은 {', '.join(map(str,xs))}{u}입니다. {n}번째 기록까지의 평균이 {m}{u}가 되려면 {n}번째 기록은 몇 {u}여야 할까요?",
+    yy = "이어야" if has_bat(u) else "여야"
+    return P(f"{who}의 {lab} {n-1}번은 {', '.join(map(str,xs))}{u}입니다. {n}번째까지의 평균이 {J(f'{m}{u}','이가')} 되려면 {n}번째 기록은 몇 {u}{yy} 할까요?",
              f"({'+'.join(map(str,xs))}+x)/{n}={m}", f"{x}{u}", "평균 활용", None, f"{n}번째 x{u}")
 
 
@@ -775,7 +786,7 @@ def m32_9_1(r):
     dv, _ = _devs(r, n, 8, None)
     k = r.randrange(n)
     show = [str(d) if i != k else "?" for i, d in enumerate(dv)]
-    who = r.choice(["수학 점수(점)", "턱걸이 기록(회)", "키(cm)"])
+    who = r.choice(["수학 점수(점)", "줄넘기 기록(회)", "키(cm)"])
     u = who.split("(")[1][:-1]
     w0 = who.split('(')[0]
     return P(f"표는 학생 5명의 {w0}의 편차입니다. 평균이 {m}{u}일 때, 학생 {chr(65+k)}의 {J(w0,'을를')} 구하세요.",
@@ -804,7 +815,7 @@ def m32_9_3(r):
 
 
 def m32_9_4(r):
-    m = r.randint(6, 9)
+    m = r.randint(6, 7)
     while True:
         d1, v1 = _devs(r, 5, 2, None)
         d2, v2 = _devs(r, 5, 3, None)
@@ -820,7 +831,7 @@ def m32_9_4(r):
 
 def m32_9_5(r):
     dv, v = _devs(r, 5, 6, None)
-    k = r.randrange(5)
+    k = r.choice([i for i in range(5) if dv[i] != 0])
     show = [str(d) if i != k else "x" for i, d in enumerate(dv)]
     lab = r.choice(["몸무게", "키", "기록", "점수"])
     return P(f"표는 학생 5명의 {lab}에 대한 편차입니다. x의 값을 구하고 {lab}의 분산을 구하세요.",
@@ -897,10 +908,10 @@ def m32_10_3(r):
     typ = r.choice(["pos", "neg", "none"])
     n = r.randint(10, 12)
     pts = _pts(r, n, typ)
-    a, b = r.choice([("공부 시간", "점수"), ("운동 시간", "기록"), ("키", "몸무게"), ("게임 시간", "수면 시간")])
+    a, b = r.choice([("1학기 점수", "2학기 점수"), ("체력 검사 A", "체력 검사 B"), ("필기 점수", "실기 점수"), ("듣기 평가", "말하기 평가")])
     ans = {"pos": "양의 상관관계", "neg": "음의 상관관계", "none": "상관관계가 없다"}[typ]
     why = {"pos": "x가 커질 때 y도 커짐", "neg": "x가 커질 때 y는 작아짐", "none": "뚜렷한 경향 없음"}[typ]
-    return P(f"산점도는 학생 {n}명의 {a}(x)와 {b}(y)를 점수로 바꾸어 나타낸 것입니다. x와 y 사이에는 어떤 상관관계가 있을까요?",
+    return P(f"산점도는 학생 {n}명의 {a}(x)와 {b}(y)를 나타낸 것입니다. x와 y 사이에는 어떤 상관관계가 있을까요?",
              why, ans, "상관관계 판단", scat_svg(pts, 50, 100, 10, "x", "y"), None)
 
 
@@ -924,11 +935,9 @@ def m32_10_5(r):
     if r.random() < 0.5:
         return P(f"산점도는 학생 10명의 1차 점수(x)와 2차 점수(y)입니다. 2차 점수가 1차 점수보다 오른 학생은 전체의 몇 %일까요?",
                  f"{k}÷10×100", f"{k*10}%", "산점도 비율", scat_svg(pts, 50, 100, 10, "1차(점)", "2차(점)"), None)
-    best = max(pts, key=lambda p: p[0] + p[1])
-    ties = [p for p in pts if p[0] + p[1] == best[0] + best[1]]
-    s = best[0] + best[1]
-    return P(f"산점도는 학생 10명의 1차 점수(x)와 2차 점수(y)입니다. 두 점수의 평균이 가장 높은 학생의 평균은 몇 점일까요?",
-             f"({best[0]}+{best[1]})÷2", f"{D(Decimal(s)/2)}점", "산점도 읽기", scat_svg(pts, 50, 100, 10, "1차(점)", "2차(점)"), None)
+    k = sum(1 for x, y in pts if y < x)
+    return P(f"산점도는 학생 10명의 1차 점수(x)와 2차 점수(y)입니다. 2차 점수가 1차 점수보다 떨어진 학생은 몇 명일까요?",
+             "y<x인 점 세기 (대각선 아래)", f"{k}명", "산점도 읽기", scat_svg(pts, 50, 100, 10, "1차(점)", "2차(점)"), None)
 
 
 UNITS = [

@@ -101,6 +101,17 @@ def pf(n):
     return "×".join(out)
 
 
+def rect_svg(w_lab, h_lab, square=False):
+    """긴 글자도 잘리지 않는 직사각형 그림 (common.rect_svg 대신)"""
+    W, H = 150, 72
+    rw, rh = (48, 48) if square else (76, 42)
+    x, y = 18, 8
+    return (f'<svg viewBox="0 0 {W} {H}" class="fig" style="width:36mm">'
+            f'<rect x="{x}" y="{y}" width="{rw}" height="{rh}" fill="{LIGHT}" stroke="{DEEP}" stroke-width="1.4"/>'
+            f'<text x="{x+rw/2}" y="{y+rh+11}" font-size="8" text-anchor="middle" fill="#222">{w_lab}</text>'
+            f'<text x="{x+rw+3}" y="{y+rh/2+3}" font-size="8" fill="#222">{h_lab}</text></svg>')
+
+
 def numline_svg(a, p, q, right):
     """모눈 위 정사각형과 수직선. A=a, 변 벡터 (p,q). P = a ± √(p²+q²)"""
     u = 11
@@ -311,7 +322,7 @@ def m31_2_4(r):
 def m31_2_5(r):
     t = r.randint(2, 4)
     irr_pool = ["π"] + [f"√{n}" for n in (2, 3, 5, 7, 10, 11)] + [f"-√{n}" for n in (2, 3, 6)] + ["√2+1", "3-√5"]
-    rat_pool = [f"√{k*k}" for k in (4, 9, 16, 25, 36)] + ["-√9", "0.5", "-3", "1/3", "0", "2.7", "-√4", "√0.04"]
+    rat_pool = [f"√{k}" for k in (4, 9, 16, 25, 36)] + ["-√9", "0.5", "-3", "1/3", "0", "2.7", "-√4", "√0.04"]
     cards = r.sample(irr_pool, t) + r.sample(rat_pool, 6 - t)
     r.shuffle(cards)
     irr = [c for c in cards if c in irr_pool]

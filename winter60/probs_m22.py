@@ -33,6 +33,21 @@ def short(fr):
     return (Fraction(fr) * 100).denominator == 1
 
 
+def svgt(s):
+    """HTML 위첨자 -> SVG tspan"""
+    return str(s).replace("<sup>", '<tspan baseline-shift="super" font-size="5.5">').replace("</sup>", "</tspan>")
+
+
+def rect_fig(w_lab, h_lab, square=False):
+    """직사각형(긴 글자도 잘리지 않게)"""
+    rw, rh = (48, 48) if square else (70, 40)
+    x, y = 10, 8
+    return (f'<svg viewBox="0 0 130 {y+rh+14}" class="fig" style="width:34mm">'
+            f'<rect x="{x}" y="{y}" width="{rw}" height="{rh}" fill="{LIGHT}" stroke="{DEEP}" stroke-width="1.4"/>'
+            f'<text x="{x+rw/2}" y="{y+rh+10}" font-size="8" text-anchor="middle" fill="#222">{svgt(w_lab)}</text>'
+            f'<text x="{x+rw+3}" y="{y+rh/2+3}" font-size="8" fill="#222">{svgt(h_lab)}</text></svg>')
+
+
 # ---------- 그림 도구 ----------
 def svg(body, W=110, H=80, w=32):
     return f'<svg viewBox="0 0 {W} {H}" class="fig" style="width:{w}mm">{body}</svg>'
@@ -146,7 +161,7 @@ def quad_fig(kind, labs=()):
     if kind == "rect":
         P = [(12, 10), (12, 66), (100, 66), (100, 10)]
     elif kind == "rhombus":
-        P = [(56, 6), (16, 40), (56, 74), (96, 40)]
+        P = [(56, 10), (16, 42), (56, 74), (96, 42)]
     elif kind == "square":
         P = [(25, 8), (25, 72), (89, 72), (89, 8)]
     else:  # trapezoid
@@ -160,7 +175,7 @@ def quad_fig(kind, labs=()):
         s += sg(P[0], P[2], RED, True)
     for (x, y, t) in labs:
         s += tx(x, y, t, 7)
-    return svg(s, 112, 82)
+    return svg(s, 112, 86)
 
 
 def de_fig(ad="", db="", bc="", de="", ae="", ec=""):
@@ -218,10 +233,10 @@ def ladder_fig(L, a, h):
 
 
 def rt_fig(a_lab, b_lab, c_lab):
-    A, B, C = (15, 8), (15, 68), (95, 68)
-    s = pg([A, B, C]) + f'<rect x="15" y="62" width="6" height="6" fill="none" stroke="{RED}" stroke-width="0.7"/>'
-    s += tx(11, 40, a_lab, 7, "#222", "end") + tx(55, 78, b_lab, 7) + tx(60, 33, c_lab, 7, RED, "start")
-    return svg(s, 110, 82, 30)
+    A, B, C = (30, 8), (30, 68), (102, 68)
+    s = pg([A, B, C]) + f'<rect x="30" y="62" width="6" height="6" fill="none" stroke="{RED}" stroke-width="0.7"/>'
+    s += tx(26, 40, a_lab, 7, "#222", "end") + tx(66, 78, b_lab, 7) + tx(70, 33, c_lab, 7, RED, "start")
+    return svg(s, 112, 82, 30)
 
 
 def cards_fig(nums):
@@ -389,13 +404,13 @@ def m22_3_1(r):
 
 def m22_3_2(r):
     a, x = r.randint(4, 15), r.randint(5, 20)
-    ctx = r.choice(["평행사변형 모양의 화단", "평행사변형 모양의 주차 칸", "평행사변형 모양의 액자"])
+    ctx, u = r.choice([("평행사변형 모양의 화단", "m"), ("평행사변형 모양의 주차 칸", "m"), ("평행사변형 모양의 액자", "cm")])
     if r.random() < 0.5:
-        return P(f"{ctx} ABCD의 둘레는 {2*(a+x)}m이고, AB={a}m입니다. BC의 길이를 구하세요.",
-                 f"2({a}+x)={2*(a+x)}", f"{x}m", "대변의 길이", para_fig(lab=[(16, 38, f"{a}m")]), xdef="BC=x m")
+        return P(f"{ctx} ABCD의 둘레는 {2*(a+x)}{u}이고, AB={a}{u}입니다. BC의 길이를 구하세요.",
+                 f"2({a}+x)={2*(a+x)}", f"{x}{u}", "대변의 길이", para_fig(lab=[(16, 38, f"{a}{u}")]), xdef=f"BC=x {u}")
     d = r.randint(1, 6)
-    return P(f"{ctx} ABCD에서 BC는 AB보다 {d}m 길고, 둘레는 {2*(2*x+d)}m입니다. AB의 길이를 구하세요.",
-             f"2{{x+(x+{d})}}={2*(2*x+d)}", f"{x}m", "대변의 길이", xdef="AB=x m")
+    return P(f"{ctx} ABCD에서 BC는 AB보다 {d}{u} 길고, 둘레는 {2*(2*x+d)}{u}입니다. AB의 길이를 구하세요.",
+             f"2{{x+(x+{d})}}={2*(2*x+d)}", f"{x}{u}", "대변의 길이", xdef=f"AB=x {u}")
 
 
 def m22_3_3(r):
@@ -512,7 +527,7 @@ def m22_5_1(r):
     c, d = int(a * k), int(b * k)
     st = r.choice([("사진", "확대"), ("포스터 도안", "확대"), ("그림", "확대")])
     return P(f"가로 {a}cm, 세로 {b}cm인 {J(st[0],'을를')} 닮은 모양으로 {st[1]}하여 가로를 {c}cm로 만들었습니다. 세로는 몇 cm일까요?",
-             f"{a}:{b}={c}:x → {a}x={b*c}", f"{d}cm", "닮음비", rect_svg(f"{a}cm", f"{b}cm"), xdef="세로 x cm")
+             f"{a}:{b}={c}:x → {a}x={b*c}", f"{d}cm", "닮음비", rect_fig(f"{a}cm", f"{b}cm"), xdef="세로 x cm")
 
 
 def m22_5_2(r):
@@ -534,7 +549,7 @@ def m22_5_3(r):
         h, s1 = r.choice([1, 2]), r.choice([Fraction(1, 2), Fraction(3, 2), Fraction(4, 5), Fraction(6, 5), Fraction(5, 2), 2, 3])
         s2 = r.randint(3, 20)
         H = Fraction(h) * s2 / s1
-        if short(H) and 2 < H < 40:
+        if (H * 10).denominator == 1 and 2 < H < 40:
             break
     st = r.choice(["나무", "가로등", "건물", "국기 게양대"])
     return P(f"길이가 {h}m인 막대의 그림자 길이가 {ND(s1)}m일 때, 같은 시각에 {st}의 그림자 길이는 {s2}m였습니다. {st}의 높이는 몇 m일까요?",
@@ -717,7 +732,7 @@ def m22_8_1(r):
     st = r.choice([("직사각형 모양의 운동장", "m", "대각선의 길이"), ("직사각형 모양의 TV 화면", "cm", "대각선의 길이"),
                    ("직사각형 모양의 공원", "m", "대각선으로 가로지르는 길의 길이")])
     return P(f"가로가 {b}{st[1]}, 세로가 {a}{st[1]}인 {st[0]}이 있습니다. {st[2]}는 몇 {st[1]}일까요?",
-             f"x²={b}²+{a}²={c*c}", f"{c}{st[1]}", "대각선의 길이", rect_svg(f"{b}{st[1]}", f"{a}{st[1]}"), xdef="대각선 x")
+             f"x²={b}²+{a}²={c*c}", f"{c}{st[1]}", "대각선의 길이", rect_fig(f"{b}{st[1]}", f"{a}{st[1]}"), xdef="대각선 x")
 
 
 def m22_8_2(r):
@@ -736,7 +751,7 @@ def m22_8_3(r):
         a, b, c = a // 10 * 5, b // 10 * 5, c // 10 * 5
     st = r.choice(["직사각형 모양의 공원", "직사각형 모양의 운동장", "직사각형 모양의 광장"])
     return P(f"가로 {b}m, 세로 {a}m인 {st}의 한 꼭짓점에서 맞은편 꼭짓점까지 갈 때, 가장자리를 따라가지 않고 대각선으로 가로질러 가면 몇 m 덜 걷게 될까요?",
-             f"x²={b}²+{a}², x={c}, {a}+{b}-{c}", f"{a+b-c}m", "지름길", rect_svg(f"{b}m", f"{a}m"), xdef="대각선 x m")
+             f"x²={b}²+{a}², x={c}, {a}+{b}-{c}", f"{a+b-c}m", "지름길", rect_fig(f"{b}m", f"{a}m"), xdef="대각선 x m")
 
 
 def m22_8_4(r):
@@ -757,12 +772,12 @@ def m22_8_5(r):
     if k == 0:
         st = r.choice(["정사각형 모양의 손수건", "정사각형 모양의 타일", "정사각형 모양의 색종이"])
         return P(f"한 변의 길이가 {a}cm인 {st}의 대각선의 길이를 구하세요. (근호를 사용하여 나타내세요.)",
-                 f"x²={a}²+{a}²={2*a*a}, x={a}√2", f"{a}√2cm", "대각선(근호)", rect_svg(f"{a}cm", "", True), xdef="대각선 x cm")
+                 f"x²={a}²+{a}²={2*a*a}, x={a}√2", f"{a}√2cm", "대각선(근호)", rect_fig(f"{a}cm", "", True), xdef="대각선 x cm")
     if k == 1:
         return P(f"두 변의 길이가 {a}cm로 같은 직각이등변삼각형 모양의 삼각자가 있습니다. 빗변의 길이를 구하세요. (근호를 사용하여 나타내세요.)",
                  f"x²={a}²+{a}²={2*a*a}, x={a}√2", f"{a}√2cm", "빗변(근호)", rt_fig(f"{a}cm", f"{a}cm", "x"), xdef="빗변 x cm")
     return P(f"가로가 {2*a}cm, 세로가 {a}cm인 직사각형 모양의 사진의 대각선의 길이를 구하세요. (근호를 사용하여 나타내세요.)",
-             f"x²=({2*a})²+{a}²={5*a*a}, x={a if a>1 else ''}√5", f"{a if a>1 else ''}√5cm", "대각선(근호)", rect_svg(f"{2*a}cm", f"{a}cm"), xdef="대각선 x cm")
+             f"x²={2*a}²+{a}²={5*a*a}, x={a if a>1 else ''}√5", f"{a if a>1 else ''}√5cm", "대각선(근호)", rect_fig(f"{2*a}cm", f"{a}cm"), xdef="대각선 x cm")
 
 
 def m22_8_6(r):
