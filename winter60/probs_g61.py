@@ -322,8 +322,8 @@ def g61_4_5(r):
 
 def g61_4_6(r):
     d = r.choice([3, 4, 5, 6, 7]); q = dec(r, 0.2, 1.8, 1); a = q * d
-    s = r.choice([("우유를", "L", "마셨습니다", "마신 우유는"), ("고양이 사료를", "kg", "주었습니다", "준 사료는"), ("물을", "L", "주었습니다", "준 물은")])
-    return P(f"{d}일 동안 매일 똑같은 양의 {s[0]} {D(a)}{s[1]} {s[2]}. 하루에 {s[3]} 몇 {s[1]}일까요?",
+    s = r.choice([("우유를", "L", "마셨습니다", "마신 우유는"), ("고양이에게 사료를", "kg", "주었습니다", "준 사료는"), ("화분에 물을", "L", "주었습니다", "준 물은")])
+    return P(f"{d}일 동안 매일 같은 양씩 {s[0]} 모두 {D(a)}{s[1]} {s[2]}. 하루에 {s[3]} 몇 {s[1]}일까요?",
              f"{D(a)}÷{d}={D(q)}", f"{D(q)}{s[1]}", "소수÷자연수")
 
 
@@ -439,13 +439,14 @@ def g61_6_5(r):
 
 
 def g61_6_6(r):
-    w, h = r.randint(4, 30), r.randint(4, 30)
-    while w == h or w % 5 and h % 5 and False:
-        h = r.randint(4, 30)
+    while True:
+        w, h = r.randint(4, 30), r.randint(4, 30)
+        if w != h and gcd(w, h) > 1:
+            break
     v = Fraction(w, h)
-    s = r.choice(["액자", "태극기", "공책"])
-    return P(f"가로 {w}cm, 세로 {h}cm인 직사각형 모양 {s}가 있습니다. 세로에 대한 가로의 비율을 기약분수로 나타내세요.".replace("액자가", "액자가").replace("공책가", "공책이"),
-             f"{w}/{h}={Fp(v)}", F(v), "비율(분수)")
+    s = r.choice(["액자가", "사진이", "공책이"])
+    return P(f"가로 {w}cm, 세로 {h}cm인 직사각형 모양 {s} 있습니다. 세로에 대한 가로의 비율을 기약분수로 나타내세요.",
+             f"{w}/{h}={Fp(v)}", F(v, mixed=False), "비율(분수)")
 
 
 def g61_6_7(r):
@@ -529,16 +530,16 @@ def g61_8_1(r):
     big, small = r.choice([(100, 10), (1000, 100), (10, 1)])
     towns = r.sample(["가 마을", "나 마을", "다 마을", "라 마을"], 3)
     vs = [(r.randint(1, 4), r.randint(0, 5)) for _ in range(3)]
-    unit, what = r.choice([("상자", "사과 생산량"), ("kg", "쌀 생산량"), ("마리", "기르는 닭")])
+    unit, what = r.choice([("상자", "사과 생산량"), ("kg", "쌀 생산량"), ("마리", "기르는 닭의 수")])
     rows = [[t, "●" * b + "○" * s_] for t, (b, s_) in zip(towns, vs)]
     fig = table_html(["마을", f"{what}"], rows) + f'<div style="font-size:8pt">●{N(big)}{unit} ○{N(small)}{unit}</div>'
     tot = sum(b * big + s_ * small for b, s_ in vs)
     if r.random() < 0.5:
-        return P(f"마을별 {what}을 그림그래프로 나타냈습니다. 세 마을의 {what}은 모두 몇 {unit}일까요?".replace("량을", "량을"),
+        return P(f"마을별 {J(what,'을를')} 그림그래프로 나타냈습니다. 세 마을의 {J(what,'은는')} 모두 몇 {unit}일까요?",
                  "+".join(str(b * big + s_ * small) for b, s_ in vs) + f"={tot}", f"{N(tot)}{unit}", "그림그래프", fig)
     i = r.randrange(3)
     v = vs[i][0] * big + vs[i][1] * small
-    return P(f"마을별 {what}을 그림그래프로 나타냈습니다. {towns[i]}의 {what}은 몇 {unit}일까요?",
+    return P(f"마을별 {J(what,'을를')} 그림그래프로 나타냈습니다. {towns[i]}의 {J(what,'은는')} 몇 {unit}일까요?",
              f"{big}×{vs[i][0]}+{small}×{vs[i][1]}={v}", f"{N(v)}{unit}", "그림그래프", fig)
 
 
@@ -667,7 +668,7 @@ def g61_10_1(r):
     a, b, c = r.randint(3, 15), r.randint(3, 12), r.randint(2, 12)
     s = r.choice(["직육면체", "직육면체 모양 선물 상자", "직육면체 모양 필통"])
     return P(f"가로 {a}cm, 세로 {b}cm, 높이 {c}cm인 {s}의 부피는 몇 cm³일까요?",
-             f"{a}×{b}×{c}={a*b*c}", f"{a*b*c}cm³", "직육면체 부피", cuboid_svg(f"{a}cm", f"{b}cm", f"{c}cm"))
+             f"{a}×{b}×{c}={a*b*c}", f"{N(a*b*c)}cm³", "직육면체 부피", cuboid_svg(f"{a}cm", f"{b}cm", f"{c}cm"))
 
 
 def g61_10_2(r):
@@ -675,9 +676,9 @@ def g61_10_2(r):
     s = r.choice(["정육면체", "정육면체 모양 주사위", "정육면체 모양 상자"])
     if r.random() < 0.5:
         return P(f"한 모서리의 길이가 {a}cm인 {s}의 겉넓이는 몇 cm²일까요?",
-                 f"{a}×{a}×6={a*a*6}", f"{a*a*6}cm²", "정육면체 겉넓이", cuboid_svg(f"{a}cm", f"{a}cm", f"{a}cm"))
+                 f"{a}×{a}×6={a*a*6}", f"{N(a*a*6)}cm²", "정육면체 겉넓이", cuboid_svg(f"{a}cm", f"{a}cm", f"{a}cm"))
     return P(f"한 모서리의 길이가 {a}cm인 {s}의 부피는 몇 cm³일까요?",
-             f"{a}×{a}×{a}={a**3}", f"{a**3}cm³", "정육면체 부피", cuboid_svg(f"{a}cm", f"{a}cm", f"{a}cm"))
+             f"{a}×{a}×{a}={a**3}", f"{N(a**3)}cm³", "정육면체 부피", cuboid_svg(f"{a}cm", f"{a}cm", f"{a}cm"))
 
 
 def g61_10_3(r):
@@ -685,12 +686,12 @@ def g61_10_3(r):
     v = (a * b + b * c + a * c) * 2
     s = r.choice(["직육면체", "직육면체 모양 상자", "직육면체 모양 지우개"])
     return P(f"가로 {a}cm, 세로 {b}cm, 높이 {c}cm인 {s}의 겉넓이는 몇 cm²일까요?",
-             f"({a}×{b}+{b}×{c}+{a}×{c})×2={v}", f"{v}cm²", "직육면체 겉넓이", cuboid_svg(f"{a}cm", f"{b}cm", f"{c}cm"))
+             f"({a}×{b}+{b}×{c}+{a}×{c})×2={v}", f"{N(v)}cm²", "직육면체 겉넓이", cuboid_svg(f"{a}cm", f"{b}cm", f"{c}cm"))
 
 
 def g61_10_4(r):
     a, b, c = r.randint(3, 15), r.randint(3, 12), r.randint(2, 12)
-    return P(f"부피가 {a*b*c}cm³인 직육면체의 가로가 {a}cm, 세로가 {b}cm입니다. 높이는 몇 cm일까요?",
+    return P(f"부피가 {N(a*b*c)}cm³인 직육면체의 가로가 {a}cm, 세로가 {b}cm입니다. 높이는 몇 cm일까요?",
              f"{a*b*c}÷({a}×{b})={c}", f"{c}cm", "부피→높이", cuboid_svg(f"{a}cm", f"{b}cm", "?"))
 
 
@@ -714,14 +715,14 @@ def g61_10_6(r):
 
 def g61_10_7(r):
     a = r.randint(2, 12)
-    return P(f"겉넓이가 {a*a*6}cm²인 정육면체가 있습니다. 이 정육면체의 부피는 몇 cm³일까요?",
-             f"{a*a*6}÷6={a*a}, {a}×{a}={a*a} → 한 모서리 {a}, {a}×{a}×{a}={a**3}", f"{a**3}cm³", "겉넓이→부피")
+    return P(f"겉넓이가 {N(a*a*6)}cm²인 정육면체가 있습니다. 이 정육면체의 부피는 몇 cm³일까요?",
+             f"{a*a*6}÷6={a*a}, {a}×{a}={a*a} → 한 모서리 {a}, {a}×{a}×{a}={a**3}", f"{N(a**3)}cm³", "겉넓이→부피")
 
 
 def g61_10_8(r):
     a, b, h = r.randint(10, 30), r.randint(10, 25), r.randint(1, 5)
     return P(f"가로 {a}cm, 세로 {b}cm인 직육면체 모양 수조에 물이 들어 있습니다. 돌 한 개를 완전히 잠기게 넣었더니 물의 높이가 {h}cm 높아졌습니다. 돌의 부피는 몇 cm³일까요?",
-             f"{a}×{b}×{h}={a*b*h}", f"{a*b*h}cm³", "부피 활용")
+             f"{a}×{b}×{h}={a*b*h}", f"{N(a*b*h)}cm³", "부피 활용")
 
 
 UNITS = [

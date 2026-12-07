@@ -196,7 +196,8 @@ def c2_1_3(r):
     while True:
         o = r.sample(offs, 3)
         A, B, C = [(p + a, q + b) for a, b in o]
-        if (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) != 0:
+        if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) != 0
+                and all(Q[0] != A[0] and Q[1] != A[1] for Q in (B, C))):
             break
     st = r.choice(["세 마을", "세 학교", "세 공원"])
 
@@ -253,7 +254,7 @@ def c2_2_2(r):
             break
     A = (Pp[0] - m * v[0], Pp[1] - m * v[1]); B = (Pp[0] + n * v[0], Pp[1] + n * v[1])
     return P(f"두 점 A{pt(*A)}, {JP('B' + pt(*B), '을를')} 잇는 선분 AB를 {RO(f'{m}:{n}')} 내분하는 점 P의 좌표를 구하세요.",
-             f"x=({m}×{S(B[0])}+{n}×{S(A[0])})/{m+n}, y=({m}×{S(B[1])}+{n}×{S(A[1])})/{m+n}",
+             f"{m+n}x={m}×{S(B[0])}+{n}×{S(A[0])}, {m+n}y={m}×{S(B[1])}+{n}×{S(A[1])}",
              f"P{pt(*Pp)}", "좌표평면의 내분점", coord_svg([("A", *A), ("B", *B)], segs=[(A, B)]))
 
 

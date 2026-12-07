@@ -145,7 +145,14 @@ def chunk(q):
 
 def hand(p, mode):
     """교사용 손풀이"""
-    lines = [eqfmt(x) for x in _re.split(r", | → ", p["eq"])]
+    lines = []
+    for seg in p["eq"].split(" → "):
+        parts = seg.split(", ")
+        if all(_re.search(r"[=<>≤≥]", x) for x in parts):
+            lines += parts
+        else:
+            lines.append(seg)
+    lines = [eqfmt(x) for x in lines]
     if mode != "calc":
         lines += ["→ " + eqfmt(x) for x in steps.solve_lines(p["eq"])]
     body = "".join(f"<div>{l}</div>" for l in lines)
