@@ -177,19 +177,21 @@ def line_svg(xs, ys, xlab="x", ylab="y"):
     W, H = 130, 100
     x0, y0, w, h = 22, 84, 100, 72
     mx, my = max(xs), max(ys)
+    lo = min(xs) if min(xs) > 0 else 0
+    sx = lambda v: x0 + w * (v - lo) / (mx - lo)
     s = [f'<svg viewBox="0 0 {W} {H}" class="fig" style="width:36mm">']
     for i, xv in enumerate(xs):
-        X = x0 + w * xv / mx
+        X = sx(xv)
         s.append(f'<line x1="{X:.1f}" y1="{y0}" x2="{X:.1f}" y2="{y0-h}" stroke="#e4e4e4" stroke-width="0.5"/>')
         s.append(f'<text x="{X:.1f}" y="{y0+8}" font-size="6" text-anchor="middle">{xv}</text>')
     for yv in sorted(set(ys)):
         Y = y0 - h * yv / my
         s.append(f'<line x1="{x0}" y1="{Y:.1f}" x2="{x0+w}" y2="{Y:.1f}" stroke="#e4e4e4" stroke-width="0.5"/>')
         s.append(f'<text x="{x0-3}" y="{Y+2:.1f}" font-size="6" text-anchor="end">{yv}</text>')
-    pts = " ".join(f"{x0 + w*a/mx:.1f},{y0 - h*b/my:.1f}" for a, b in zip(xs, ys))
+    pts = " ".join(f"{sx(a):.1f},{y0 - h*b/my:.1f}" for a, b in zip(xs, ys))
     s.append(f'<polyline points="{pts}" fill="none" stroke="{BLUE}" stroke-width="1.6"/>')
     for a, b in zip(xs, ys):
-        s.append(f'<circle cx="{x0 + w*a/mx:.1f}" cy="{y0 - h*b/my:.1f}" r="1.8" fill="{BLUE}"/>')
+        s.append(f'<circle cx="{sx(a):.1f}" cy="{y0 - h*b/my:.1f}" r="1.8" fill="{BLUE}"/>')
     s.append(f'<line x1="{x0}" y1="{y0}" x2="{x0+w+4}" y2="{y0}" stroke="{CHAR}" stroke-width="0.8"/>')
     s.append(f'<line x1="{x0}" y1="{y0}" x2="{x0}" y2="{y0-h-6}" stroke="{CHAR}" stroke-width="0.8"/>')
     s.append(f'<text x="{x0+w+5}" y="{y0+2}" font-size="6">{xlab}</text>')

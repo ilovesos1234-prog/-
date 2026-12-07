@@ -50,10 +50,11 @@ def make_day(units, day, lv):
         picks = [T[i % len(T)] for i in range(10)]
         nofig = [t for t in T if not has_fig(t)]
         seen = 0
+        maxfig = 1 if lv in ("elem", "mid", "high") else 4   # 기초 3권은 예전 그대로
         for i, t in enumerate(picks):
             if has_fig(t):
                 seen += 1
-                if seen > 1:
+                if seen > maxfig and nofig:
                     picks[i] = nofig[i % len(nofig)]
         meta = (ui, units[ui][0], units[ui][1])
     else:
@@ -61,7 +62,7 @@ def make_day(units, day, lv):
         nfig = 0
         for u in units:
             cand = u[2][:]
-            if nfig >= 2:
+            if nfig >= (2 if lv in ("elem", "mid", "high") else 4):
                 cand = [t for t in cand if not has_fig(t)] or cand
             t = r.choice(cand)
             nfig += has_fig(t)
