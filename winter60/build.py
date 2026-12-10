@@ -42,9 +42,10 @@ def has_fig(t):
 
 
 def make_day(units, day, lv):
-    r = random.Random(f"chae-{lv}-{day}")
-    if day <= 50:
-        ui = (day - 1) // 5
+    r = random.Random(f"chae-s-{lv}-{day}" if SUMMER else f"chae-{lv}-{day}")
+    avoid = (winter_qs(lv, units) | USED) if SUMMER else set()
+    if day <= ND - 10:
+        ui = (day - 1) // NP
         T = units[ui][2][:]
         r.shuffle(T)
         picks = [T[i % len(T)] for i in range(10)]
@@ -70,11 +71,15 @@ def make_day(units, day, lv):
         meta = (10, "종합 복습", "문제를 끝까지 읽고 '구하는 것'에 밑줄부터 그어요!")
     probs, texts = [], set()
     for t in picks:
-        for _ in range(50):
+        for _ in range(300 if SUMMER else 50):
             p = t(r)
-            if p["q"] not in texts:
+            key = p["q"] + (p["fig"] or "")
+            if p["q"] not in texts and key not in avoid:
                 break
         texts.add(p["q"])
+        if SUMMER:
+            USED.add(key)
+        p["q0"] = key
         p["tid"] = t.__name__
         if day <= 10:
             p["q"] = chunk(p["q"])
@@ -83,6 +88,38 @@ def make_day(units, day, lv):
 
 
 TEACHER = False
+# 판: 겨울(60일) / 여름(30일)
+SUMMER = False
+ND, NP = 60, 5          # 전체 일수, Part 하나의 일수
+
+
+def set_edition(summer):
+    global SUMMER, ND, NP
+    SUMMER = summer
+    ND, NP = (30, 2) if summer else (60, 5)
+
+
+def ed_name():
+    return "여름방학 30일 문장제" if SUMMER else "겨울방학 60일 문장제"
+
+
+_WINTER_Q = {}
+USED = set()          # 여름판: 책 안에서 이미 쓴 문제
+
+
+def winter_qs(lv, units):
+    """여름판 문제가 겨울판과 겹치지 않게 겨울판 문제 문장 모음"""
+    if lv not in _WINTER_Q:
+        global SUMMER, ND, NP
+        save = (SUMMER, ND, NP)
+        set_edition(False)
+        qs = set()
+        for d in range(1, 61):
+            for p in make_day(units, d, lv)[1]:
+                qs.add(p["q0"])
+        SUMMER, ND, NP = save
+        _WINTER_Q[lv] = qs
+    return _WINTER_Q[lv]
 
 XDEF = {
     "m1": "x 없이 바로 계산", "m2": "x는 문제에서 정해 줌", "m9": "x, y는 문제에서 정해 줌", "m10": "x 없이 경우 세기",
@@ -226,7 +263,7 @@ def day_page(lv, day, meta, probs, pno):
            '<div class="recrow">어려웠던 번호 <b class="w"></b></div>'
            '<div class="recrow">선생님 확인 <span class="stamp">참 잘했어요</span></div></div>')
     head = f'''<header>{LOGO}
-<div class="ttl"><div class="t1">겨울방학 60일 문장제 · {short}</div>
+<div class="ttl"><div class="t1">{ed_name()} · {short}</div>
 <div class="t2"><span class="chip" style="background:{col}">{part}</span> {uname}{' <span class="tchip">교사용 손풀이</span>' if TEACHER else ''}</div></div>
 <div class="dayb" style="background:{col}"><small>DAY</small><b>{day:02d}</b></div></header>'''
     pa = f'''<section class="page day front">
@@ -247,10 +284,10 @@ def cover(lv):
     tch = '<div class="cv-t">교사용 손풀이</div>' if TEACHER else ''
     return f"""<section class="page cover">
 <div class="cv-top">{LOGO}<div class="slogan">가능성이 열리는 시간</div></div>
-<div class="cv-badge">겨울방학 2달 · 60일 완성</div>
+<div class="cv-badge">{"여름방학 한 달 · 30일 완성" if SUMMER else "겨울방학 2달 · 60일 완성"}</div>
 <h1>하루 한 장<br><em>뜯어 푸는</em> 문장제</h1>
 <div class="cv-lv">{short} <small>{sub}</small></div>{tch}
-<div class="cv-sum"><div><b>60</b>일</div><div><b>10</b>문제/일</div><div><b>600</b>문제</div></div>
+<div class="cv-sum"><div><b>{ND}</b>일</div><div><b>10</b>문제/일</div><div><b>{ND*10}</b>문제</div></div>
 <div class="cv-ops"><i style="background:{BLUE}">×</i><i style="background:{MAG}">+</i><i style="background:{PURP}">÷</i><i style="background:{GREEN}">−</i></div>
 <div class="cv-name">이름 <u></u></div>
 <div class="cv-foot">채수학교습소 · "수학하는 방법을 가르칩니다"</div>
@@ -260,12 +297,14 @@ def cover(lv):
 def guide(lv):
     short, sub, units, mode = LEVELS[lv]
     s1 = {"calc": "어떤 계산인지 고르기 (+ − × ÷)", "var": "구하는 것을 x로 놓기", "none": "구하는 것 · 조건 표시하기"}[mode]
-    rows = "".join(f'<tr><th style="background:{UCOL[i]}">Part {i+1}</th><td class="l">{u[0]}</td><td>Day {i*5+1:02d}~{i*5+5:02d}</td><td>{10*i+3}~{10*i+12}쪽</td></tr>'
+    rows = "".join(f'<tr><th style="background:{UCOL[i]}">Part {i+1}</th><td class="l">{u[0]}</td><td>Day {i*NP+1:02d}~{i*NP+NP:02d}</td><td>{2*NP*i+3}~{2*NP*i+2*NP+2}쪽</td></tr>'
                    for i, u in enumerate(units))
-    rows += f'<tr><th style="background:{RED}">Final</th><td class="l">종합 복습 (10단원 섞어서)</td><td>Day 51~60</td><td>103~122쪽</td></tr>'
-    rows += '<tr><th style="background:#555252">부록</th><td class="l">매일 수학하면 좋은 점 · 60일 도장판</td><td>-</td><td>123쪽</td></tr>'
+    fp = 2 * (ND - 10) + 3
+    rows += f'<tr><th style="background:{RED}">Final</th><td class="l">종합 복습 (10단원 섞어서)</td><td>Day {ND-9}~{ND}</td><td>{fp}~{fp+19}쪽</td></tr>'
+    rows += f'<tr><th style="background:#555252">부록</th><td class="l">매일 수학하면 좋은 점 · {ND}일 도장판</td><td>-</td><td>{2*ND+3}쪽</td></tr>'
     if TEACHER:
-        rows += '<tr><th style="background:#555252">정답</th><td class="l">정답표 (식 · 정답 · 유형)</td><td>-</td><td>124~133쪽</td></tr>'
+        a0 = 2 * ND + 4
+        rows += f'<tr><th style="background:#555252">정답</th><td class="l">정답표 (식 · 정답 · 유형)</td><td>-</td><td>{a0}~{a0 + (ND + 5) // 6 - 1}쪽</td></tr>'
     grade = "교사용 손풀이와 정답표로 채점해요." if TEACHER else "선생님께 채점받고 맞은 개수를 적어요."
     return f"""<section class="page guide">
 <h2>차례</h2>
@@ -290,19 +329,22 @@ def benefits(pno):
              ("5", "실수가 줄어요", "식 세우기와 단위 쓰기를 반복하면 실수가 눈에 띄게 줄어요."),
              ("6", "새 학기가 편해져요", "기초를 단단히 다져 두면 새 학기 수업이 훨씬 쉬워져요.")]
     cards = "".join(f'<div class="bcard"><span class="be">{e}</span><b>{t}</b><p>{d}</p></div>' for e, t, d in items)
-    bars = "".join(f'<div class="bar"><div class="bv" style="height:{k*6.5:.1f}mm"><span>{k*100}</span></div><small>{k*10}일</small></div>'
+    st = ND // 6
+    bars = "".join(f'<div class="bar"><div class="bv" style="height:{k*6.5:.1f}mm"><span>{k*st*10}</span></div><small>{k*st}일</small></div>'
                    for k in range(1, 7))
     cal = ""
-    for w in range(6):
+    for w in range(ND // 10):
         cal += "<tr>" + "".join(f'<td><small>Day</small> {w*10+d+1:02d}<i>○</i></td>' for d in range(10)) + "</tr>"
+    TOT = ('<tr><th>2주</th><td>140문제 · 4시간 40분</td></tr><tr><th>30일</th><td><b>300문제 · 10시간</b></td></tr>' if SUMMER else
+           '<tr><th>30일</th><td>300문제 · 10시간</td></tr><tr><th>60일</th><td><b>600문제 · 20시간</b></td></tr>')
     return f"""<section class="page guide bene">
 <h2>매일 수학하면 좋은 점</h2>
 <div class="bgrid">{cards}</div>
-<h2>60일 동안 이만큼 쌓여요! <small>하루 10문제 · 약 20분</small></h2>
+<h2>{ND}일 동안 이만큼 쌓여요! <small>하루 10문제 · 약 20분</small></h2>
 <div class="bwrap"><div class="bchart">{bars}</div>
 <table class="gtab btab"><tr><th>1일</th><td>10문제 · 20분</td></tr><tr><th>1주</th><td>70문제 · 2시간 20분</td></tr>
-<tr><th>30일</th><td>300문제 · 10시간</td></tr><tr><th>60일</th><td><b>600문제 · 20시간</b></td></tr></table></div>
-<h2>나의 60일 도장판 <small>다 푼 날은 ○에 색칠!</small></h2>
+{TOT}</table></div>
+<h2>나의 {ND}일 도장판 <small>다 푼 날은 ○에 색칠!</small></h2>
 <table class="cal">{cal}</table>
 <div class="fno2">채수학교습소 · {pno}</div>
 </section>"""
@@ -312,7 +354,7 @@ def back_cover(lv):
     grp = BOOKS[lv][4]
     series = "".join(f'<span class="{"on" if k == lv else ""}">{v[0]}</span>' for k, v in BOOKS.items() if v[4] == grp)
     return f"""<section class="page backc">
-<div class="bc-series"><div class="bc-st">겨울방학 60일 문장제 시리즈</div><div class="bc-s">{series}</div></div>
+<div class="bc-series"><div class="bc-st">{ed_name()} 시리즈</div><div class="bc-s">{series}</div></div>
 <div class="bc-mid">
 <div class="bc-slogan">가능성이 열리는 시간</div>
 <div class="bc-logo">{LOGO}</div>
@@ -358,21 +400,26 @@ def build(lv, teacher=False):
     global TEACHER, CUR
     TEACHER, CUR = teacher, lv
     units = LEVELS[lv][2]
-    days = [make_day(units, d, lv) for d in range(1, 61)]
+    USED.clear()
+    days = [make_day(units, d, lv) for d in range(1, ND + 1)]
     pages = [cover(lv), guide(lv)]
     for d, (meta, probs) in enumerate(days, 1):
         pages.append(day_page(lv, d, meta, probs, 2 * d + 1))
-    pages.append(benefits(123))
+    pages.append(benefits(2 * ND + 3))
     if TEACHER:
-        pages += answers(lv, days, 124)
+        pages += answers(lv, days, 2 * ND + 4)
     pages.append(back_cover(lv))
     doc = f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(pages)}</body></html>'
     return doc
 
 
 if __name__ == "__main__":
-    out = sys.argv[1]
-    for lv in sys.argv[2:] or BOOKS:
+    args = sys.argv[1:]
+    if args and args[0] == "--summer":
+        set_edition(True)
+        args = args[1:]
+    out = args[0]
+    for lv in args[1:] or BOOKS:
         open(f"{out}/{lv}.html", "w", encoding="utf-8").write(build(lv))
         open(f"{out}/{lv}_t.html", "w", encoding="utf-8").write(build(lv, True))
         print("ok", lv)
