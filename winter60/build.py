@@ -69,13 +69,29 @@ def make_day(units, day, lv):
             nfig += has_fig(t)
             picks.append(t)
         meta = (10, "종합 복습", "문제를 끝까지 읽고 '구하는 것'에 밑줄부터 그어요!")
+    pools = [units[ui][2]] * 10 if day <= ND - 10 else [u[2] for u in units]
     probs, texts = [], set()
-    for t in picks:
+    for t, pool in zip(picks, pools):
+        ok = False
         for _ in range(300 if SUMMER else 50):
             p = t(r)
             key = p["q"] + (p["fig"] or "")
             if p["q"] not in texts and key not in avoid:
+                ok = True
                 break
+        if SUMMER and not ok:      # 이 유형은 새 문제가 바닥남 → 같은 단원의 다른 유형
+            others = [o for o in pool if o is not t and has_fig(o) == has_fig(t)] + \
+                     [o for o in pool if o is not t and has_fig(o) != has_fig(t)]
+            r.shuffle(others)
+            for o in others:
+                for _ in range(100):
+                    p2 = o(r)
+                    k2 = p2["q"] + (p2["fig"] or "")
+                    if p2["q"] not in texts and k2 not in avoid:
+                        t, p, key, ok = o, p2, k2, True
+                        break
+                if ok:
+                    break
         texts.add(p["q"])
         if SUMMER:
             USED.add(key)
