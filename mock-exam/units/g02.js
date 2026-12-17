@@ -54,7 +54,7 @@
     (R, L) => {
       const n = R.int(102, 999); const ds = String(n).split('').map(Number);
       if (L === 1) { const p = R.int(0, 2); const nm = ['백', '십', '일'][p]; return N(`${n}에서 <b>${nm}의 자리 숫자</b>는?`, ds[p], [...ds, ds[p] + 1, ds[p] - 1], { e: `${n} → 백 ${ds[0]}, 십 ${ds[1]}, 일 ${ds[2]}<br>${nm}의 자리 숫자: ${ds[p]}` }); }
-      if (L <= 3) { const okP = [0, 1, 2].filter(i => ds[i] !== 0 && ds.filter(v => v === ds[i]).length === 1); if (!okP.length) return U1[1](R, L); const p = R.pick(okP); const val = ds[p] * 10 ** (2 - p); return N(`${n}에서 숫자 <b>${ds[p]}</b>${hasB(ds[p]) ? '이' : '가'} 나타내는 값은?`, val, [ds[p], ds[p] * 10, ds[p] * 100, ds[p] * 1000].filter(v => v !== val).concat([n]), { e: `${n} = ${ds[0] * 100} + ${ds[1] * 10} + ${ds[2]}<br>${jo(ds[p], '은', '는')} ${['백', '십', '일'][p]}의 자리 → ${val}` }); }
+      if (L <= 3) { const okP = [0, 1, 2].filter(i => ds[i] !== 0 && ds.filter(v => v === ds[i]).length === 1); if (!okP.length) return U1[1](R, L); const p = R.pick(okP); const val = ds[p] * 10 ** (2 - p); return N(`${n}에서 숫자 <b>${ds[p]}</b>${hasB(ds[p]) ? '이' : '가'} 나타내는 값은?`, val, [ds[p], ds[p] * 10, ds[p] * 100, ds[p] * 1000].filter(v => v !== val).concat([n]), { e: `${n} = ${[ds[0] * 100, ds[1] * 10, ds[2]].filter(v => v).join(' + ')}<br>${jo(ds[p], '은', '는')} ${['백', '십', '일'][p]}의 자리 → ${val}` }); }
       if (L === 4) {
         const dg = R.int(1, 9); const mk = p => { let v; do { const a = [R.int(1, 9), R.int(0, 9), R.int(0, 9)]; a[p] = dg; for (let i = 0; i < 3; i++) if (i !== p && a[i] === dg) a[i] = (dg + 1 + i) % 10 || 1; v = a[0] * 100 + a[1] * 10 + a[2]; } while (String(v).split('').filter(c => +c === dg).length !== 1); return v; };
         const ans = mk(0); const d = [mk(1), mk(1), mk(2), mk(2), mk(1)];
@@ -74,7 +74,7 @@
     // 뛰어 세기
     (R, L) => {
       const step = R.pick(R.lv(L, [[1, 100], [10, 100], [10, 100, 1], [10, 100, 1], [10, 100]])); const down = L >= 4 && R.chance(.6);
-      if (L === 5) { const k = R.int(2, 4); const st = R.int(12, 50) * 10 + R.int(0, 9); const end = st + (down ? -1 : 1) * k * step; return N(`어떤 수에서 ${step}씩 ${k}번 ${down ? '거꾸로 ' : ''}뛰어 세었더니 ${end}${hasB(end) ? '이' : '가'} 되었어요.<br>어떤 수는?`, st, [end, end + (down ? -1 : 1) * step, st + (down ? 1 : -1) * step, st + (down ? -1 : 1) * step, end + (down ? 1 : -1) * step * k * 2], { e: `거꾸로 생각: ${end}에서 ${step}씩 ${k}번 ${down ? '앞으로' : '거꾸로'} 뛰어 세기<br>${end} ${down ? '+' : '−'} ${step * k} = ${st}` }); }
+      if (L === 5) { const k = R.int(2, 4); const st = (down ? R.int(Math.ceil((k * step + 100) / 10), 90) : R.int(12, 50)) * 10 + R.int(0, 9); const end = st + (down ? -1 : 1) * k * step; return N(`어떤 수에서 ${step}씩 ${k}번 ${down ? '거꾸로 ' : ''}뛰어 세었더니 ${end}${hasB(end) ? '이' : '가'} 되었어요.<br>어떤 수는?`, st, [end, end + (down ? -1 : 1) * step, st + (down ? 1 : -1) * step, st + (down ? -1 : 1) * step, end + (down ? 1 : -1) * step * k * 2], { e: `거꾸로 생각: ${end}에서 ${step}씩 ${k}번 ${down ? '앞으로' : '거꾸로'} 뛰어 세기<br>${end} ${down ? '+' : '−'} ${step * k} = ${st}` }); }
       const n0 = R.int(110, 580); const arr = [0, 1, 2, 3].map(i => n0 + (down ? -1 : 1) * i * step);
       const pos = L <= 2 ? 3 : R.int(1, 3); const ans = arr[pos];
       return N(`${down ? '거꾸로 ' : ''}뛰어 세었어요. ?에 알맞은 수는?<br>${seq(arr.map((v, i) => i === pos ? '?' : v))}`, ans, [ans + 1, ans - 1, ans + 10, ans - 10, ans + 100, ans - 100], { e: `${step}씩 ${down ? '작아져요' : '커져요'}<br>${arr.join(' → ')}` });
@@ -174,7 +174,7 @@
     },
     // 옳은 것 / 옳지 않은 것
     { min: 2, max: 5, f: (R, L) => {
-      if (L <= 3 || R.chance(.5)) { const a = R.pick(TF.t); return T('다음 중 <u>옳은</u> 것은?', a, R.sample(TF.f, 4), `${a.replace('입니다.', '').replace('습니다.', '')} (○)`); }
+      if (L <= 3 || R.chance(.5)) { const a = R.pick(TF.t); return T('다음 중 <u>옳은</u> 것은?', a, R.sample(TF.f, 4), `옳은 문장: ${a}`); }
       const a = R.pick(TF.f); return T('다음 중 <u>옳지 않은</u> 것은?', a, R.sample(TF.t, 4), `바르게 고치면: ${FIX[a]}`);
     } },
     // 설명으로 도형 찾기
@@ -352,7 +352,7 @@
         if (R.chance(.5)) { const c = R.int(0, 2); return N(`<b>${CLR[c][0]}</b>은 몇 개인가요?<br>${pic}`, cc(c), [cc(c) + 1, cc(c) - 1, k - cc(c), cc(c) + 2], { e: `${CLR[c][0]}만 세면 ${cc(c)}개` }); }
         const [nm, s] = R.pick(SHP); return N(`<b>${nm}</b>${pp(nm, '은', '는').slice(nm.length)} 몇 개인가요?<br>${pic}`, cs(s), [cs(s) + 1, cs(s) - 1, k - cs(s), cs(s) + 2], { e: `${nm}만 세면 ${cs(s)}개` });
       }
-      if (L <= 4) { const c = R.int(0, 2); const [nm, s] = R.pick(SHP); const ans = list.filter(v => v[0] === c && v[1] === s).length; return N(`<b>${CLR[c][0]} ${nm}</b>${pp(nm, '은', '는').slice(nm.length)} 몇 개인가요?<br>${pic}`, ans, [cc(c), cs(s), ans + 1, ans - 1, ans + 2], { e: `${CLR[c][0]} ${cc(c)}개 중 ${nm}: ${ans}개` }); }
+      if (L <= 4) { const [c, s] = R.pick(list); const nm = SHP.find(v => v[1] === s)[0]; const ans = list.filter(v => v[0] === c && v[1] === s).length; return N(`<b>${CLR[c][0]} ${nm}</b>${pp(nm, '은', '는').slice(nm.length)} 몇 개인가요?<br>${pic}`, ans, [cc(c), cs(s), ans + 1, ans - 1, ans + 2], { e: `${CLR[c][0]} ${cc(c)}개 중 ${nm}: ${ans}개` }); }
       const cnt = [0, 1, 2].map(cc); if (new Set(cnt).size < 3) return U5[1](R, L); const ans = Math.max(...cnt) - Math.min(...cnt);
       return N(`색깔에 따라 분류했을 때, 가장 많은 색은 가장 적은 색보다 몇 개 더 많은가요?<br>${pic}`, ans, [Math.max(...cnt), Math.min(...cnt), ans + 1, ans - 1, ans + 2], { lo: 1, e: `${CLR.map((c, i) => `${c[0]} ${cnt[i]}`).join(', ')}<br>${Math.max(...cnt)} − ${Math.min(...cnt)} = ${ans}(개)` });
     },

@@ -11,10 +11,10 @@
     const lo = opt.lo ?? 0, hi = opt.hi ?? 999;
     const d = [...new Set(cands.filter(v => Number.isInteger(v) && v >= lo && v <= hi && v !== ans))];
     for (let k = 1; d.length < 6; k++) { if (ans + k <= hi && !d.includes(ans + k)) d.push(ans + k); if (d.length < 6 && ans - k >= lo && !d.includes(ans - k)) d.push(ans - k); if (k > 50) break; }
-    return { q, a: String(ans), n: ans, d: d.map(String), ...(opt.order === false ? { order: false } : {}) };
+    return { q, a: String(ans), n: ans, d: d.map(String), e: opt.e || `답: ${ans}`, ...(opt.order === false ? { order: false } : {}) };
   };
   // 글자 정답 + 오답
-  const T = (q, a, d) => ({ q, a, d: d.filter(x => x !== a), order: false });
+  const T = (q, a, d, e) => ({ q, a, d: d.filter(x => x !== a), order: false, e: e || `답: ${a}` });
   const LAB = ['가', '나', '다', '라', '마'];
   // 낱말 받침에 따른 조사: pp('사과','은','는') → '사과는'
   const pp = (w, a, b) => w + ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? a : b);
@@ -52,24 +52,24 @@
     // 세어 보기
     (R, L) => {
       const [k, nm, nmT] = R.pick(KINDS);
-      if (L <= 2) { const n = R.int(1, R.lv(L, [5, 9])); return N(`${nmT} 몇 개인가요?<br>${objs(Array(n).fill(k))}`, n, [n - 1, n + 1, n - 2, n + 2, n + 3], { hi: 9 }); }
+      if (L <= 2) { const n = R.int(1, R.lv(L, [5, 9])); return N(`${nmT} 몇 개인가요?<br>${objs(Array(n).fill(k))}`, n, [n - 1, n + 1, n - 2, n + 2, n + 3], { hi: 9, e: `하나, 둘, … 하나씩 세면 ${NAT[n]}<br>→ ${n}개` }); }
       const [k2, nm2] = R.pick(KINDS.filter(t => t[0] !== k));
       let n1 = R.int(2, 7), n2 = R.int(2, 7); if (L === 5 && n1 === n2) n1++;
       if (L === 5 && n1 < n2) [n1, n2] = [n2, n1];
       const list = R.shuffle([...Array(n1).fill(k), ...Array(n2).fill(k2)]);
-      if (L === 5) return N(`${pp(nm, '과', '와')} ${pp(nm2, '을', '를')} 하나씩 짝 지으면, ${pp(nm, '이', '가')} 몇 개 남나요?<br>${objs(list)}`, n1 - n2, [n1, n2, n1 - n2 + 1, n1 - n2 - 1, n1 - n2 + 2]);
-      return N(`${nmT} 몇 개인가요?<br>${objs(list)}`, n1, [n2, n1 + n2, n1 - 1, n1 + 1, n1 + 2], { hi: 9 });
+      if (L === 5) return N(`${pp(nm, '과', '와')} ${pp(nm2, '을', '를')} 하나씩 짝 지으면, ${pp(nm, '이', '가')} 몇 개 남나요?<br>${objs(list)}`, n1 - n2, [n1, n2, n1 - n2 + 1, n1 - n2 - 1, n1 - n2 + 2], { e: `${nm} ${n1}개, ${nm2} ${n2}개<br>짝 짓고 남은 ${nm}: ${n1 - n2}개` });
+      return N(`${nmT} 몇 개인가요?<br>${objs(list)}`, n1, [n2, n1 + n2, n1 - 1, n1 + 1, n1 + 2], { hi: 9, e: `${nm}만 하나씩 세면 ${n1}개` });
     },
     // 수 읽기·쓰기
     (R, L) => {
       const n = R.int(1, 9); const t = R.int(0, L >= 3 ? 2 : 1);
-      if (t === 0) return N(`다음을 수로 쓰면?<br><b>${R.chance(.5) ? NAT[n] : SINO[n]}</b>`, n, [n - 1, n + 1, n + 2, n - 2, n + 3], { hi: 9 });
+      if (t === 0) return N(`다음을 수로 쓰면?<br><b>${R.chance(.5) ? NAT[n] : SINO[n]}</b>`, n, [n - 1, n + 1, n + 2, n - 2, n + 3], { hi: 9, e: `${n}: ${NAT[n]}, ${SINO[n]}` });
       if (t === 1) {
         const pool = []; for (let m = 1; m <= 9; m++) if (m !== n) pool.push(NAT[m], SINO[m]);
-        return T(`다음 수를 바르게 읽은 것은?<br><b style="font-size:1.3em">${n}</b>`, R.pick([NAT[n], SINO[n]]), R.sample(pool.filter(w => Math.abs(NAT.indexOf(w) - n) <= 2 || Math.abs(SINO.indexOf(w) - n) <= 2), 4).concat(R.sample(pool, 4)));
+        return T(`다음 수를 바르게 읽은 것은?<br><b style="font-size:1.3em">${n}</b>`, R.pick([NAT[n], SINO[n]]), R.sample(pool.filter(w => Math.abs(NAT.indexOf(w) - n) <= 2 || Math.abs(SINO.indexOf(w) - n) <= 2), 4).concat(R.sample(pool, 4)), `${n}은(는) ${NAT[n]} 또는 ${SINO[n]}`.replace(`${n}은(는)`, jo(n, '은', '는')));
       }
       const [k, nm] = R.pick(KINDS);
-      return T(`${nm}의 수를 바르게 읽은 것은?<br>${objs(Array(n).fill(k))}`, `${NATC[n]} 개`, [`${SINO[n]} 개`, `${NATC[n - 1] || '열'} 개`, `${NATC[n + 1] || '열'} 개`, ORD[n], `${SINO[n === 9 ? 8 : n + 1]} 개`]);
+      return T(`${nm}의 수를 바르게 읽은 것은?<br>${objs(Array(n).fill(k))}`, `${NATC[n]} 개`, [`${SINO[n]} 개`, `${NATC[n - 1] || '열'} 개`, `${NATC[n + 1] || '열'} 개`, ORD[n], `${SINO[n === 9 ? 8 : n + 1]} 개`], `세어 보면 ${n} → 개수는 ‘${NATC[n]} 개’로 읽어요`);
     },
     // 몇째
     (R, L) => {
@@ -80,14 +80,14 @@
       s += `<text x="4" y="22" font-size="11">왼쪽</text><text x="${56 + n * 26}" y="22" font-size="11">오른쪽</text>`;
       const pic = svg(100 + n * 26, 34, s);
       const ans = fromR ? n - p + 1 : p, other = fromR ? p : n - p + 1;
-            return T(`<b>${fromR ? '오른쪽' : '왼쪽'}</b>에서부터 세면, <span style="color:#e45545">빨간 공</span>은 몇째인가요?<br>${pic}`, ORD[ans], ordD(ans, [other]));
+            return T(`<b>${fromR ? '오른쪽' : '왼쪽'}</b>에서부터 세면, <span style="color:#e45545">빨간 공</span>은 몇째인가요?<br>${pic}`, ORD[ans], ordD(ans, [other]), `${fromR ? '오른쪽' : '왼쪽'}부터 첫째, 둘째, … 세기<br>→ ${ORD[ans]}`);
     },
     // 1 큰 수, 1 작은 수
     (R, L) => {
-      if (L <= 2) { const n = R.int(L === 1 ? 1 : 0, 8); return N(`${n}보다 1 큰 수는?`, n + 1, [n, n - 1, n + 2, n + 3], { hi: 9 }); }
-      if (L === 3) { const n = R.int(1, 9); return N(`${n}보다 1 작은 수는?`, n - 1, [n, n + 1, n - 2, n + 2], { hi: 9 }); }
-      if (L === 4) { const m = R.int(1, 8); const big = R.chance(.5); return N(`□보다 1 ${big ? '큰' : '작은'} 수는 ${m}입니다.<br>□에 알맞은 수는?`, big ? m - 1 : m + 1, [m, big ? m + 1 : m - 1, m + 2, m - 2], { hi: 9 }); }
-      const m = R.int(2, 7); return N(`어떤 수보다 1 작은 수는 ${m}입니다.<br>어떤 수보다 1 큰 수는?`, m + 2, [m + 1, m, m - 1, m + 3], { hi: 9 });
+      if (L <= 2) { const n = R.int(L === 1 ? 1 : 0, 8); return N(`${n}보다 1 큰 수는?`, n + 1, [n, n - 1, n + 2, n + 3], { hi: 9, e: `${n} 바로 뒤의 수<br>${n} → ${n + 1}` }); }
+      if (L === 3) { const n = R.int(1, 9); return N(`${n}보다 1 작은 수는?`, n - 1, [n, n + 1, n - 2, n + 2], { hi: 9, e: `${n} 바로 앞의 수<br>${n - 1} → ${n}` }); }
+      if (L === 4) { const m = R.int(1, 8); const big = R.chance(.5); return N(`□보다 1 ${big ? '큰' : '작은'} 수는 ${m}입니다.<br>□에 알맞은 수는?`, big ? m - 1 : m + 1, [m, big ? m + 1 : m - 1, m + 2, m - 2], { hi: 9, e: big ? `□ 바로 뒤의 수가 ${m}<br>□ = ${m - 1}` : `□ 바로 앞의 수가 ${m}<br>□ = ${m + 1}` }); }
+      const m = R.int(2, 7); return N(`어떤 수보다 1 작은 수는 ${m}입니다.<br>어떤 수보다 1 큰 수는?`, m + 2, [m + 1, m, m - 1, m + 3], { hi: 9, e: `어떤 수: ${m}보다 1 큰 수 = ${m + 1}<br>${m + 1}보다 1 큰 수 = ${m + 2}` });
     },
     // 수의 순서 빈칸
     (R, L) => {
@@ -98,14 +98,14 @@
       const show = arr.map((v, i) => i === pos ? '□' : v);
       if (L === 4) { let p2 = R.int(0, 4); if (p2 === pos) p2 = (pos + 2) % 5; show[p2] = '□'; show[pos] = '?'; }
       const pic = L === 4 ? (() => { let s = ''; show.forEach((v, i) => { const x = 4 + i * 44; s += `<rect x="${x}" y="4" width="36" height="32" rx="5" fill="${v === '?' ? '#fff8d6' : '#fff'}" stroke="#555"/><text x="${x + 18}" y="26" font-size="17" text-anchor="middle">${v === '?' ? '㉠' : v === '□' ? '' : v}</text>`; }); return svg(224, 40, s); })() : boxes(show);
-      return N(`${L === 4 ? '수를 순서대로 썼어요. ㉠에 알맞은 수는?' : L === 5 ? '규칙에 따라 수를 늘어놓았어요. ?에 알맞은 수는?' : '수를 순서대로 썼어요. ?에 알맞은 수는?'}<br>${pic}`, ans, [ans + 1, ans - 1, ans + step + 1, ans - step - 1, ans + 2], { hi: 9 });
+      return N(`${L === 4 ? '수를 순서대로 썼어요. ㉠에 알맞은 수는?' : L === 5 ? '규칙에 따라 수를 늘어놓았어요. ?에 알맞은 수는?' : '수를 순서대로 썼어요. ?에 알맞은 수는?'}<br>${pic}`, ans, [ans + 1, ans - 1, ans + step + 1, ans - step - 1, ans + 2], { hi: 9, e: `${step}씩 ${down ? '작아져요' : '커져요'}<br>${arr.join(', ')}` });
     },
     // 크기 비교
     (R, L) => {
-      if (L <= 2) { const vs = R.sample([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].slice(L === 1 ? 1 : 0), 5); const big = R.chance(.5); const ans = big ? Math.max(...vs) : Math.min(...vs); return N(`가장 ${big ? '큰' : '작은'} 수는?`, ans, vs, { order: false }); }
-      if (L === 3) { const t = R.int(1, 5); const big = R.chance(.5); if (!big) { const ans = R.int(0, t - 1); return N(`${t}보다 작은 수는?`, ans, R.sample([t, t + 1, t + 2, t + 3, t + 4].filter(v => v <= 9), 4), { order: false }); } const t2 = R.int(4, 8); const ans = R.int(t2 + 1, 9); return N(`${t2}보다 큰 수는?`, ans, R.sample([t2, t2 - 1, t2 - 2, t2 - 3, t2 - 4].filter(v => v >= 0), 4), { order: false }); }
+      if (L <= 2) { const vs = R.sample([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].slice(L === 1 ? 1 : 0), 5); const big = R.chance(.5); const ans = big ? Math.max(...vs) : Math.min(...vs); return N(`가장 ${big ? '큰' : '작은'} 수는?`, ans, vs, { order: false, e: `작은 수부터: ${vs.slice().sort((p, q) => p - q).join(', ')}<br>가장 ${big ? '큰' : '작은'} 수: ${ans}` }); }
+      if (L === 3) { const t = R.int(1, 5); const big = R.chance(.5); if (!big) { const ans = R.int(0, t - 1); return N(`${t}보다 작은 수는?`, ans, R.sample([t, t + 1, t + 2, t + 3, t + 4].filter(v => v <= 9), 4), { order: false, e: `${t}보다 작은 수: ${[...Array(t).keys()].join(', ')}<br>→ ${ans}` }); } const t2 = R.int(4, 8); const ans = R.int(t2 + 1, 9); return N(`${t2}보다 큰 수는?`, ans, R.sample([t2, t2 - 1, t2 - 2, t2 - 3, t2 - 4].filter(v => v >= 0), 4), { order: false, e: `${t2}보다 큰 수: ${[...Array(9 - t2).keys()].map(i => t2 + 1 + i).join(', ')}<br>→ ${ans}` }); }
       const a = R.int(0, 4), b = R.int(a + 3, 9); const ans = b - a - 1;
-      return N(`${a}보다 크고 ${b}보다 작은 수는 모두 몇 개인가요?`, ans, [ans + 1, ans + 2, ans - 1, b - a + 1]);
+      return N(`${a}보다 크고 ${b}보다 작은 수는 모두 몇 개인가요?`, ans, [ans + 1, ans + 2, ans - 1, b - a + 1], { e: `${[...Array(ans).keys()].map(i => a + 1 + i).join(', ')}<br>→ ${ans}개` });
     },
     // 줄 서기
     { min: 3, max: 5, f: (R, L) => {
@@ -113,19 +113,19 @@
         const n = R.int(6, 9), p = R.int(2, n - 1); const ans = n - p + 1;
         let s = ''; for (let i = 0; i < n; i++) s += drawObj('man', 40 + i * 24, 20, i === p - 1 ? '#e45545' : '#9aa');
         s += `<text x="2" y="24" font-size="11">앞</text><text x="${44 + n * 24}" y="24" font-size="11">뒤</text>`;
-        return T(`${n}명이 한 줄로 섰어요. <span style="color:#e45545">빨간 옷</span>을 입은 친구는 <b>앞</b>에서 ${ORD[p]}예요.<br><b>뒤</b>에서는 몇째인가요?<br>${svg(70 + n * 24, 36, s)}`, ORD[ans], ordD(ans, [p, n - p]));
+        return T(`${n}명이 한 줄로 섰어요. <span style="color:#e45545">빨간 옷</span>을 입은 친구는 <b>앞</b>에서 ${ORD[p]}예요.<br><b>뒤</b>에서는 몇째인가요?<br>${svg(70 + n * 24, 36, s)}`, ORD[ans], ordD(ans, [p, n - p]), `뒤에서부터 세면 ${ORD[ans]}<br>(${n} − ${p} + 1 = ${ans})`);
       }
       const nm = R.pick(['지아', '민수', '하준', '서연', '도윤']);
-      if (L === 4) { const a = R.int(1, 4), b = R.int(1, 4); const ans = a + b + 1; return N(`한 줄로 섰어요. ${nm} 앞에 ${a}명, 뒤에 ${b}명이 있어요.<br>모두 몇 명인가요?`, ans, [a + b, a + b + 2, a + b - 1, ans + 2], { hi: 9 }); }
+      if (L === 4) { const a = R.int(1, 4), b = R.int(1, 4); const ans = a + b + 1; return N(`한 줄로 섰어요. ${nm} 앞에 ${a}명, 뒤에 ${b}명이 있어요.<br>모두 몇 명인가요?`, ans, [a + b, a + b + 2, a + b - 1, ans + 2], { hi: 9, e: `앞 ${a}명 + ${nm} 1명 + 뒤 ${b}명<br>${a} + 1 + ${b} = ${ans}(명)` }); }
       const p = R.int(2, 5), q = R.int(2, 10 - p); const ans = p + q - 1;
-      return N(`한 줄로 섰어요. ${pp(nm, '은', '는')} 앞에서 ${ORD[p]}, 뒤에서 ${ORD[q]}예요.<br>모두 몇 명인가요?`, ans, [p + q, p + q - 2, p + q + 1, ans + 2], { hi: 9 });
+      return N(`한 줄로 섰어요. ${pp(nm, '은', '는')} 앞에서 ${ORD[p]}, 뒤에서 ${ORD[q]}예요.<br>모두 몇 명인가요?`, ans, [p + q, p + q - 2, p + q + 1, ans + 2], { hi: 9, e: `${nm}를 두 번 세지 않게<br>${p} + ${q} − 1 = ${ans}(명)`.replace(`${nm}를`, pp(nm, '을', '를')) });
     } },
     // 수 카드
     { min: 2, max: 5, f: (R, L) => {
       const vs = R.sample([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 5); const sorted = vs.slice().sort((a, b) => a - b);
       const k = L <= 3 ? 2 : R.int(2, 3); const big = R.chance(.5);
       const ans = big ? sorted[5 - k] : sorted[k - 1];
-      return N(`수 카드를 보고 답하세요. <b>${k === 2 ? '둘' : '셋'}째로 ${big ? '큰' : '작은'} 수</b>는?<br>${cards(vs)}`, ans, vs, { order: false });
+      return N(`수 카드를 보고 답하세요. <b>${k === 2 ? '둘' : '셋'}째로 ${big ? '큰' : '작은'} 수</b>는?<br>${cards(vs)}`, ans, vs, { order: false, e: `${big ? '큰' : '작은'} 수부터: ${(big ? sorted.slice().reverse() : sorted).join(', ')}<br>→ ${ans}` });
     } },
   ];
 
@@ -149,23 +149,23 @@
     // 모양에 맞는 물건
     (R, L) => {
       const c = R.int(0, 2);
-      return T(`<b>${SH[c].nm}</b>인 물건은?<br>${icon(c)}`, R.pick(SH[c].obj), othersObj(R, c, 6));
+      const ans = R.pick(SH[c].obj); return T(`<b>${SH[c].nm}</b>인 물건은?<br>${icon(c)}`, ans, othersObj(R, c, 6), `${ans} → ${SH[c].nm}`);
     },
     // 그림만 보고
     { min: 1, max: 3, f: (R) => {
       const c = R.int(0, 2);
-      return T(`이 모양과 같은 모양의 물건은?<br>${icon(c)}`, R.pick(SH[c].obj), othersObj(R, c, 6));
+      const ans = R.pick(SH[c].obj); return T(`이 모양과 같은 모양의 물건은?<br>${icon(c)}`, ans, othersObj(R, c, 6), `그림은 ${SH[c].nm}<br>${ans} → ${SH[c].nm}`);
     } },
     // 모양이 다른 하나
     (R, L) => {
       const c = R.int(0, 2); const o = R.pick([0, 1, 2].filter(i => i !== c));
       const same = R.sample(SH[c].obj, 4);
-      return T('모양이 <u>다른</u> 하나는?', R.pick(SH[o].obj), same);
+      const ans = R.pick(SH[o].obj); return T('모양이 <u>다른</u> 하나는?', ans, same, `나머지는 ${SH[c].nm}<br>${ans} → ${SH[o].nm}`);
     },
     // 설명에 맞는 물건
     { min: 2, max: 5, f: (R) => {
       const c = R.int(0, 2);
-      return T(`설명에 맞는 물건은?<br>“${R.pick(PROP[c])}”`, R.pick(SH[c].obj), othersObj(R, c, 6));
+      const ans = R.pick(SH[c].obj); return T(`설명에 맞는 물건은?<br>“${R.pick(PROP[c])}”`, ans, othersObj(R, c, 6), `설명에 맞는 모양: ${SH[c].nm}<br>→ ${ans}`);
     } },
     // 그림에서 세기
     (R, L) => {
@@ -174,24 +174,24 @@
       const list = R.shuffle([...Array(cnt[0]).fill(0), ...Array(cnt[1]).fill(1), ...Array(cnt[2]).fill(2)]);
       let s = ''; list.forEach((c, i) => s += SH[c].icon(6 + (i % 5) * 42, 6 + Math.floor(i / 5) * 40, 28));
       const pic = svg(5 * 42 + 10, Math.ceil(list.length / 5) * 40 + 8, s);
-      if (L <= 3) { const c = R.int(0, 2); return N(`<b>${SH[c].nm}</b>은 몇 개인가요?<br>${pic}`, cnt[c], [...cnt, cnt[c] + 1, cnt[c] - 1, list.length], { lo: 1 }); }
-      if (L === 4) { const [c1, c2] = R.sample([0, 1, 2], 2); const ans = cnt[c1] + cnt[c2]; return N(`<b>${SH[c1].nm}</b>과 <b>${SH[c2].nm}</b>은 모두 몇 개인가요?<br>${pic}`, ans, [cnt[c1], cnt[c2], ans + 1, ans - 1, list.length], { lo: 1 }); }
+      if (L <= 3) { const c = R.int(0, 2); return N(`<b>${SH[c].nm}</b>은 몇 개인가요?<br>${pic}`, cnt[c], [...cnt, cnt[c] + 1, cnt[c] - 1, list.length], { lo: 1, e: `${SH[c].nm}만 세면 ${cnt[c]}개` }); }
+      if (L === 4) { const [c1, c2] = R.sample([0, 1, 2], 2); const ans = cnt[c1] + cnt[c2]; return N(`<b>${SH[c1].nm}</b>과 <b>${SH[c2].nm}</b>은 모두 몇 개인가요?<br>${pic}`, ans, [cnt[c1], cnt[c2], ans + 1, ans - 1, list.length], { lo: 1, e: `${SH[c1].nm} ${cnt[c1]}개, ${SH[c2].nm} ${cnt[c2]}개<br>${cnt[c1]} + ${cnt[c2]} = ${ans}(개)` }); }
       const mx = Math.max(...cnt), mn = Math.min(...cnt); const ans = mx - mn;
-      return N(`가장 많은 모양은 가장 적은 모양보다 몇 개 더 많은가요?<br>${pic}`, ans, [mx, mn, ans + 1, ans + 2, mx + mn]);
+      return N(`가장 많은 모양은 가장 적은 모양보다 몇 개 더 많은가요?<br>${pic}`, ans, [mx, mn, ans + 1, ans + 2, mx + mn], { e: `${SH.map((v, i) => `${v.nm} ${cnt[i]}`).join(', ')}<br>${mx} − ${mn} = ${ans}(개)` });
     },
     // 물건 이름 목록에서 세기
     { min: 3, max: 5, f: (R, L) => {
       const k = R.lv(L, [5, 5, 6, 7, 8]);
       let list, cnt; do { list = []; cnt = [0, 0, 0]; const used = new Set(); while (list.length < k) { const c = R.int(0, 2), o = R.pick(SH[c].obj); if (used.has(o)) continue; used.add(o); list.push(o); cnt[c]++; } } while (cnt.includes(0) || (L === 5 && new Set(cnt).size < 3));
-      if (L <= 4) { const c = R.int(0, 2); return N(`다음 물건 중 <b>${SH[c].nm}</b>은 몇 개인가요?<br>${list.join(', ')}`, cnt[c], [...cnt, cnt[c] + 1, cnt[c] - 1], { lo: 1 }); }
+      if (L <= 4) { const c = R.int(0, 2); return N(`다음 물건 중 <b>${SH[c].nm}</b>은 몇 개인가요?<br>${list.join(', ')}`, cnt[c], [...cnt, cnt[c] + 1, cnt[c] - 1], { lo: 1, e: `${SH[c].nm}: ${list.filter(o => SH[c].obj.includes(o)).join(', ')}<br>→ ${cnt[c]}개` }); }
       const mx = Math.max(...cnt); const c = cnt.indexOf(mx);
-      return T(`다음 물건을 모양에 따라 나누었을 때, 가장 많은 모양은?<br>${list.join(', ')}`, SH[c].nm, [0, 1, 2].filter(i => i !== c).map(i => SH[i].nm).concat(['모두 같아요', '알 수 없어요']));
+      return T(`다음 물건을 모양에 따라 나누었을 때, 가장 많은 모양은?<br>${list.join(', ')}`, SH[c].nm, [0, 1, 2].filter(i => i !== c).map(i => SH[i].nm).concat(['모두 같아요', '알 수 없어요']), `${SH.map((v, i) => `${v.nm} ${cnt[i]}개`).join(', ')}<br>→ ${SH[c].nm}`);
     } },
     // 같은 모양끼리 고른 것
     { min: 4, max: 5, f: (R) => {
       const c = R.int(0, 2); const [p1, p2] = R.sample(SH[c].obj, 2);
       const bad = []; for (let i = 0; i < 6; i++) { const o = R.pick(othersObj(R, c, 3)); bad.push(R.chance(.5) ? `${R.pick(SH[c].obj)}, ${o}` : `${o}, ${R.pick(SH[c].obj)}`); }
-      return T(`<b>${SH[c].nm}</b>인 물건만 바르게 고른 것은?`, `${p1}, ${p2}`, bad);
+      return T(`<b>${SH[c].nm}</b>인 물건만 바르게 고른 것은?`, `${p1}, ${p2}`, bad, `${p1}, ${p2} 모두 ${SH[c].nm}`);
     } },
     // 굴러가는/쌓는 성질 + 2가지 조건
     { min: 3, max: 5, f: (R, L) => {
@@ -201,7 +201,7 @@
         ['뾰족한 부분이 있는 물건은?', 0], ['둥근 부분과 평평한 부분이 모두 있는 물건은?', 1],
       ];
       const [q, c] = R.pick(Q);
-      return T(q, R.pick(SH[c].obj), othersObj(R, c, 6));
+      const ans = R.pick(SH[c].obj); return T(q, ans, othersObj(R, c, 6), `조건에 맞는 모양: ${SH[c].nm}<br>→ ${ans}`);
     } },
   ];
 
@@ -216,27 +216,27 @@
         const goods = []; for (let i = 1; i < n; i++) goods.push(`${i}, ${n - i}`);
         const bads = []; for (let i = 1; i < 9; i++) for (let j = 1; j < 9; j++) if (i + j !== n && Math.abs(i + j - n) <= 2 && i + j <= 9) bads.push(`${i}, ${j}`);
         if (goods.length < 4) return U3[0](R, L);
-        return T(`두 수를 모으기 하면 ${n}이 되지 <u>않는</u> 것은?`.replace(`${n}이`, jo(n, '이', '가')), R.pick(bads), R.sample(goods, 4));
+        return T(`두 수를 모으기 하면 ${n}이 되지 <u>않는</u> 것은?`.replace(`${n}이`, jo(n, '이', '가')), ...(() => { const bd = R.pick(bads); const [x, y] = bd.split(', ').map(Number); return [bd, R.sample(goods, 4), `${x} + ${y} = ${x + y}<br>${n}이(가) 아니에요`.replace(`${n}이(가)`, jo(n, '이', '가'))]; })());
       }
       const t = R.int(0, 2);
-      if (t === 0) return N(`모으기를 해요. ?에 알맞은 수는?<br>${tree('?', a, b)}`, n, [n - 1, n + 1, a, b, Math.abs(a - b)], { hi: 10 });
-      if (t === 1) return N(`가르기를 해요. ?에 알맞은 수는?<br>${tree(n, a, '?')}`, b, [b + 1, b - 1, n, a, n + a], { hi: 10 });
+      if (t === 0) return N(`모으기를 해요. ?에 알맞은 수는?<br>${tree('?', a, b)}`, n, [n - 1, n + 1, a, b, Math.abs(a - b)], { hi: 10, e: `${a}와(과) ${b}를(을) 모으면 ${n}<br>${a} + ${b} = ${n}` });
+      if (t === 1) return N(`가르기를 해요. ?에 알맞은 수는?<br>${tree(n, a, '?')}`, b, [b + 1, b - 1, n, a, n + a], { hi: 10, e: `${n}은(는) ${a}와(과) ${b}로 가를 수 있어요<br>${n} − ${a} = ${b}` });
       const [k] = R.pick(KINDS); const list = [...Array(a).fill([k]), ...Array(b).fill([k, k === 'ball' ? '#e45545' : '#4a86d9'])];
-      return N(`두 가지 색을 모으면 모두 몇 개인가요?<br>${objs(list)}`, n, [n - 1, n + 1, a, b], { hi: 10 });
+      return N(`두 가지 색을 모으면 모두 몇 개인가요?<br>${objs(list)}`, n, [n - 1, n + 1, a, b], { hi: 10, e: `${a} + ${b} = ${n}` });
     },
     // 덧셈
     (R, L) => {
       const s = R.int(L === 1 ? 2 : 3, R.lv(L, [5, 9, 9, 9, 9])); const a = R.int(1, s - 1), b = s - a;
-      if (L <= 3) return N(`${a} + ${b} = ?`, s, [s - 1, s + 1, Math.abs(a - b), s + 2, s - 2], { hi: 10 });
-      if (L === 4) return N(`□ + ${b} = ${s}<br>□에 알맞은 수는?`, a, [s, s + b, a + 1, a - 1, b], { hi: 18 });
-      const h = R.int(1, 4); return N(`□ + □ = ${h * 2}<br>□에 같은 수가 들어가요. □에 알맞은 수는?`, h, [h * 2, h + 1, h - 1, h * 2 - 1, h + 2]);
+      if (L <= 3) return N(`${a} + ${b} = ?`, s, [s - 1, s + 1, Math.abs(a - b), s + 2, s - 2], { hi: 10, e: `${a}에서 ${b}만큼 이어 세기<br>${a} + ${b} = ${s}` });
+      if (L === 4) return N(`□ + ${b} = ${s}<br>□에 알맞은 수는?`, a, [s, s + b, a + 1, a - 1, b], { hi: 18, e: `□ = ${s} − ${b}<br>□ = ${a}` });
+      const h = R.int(1, 4); return N(`□ + □ = ${h * 2}<br>□에 같은 수가 들어가요. □에 알맞은 수는?`, h, [h * 2, h + 1, h - 1, h * 2 - 1, h + 2], { e: `${h} + ${h} = ${h * 2}<br>□ = ${h}` });
     },
     // 뺄셈
     (R, L) => {
       const a = R.int(L === 1 ? 2 : 3, R.lv(L, [5, 9, 9, 9, 9])); const b = R.int(1, a - 1), d = a - b;
-      if (L <= 3) return N(`${a} − ${b} = ?`, d, [a + b, d + 1, d - 1, b, a], { hi: 18 });
-      if (L === 4) return N(`${a} − □ = ${d}<br>□에 알맞은 수는?`, b, [a + d, d, b + 1, b - 1, a], { hi: 18 });
-      return N(`□ − ${b} = ${d}<br>□에 알맞은 수는?`, a, [a - b - b, d, a + 1, a - 1, b + d + 2].filter(v => v !== a), { hi: 18 });
+      if (L <= 3) return N(`${a} − ${b} = ?`, d, [a + b, d + 1, d - 1, b, a], { hi: 18, e: `${a}에서 ${b}만큼 거꾸로 세기<br>${a} − ${b} = ${d}` });
+      if (L === 4) return N(`${a} − □ = ${d}<br>□에 알맞은 수는?`, b, [a + d, d, b + 1, b - 1, a], { hi: 18, e: `□ = ${a} − ${d}<br>□ = ${b}` });
+      return N(`□ − ${b} = ${d}<br>□에 알맞은 수는?`, a, [a - b - b, d, a + 1, a - 1, b + d + 2].filter(v => v !== a), { hi: 18, e: `□ = ${d} + ${b}<br>□ = ${a}` });
     },
     // 그림 보고 덧셈·뺄셈
     { min: 1, max: 3, f: (R, L) => {
@@ -244,37 +244,37 @@
       if (R.chance(.5)) {
         // 지운 것 표시
         let s = ''; for (let i = 0; i < a; i++) { const x = 16 + i * 26; s += drawObj(k, x, 17); if (i >= a - b) s += `<path d="M${x - 9} ${8} l18 18 M${x + 9} ${8} l-18 18" stroke="#333" stroke-width="2"/>`; }
-        return N(`${nm} ${a}개 중 ${b}개를 덜어 냈어요(×). 남은 ${pp(nm, '은', '는')} 몇 개인가요?<br>${svg(a * 26 + 8, 34, s)}`, a - b, [a, b, a + b, a - b + 1, a - b - 1], { hi: 18 });
+        return N(`${nm} ${a}개 중 ${b}개를 덜어 냈어요(×). 남은 ${pp(nm, '은', '는')} 몇 개인가요?<br>${svg(a * 26 + 8, 34, s)}`, a - b, [a, b, a + b, a - b + 1, a - b - 1], { hi: 18, e: `${a} − ${b} = ${a - b}(개)` });
       }
       const c = R.int(1, Math.min(4, 9 - a)); const tot = a + c;
-      return N(`${pp(nm, '이', '가')} 몇 개 있었는데 ${c}개가 더 왔어요. 모두 몇 개인가요?<br>${objs([...Array(a).fill([k]), ...Array(c).fill([k, '#9b59b6'])])}<br>(보라색이 새로 온 것)`, tot, [tot - 1, tot + 1, a, c, a - c], { hi: 18 });
+      return N(`${pp(nm, '이', '가')} 몇 개 있었는데 ${c}개가 더 왔어요. 모두 몇 개인가요?<br>${objs([...Array(a).fill([k]), ...Array(c).fill([k, '#9b59b6'])])}<br>(보라색이 새로 온 것)`, tot, [tot - 1, tot + 1, a, c, a - c], { hi: 18, e: `${a} + ${c} = ${tot}(개)` });
     } },
     // 0의 덧셈·뺄셈
     { min: 1, max: 3, f: (R) => {
       const a = R.int(1, 9); const t = R.int(0, 3);
       const [q, ans] = [[`${a} + 0`, a], [`0 + ${a}`, a], [`${a} − 0`, a], [`${a} − ${a}`, 0]][t];
-      return N(`${q} = ?`, ans, [0, a, a + 1, a - 1, 1, 10], { hi: 10 });
+      return N(`${q} = ?`, ans, [0, a, a + 1, a - 1, 1, 10], { hi: 10, e: t === 3 ? `같은 수를 빼면 0<br>${q} = 0` : `0을 더하거나 빼도 그대로<br>${q} = ${a}` });
     } },
     // 문장제
     { min: 2, max: 5, f: (R, L) => {
       const nm = R.pick(['지아', '민수', '하준', '서연']);
       if (L <= 3) {
         const t = R.int(0, 2); const a = R.int(3, 7), b = R.int(1, Math.min(9 - a, a - 1) || 1);
-        if (t === 0) return N(`참새 ${a}마리가 있었어요. ${b}마리가 더 날아왔어요.<br>참새는 모두 몇 마리인가요?`, a + b, [a - b, a + b + 1, a + b - 1, a, b]);
-        if (t === 1) return N(`사탕 ${a}개 중에서 ${b}개를 먹었어요.<br>남은 사탕은 몇 개인가요?`, a - b, [a + b, a - b + 1, a - b - 1, b, a]);
-        return N(`빨간 풍선 ${a}개, 파란 풍선 ${b}개가 있어요.<br>빨간 풍선은 파란 풍선보다 몇 개 더 많은가요?`, a - b, [a + b, a - b + 1, a - b - 1, a, b]);
+        if (t === 0) return N(`참새 ${a}마리가 있었어요. ${b}마리가 더 날아왔어요.<br>참새는 모두 몇 마리인가요?`, a + b, [a - b, a + b + 1, a + b - 1, a, b], { e: `${a} + ${b} = ${a + b}(마리)` });
+        if (t === 1) return N(`사탕 ${a}개 중에서 ${b}개를 먹었어요.<br>남은 사탕은 몇 개인가요?`, a - b, [a + b, a - b + 1, a - b - 1, b, a], { e: `${a} − ${b} = ${a - b}(개)` });
+        return N(`빨간 풍선 ${a}개, 파란 풍선 ${b}개가 있어요.<br>빨간 풍선은 파란 풍선보다 몇 개 더 많은가요?`, a - b, [a + b, a - b + 1, a - b - 1, a, b], { e: `${a} − ${b} = ${a - b}(개)` });
       }
-      if (L === 4) { const a = R.int(2, 5), b = R.int(1, 9 - a); return N(`${pp(nm, '은', '는')} 구슬 ${a}개를 가지고 있어요. 동생은 ${nm}보다 ${b}개 더 많이 가지고 있어요.<br>동생의 구슬은 몇 개인가요?`, a + b, [a - b, a + b + 1, a + b - 1, b, a]); }
-      if (R.chance(.5)) { const a = R.int(1, 4), b = R.int(1, Math.max(1, Math.floor((9 - 2 * a)))); if (2 * a + b > 9) return U3[5].f(R, L); return N(`${pp(nm, '은', '는')} 딱지 ${a}장을 가지고 있어요. 형은 ${nm}보다 ${b}장 더 많이 가지고 있어요.<br>두 사람의 딱지는 모두 몇 장인가요?`, 2 * a + b, [a + b, a + a, 2 * a + b + 1, 2 * a + b - 1, a + b + 1]); }
+      if (L === 4) { const a = R.int(2, 5), b = R.int(1, 9 - a); return N(`${pp(nm, '은', '는')} 구슬 ${a}개를 가지고 있어요. 동생은 ${nm}보다 ${b}개 더 많이 가지고 있어요.<br>동생의 구슬은 몇 개인가요?`, a + b, [a - b, a + b + 1, a + b - 1, b, a], { e: `${a} + ${b} = ${a + b}(개)` }); }
+      if (R.chance(.5)) { const a = R.int(1, 4), b = R.int(1, Math.max(1, Math.floor((9 - 2 * a)))); if (2 * a + b > 9) return U3[5].f(R, L); return N(`${pp(nm, '은', '는')} 딱지 ${a}장을 가지고 있어요. 형은 ${nm}보다 ${b}장 더 많이 가지고 있어요.<br>두 사람의 딱지는 모두 몇 장인가요?`, 2 * a + b, [a + b, a + a, 2 * a + b + 1, 2 * a + b - 1, a + b + 1], { e: `형: ${a} + ${b} = ${a + b}(장)<br>${a} + ${a + b} = ${2 * a + b}(장)` }); }
       const a = R.int(5, 9), b = R.int(1, 3), c = R.int(1, a - b - 1);
-      return N(`버스에 ${a}명이 타고 있었어요. 첫째 정류장에서 ${b}명, 둘째 정류장에서 ${c}명이 내렸어요.<br>버스에 남은 사람은 몇 명인가요?`, a - b - c, [a - b, a - c, a - b - c + 1, a - b - c - 1, b + c]);
+      return N(`버스에 ${a}명이 타고 있었어요. 첫째 정류장에서 ${b}명, 둘째 정류장에서 ${c}명이 내렸어요.<br>버스에 남은 사람은 몇 명인가요?`, a - b - c, [a - b, a - c, a - b - c + 1, a - b - c - 1, b + c], { e: `${a} − ${b} = ${a - b}<br>${a - b} − ${c} = ${a - b - c}(명)` });
     } },
     // 계산 결과 비교
     { min: 2, max: 5, f: (R, L) => {
       const big = R.chance(.5); const used = new Set(); const items = [];
       while (items.length < 5) { const plus = R.chance(.5); let a, b, v; if (plus) { a = R.int(1, 8); b = R.int(1, 9 - a); v = a + b; } else { a = R.int(2, 9); b = R.int(1, a - 1); v = a - b; } if (used.has(v)) continue; used.add(v); items.push([`${a} ${plus ? '+' : '−'} ${b}`, v]); }
       const ex = items.reduce((p, c) => (big ? c[1] > p[1] : c[1] < p[1]) ? c : p);
-      return T(`계산 결과가 가장 ${big ? '큰' : '작은'} 것은?`, ex[0], items.filter(i => i !== ex).map(i => i[0]));
+      return T(`계산 결과가 가장 ${big ? '큰' : '작은'} 것은?`, ex[0], items.filter(i => i !== ex).map(i => i[0]), items.map(i => `${i[0]} = ${i[1]}`).join(', ') + `<br>가장 ${big ? '큰' : '작은'} 것: ${ex[0]}`);
     } },
     // 세 수로 식 만들기
     { min: 3, max: 5, f: (R) => {
@@ -282,7 +282,7 @@
       const pic = cards(R.shuffle([a, b, c]));
       const wrong = sub ? [`${c} − ${a} = ${a}`, `${b} − ${a} = ${c}`, `${c} − ${b} = ${c}`, `${c} − ${a} = ${c}`, `${a} + ${c} = ${b}`, `${c} + ${b} = ${a}`]
         : [`${a} + ${c} = ${b}`, `${c} + ${b} = ${a}`, `${a} + ${a} = ${c}`, `${a} + ${b} = ${c + 1}`, `${b} + ${c} = ${a}`, `${c} − ${a} = ${a}`];
-      return T(`세 수 카드로 만들 수 있는 ${sub ? '뺄셈식' : '덧셈식'}은?<br>${pic}`, sub ? R.pick([`${c} − ${a} = ${b}`, `${c} − ${b} = ${a}`]) : R.pick([`${a} + ${b} = ${c}`, `${b} + ${a} = ${c}`]), R.sample(wrong, 5));
+      return T(`세 수 카드로 만들 수 있는 ${sub ? '뺄셈식' : '덧셈식'}은?<br>${pic}`, sub ? R.pick([`${c} − ${a} = ${b}`, `${c} − ${b} = ${a}`]) : R.pick([`${a} + ${b} = ${c}`, `${b} + ${a} = ${c}`]), R.sample(wrong, 5), sub ? `${c} − ${a} = ${b}, ${c} − ${b} = ${a}` : `${a} + ${b} = ${c}, ${b} + ${a} = ${c}`);
     } },
   ];
 
@@ -420,7 +420,7 @@
     },
     // 크기 비교
     (R, L) => {
-      if (L <= 3) { const vs = []; while (vs.length < 5) { const v = R.int(10, 50); if (!vs.includes(v)) vs.push(v); } if (L >= 2) { const t = R.int(1, 4); vs[1] = 10 * t + R.int(0, 9); vs[2] = (vs[1] % 10) * 10 + Math.floor(vs[1] / 10); if (vs[2] > 50 || vs[2] < 10 || new Set(vs).size < 5) return U5[4](R, L); } const big = R.chance(.5); const ans = big ? Math.max(...vs) : Math.min(...vs); return N(`가장 ${big ? '큰' : '작은'} 수는?`, ans, vs, { order: false }); }
+      if (L <= 3) { const vs = []; while (vs.length < 5) { const v = R.int(10, 50); if (!vs.includes(v)) vs.push(v); } if (L >= 2) { const t = R.int(1, 4); vs[1] = 10 * t + R.int(0, 9); vs[2] = (vs[1] % 10) * 10 + Math.floor(vs[1] / 10); if (vs[2] > 50 || vs[2] < 10 || new Set(vs).size < 5) return U5[4](R, L); } const big = R.chance(.5); const ans = big ? Math.max(...vs) : Math.min(...vs); return N(`가장 ${big ? '큰' : '작은'} 수는?`, ans, vs, { order: false, e: `작은 수부터: ${vs.slice().sort((p, q) => p - q).join(', ')}<br>가장 ${big ? '큰' : '작은'} 수: ${ans}` }); }
       if (L === 4) { const a = R.int(10, 42), b = a + R.int(3, 8); const ans = b - a - 1; return N(`${a}보다 크고 ${b}보다 작은 수는 모두 몇 개인가요?`, ans, [ans + 1, ans + 2, ans - 1, b - a], { lo: 1 }); }
       const ds = R.sample([0, 1, 2, 3, 4], 3); const nums = []; ds.forEach(x => ds.forEach(y => { if (x !== y && x > 0) nums.push(10 * x + y); })); nums.sort((p, q) => p - q);
       const big = R.chance(.5); const ans = big ? nums[nums.length - 1] : nums[0];

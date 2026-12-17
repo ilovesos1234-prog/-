@@ -90,13 +90,13 @@ body.pdfmode .page{box-shadow:none;margin:0}
 
 .q5{position:relative}
 .teacher .q5 .hit{position:relative}
-.teacher .q5 .hit::before{content:"";position:absolute;left:-4px;top:-1px;width:21px;height:21px;border:2.2px solid #E72827;border-radius:50%;transform:rotate(-8deg)}
-.sol{font-family:"NanumPen",cursive;color:#d8262f;font-size:21px;line-height:1.15;margin:8px 0 0 30px;padding:4px 8px;border-left:3px solid rgba(231,40,39,.35);transform:rotate(-0.6deg)}
+.teacher .q5 .hit::before{content:"";position:absolute;left:-4px;top:-1px;width:21px;height:21px;border:2.2px solid #222;border-radius:50%;transform:rotate(-8deg)}
+.sol{font-family:"NanumPen",cursive;color:#222;font-size:21px;line-height:1.15;margin:8px 0 0 30px;padding:4px 8px;border-left:3px solid #bbb;transform:rotate(-0.6deg)}
 .sol .fr{font-family:"NanumPen",cursive;font-size:.95em}
 .sol sup{font-size:.7em}
-.solA{display:block;width:max-content;margin-top:4px;font-size:24px;border-bottom:2px solid #E72827}
-.hand{font-family:"NanumPen",cursive;color:#d8262f;font-size:30px;font-style:normal;display:flex;height:100%;align-items:center;justify-content:center}
-.teacher .ehead .m{color:#d8262f}
+.solA{display:block;width:max-content;margin-top:4px;font-size:24px;border-bottom:2px solid #222}
+.hand{font-family:"NanumPen",cursive;color:#222;font-size:30px;font-style:normal;display:flex;height:100%;align-items:center;justify-content:center}
+
 .plan{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .plan .pl{background:#F1F6E4;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.6}
 .plan .pl b{display:block;color:#5E7D1B;font-size:16px;margin-bottom:2px}
