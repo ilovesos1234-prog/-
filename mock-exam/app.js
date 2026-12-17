@@ -35,13 +35,14 @@
     const qHTML = it => {
       const txt = it.choices.map(c => c.replace(/<[^>]+>/g, ''));
       const maxLen = Math.max(...txt.map(c => c.length)); const tall = it.choices.some(c => /class="fr"|<svg/.test(c));
-      const cols = it.choices.some(c => /<svg/.test(c)) ? 3 : maxLen <= 7 ? 5 : maxLen <= 16 ? 3 : 1;
+      const cols = it.choices.some(c => /<svg/.test(c)) ? 2 : maxLen <= 4 ? 5 : maxLen <= 8 ? 3 : maxLen <= 14 ? 2 : 1;
       return `<div class="q5"><div class="qt"><b>${it.no}.</b><div>${it.q}</div></div><div class="ch5" style="grid-template-columns:repeat(${cols},1fr)">${it.choices.map((c, i) => `<div>${CM.CIRC[i]} ${c}</div>`).join('')}</div></div>`;
     };
     let h = '';
     for (let p = 0; p < 5; p++) {
       const head = p === 0 ? headHTML(t, '수학 영역 문제지') : `<div class="ehead small"><span>${CM.grades[t.grade].name} · ${t.week}주차 · ${t.level}단계 ${t.set}세트</span><span>${p * 5 + 1}~${p * 5 + 5}번</span></div>`;
-      h += `<div class="page qpage">${head}<div class="q5wrap">${t.items.slice(p * 5, p * 5 + 5).map(qHTML).join('')}</div><div class="efoot">채수학교습소 · ${p + 1} / 6</div></div>`;
+      const five = t.items.slice(p * 5, p * 5 + 5).map(qHTML);
+      h += `<div class="page qpage">${head}<div class="q2col"><div class="colL">${five.slice(0, 3).join('')}</div><div class="colR">${five.slice(3).join('')}</div></div><div class="efoot">채수학교습소 · ${p + 1} / 6</div></div>`;
     }
     const grid = Array.from({ length: 25 }, (_, i) => `<div class="abox"><b>${i + 1}</b><span></span><i>○ ✕</i></div>`).join('');
     h += `<div class="page qpage"><div class="ehead small"><span>${CM.grades[t.grade].name} · ${t.week}주차 · ${t.level}단계 ${t.set}세트</span><span>활용법 · 답 적는 곳</span></div>
@@ -202,5 +203,17 @@
 
   const tabs = { exam: () => renderExam(), grade: renderGrade, report: renderReport, data: renderData };
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => { document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b)); tabs[b.dataset.tab](); });
-  renderExam();
+  const pm = new URLSearchParams(location.search).get('pdf');
+  if (pm) {
+    const [g, w, L] = pm.split('-'); document.body.classList.add('pdfmode');
+    const tests = CM.SETS.map(s => CM.build(g, +w, +L, s));
+    main.innerHTML = tests.map(examHTML).join('') + keysABC(tests);
+    document.title = 'ready';
+  } else renderExam();
+  function keysABC(tests) {
+    const t = tests[0];
+    return `<div class="page">${headHTML(t, '정답표 (선생님용) · A·B·C 세트').replace(/<span>A세트<\/span>/, '')}<table class="t"><tr><th>번호</th><th>단원</th>${tests.map(x => `<th>${x.set}세트</th>`).join('')}</tr>
+      ${t.items.map((it, i) => `<tr><td>${i + 1}</td><td>${it.unitName}</td>${tests.map(x => `<td class="ok">${CM.CIRC[x.items[i].ans - 1]}</td>`).join('')}</tr>`).join('')}</table>
+      <p class="hint" style="margin-top:10px">빠른 입력용 — ${tests.map(x => `${x.set}: <b>${x.key.join('')}</b>`).join(' &nbsp; ')}</p><div class="efoot">채수학교습소</div></div>`;
+  }
 })();
