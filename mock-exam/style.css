@@ -102,3 +102,6 @@ body.pdfmode .page{box-shadow:none;margin:0}
 .plan .pl b{display:block;color:#5E7D1B;font-size:16px;margin-bottom:2px}
 .plan .pl em{font-style:normal;font-weight:900;color:#B34888}
 .abox{height:14mm}
+.ssam{margin-top:12px;border:2px solid #84AC26;border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.6;background:#fff}
+.ssam b{display:block;color:#5E7D1B;font-size:16px}
+.efoot{font-weight:700;color:#5E7D1B}

@@ -65,11 +65,11 @@
     return CM.svg(B + O + 90, H + 34, g);
   }
   function triFig(b, h, sides) {
-    const t = 0.35, s = sc(b, h), B = b * s, H = h * s, x0 = 20, y0 = 10, ax = x0 + B * t;
+    const t = 0.35, s = sc(b, h), B = b * s, H = h * s, x0 = 50, y0 = 10, ax = x0 + B * t;
     let g = PG([[x0, y0 + H], [x0 + B, y0 + H], [ax, y0]]) + DL(ax, y0, ax, y0 + H) + RA(ax, y0 + H, 1, -1);
-    g += T(x0 + B / 2, y0 + H + 16, `${b} cm`) + T(ax + 4, y0 + H * 0.6, `${h} cm`, 'start');
-    if (sides) g += T(x0 + (B * t) / 2 - 6, y0 + H / 2, `${sides[0]} cm`, 'end') + T(ax + (B * (1 - t)) / 2 + 12, y0 + H / 2 - 4, `${sides[1]} cm`, 'start');
-    return CM.svg(B + 100, H + 34, g);
+    g += T(x0 + B / 2, y0 + H + 16, `${b} cm`) + T(ax + 4, y0 + H * 0.78, `${h} cm`, 'start');
+    if (sides) g += T((x0 + ax) / 2 - 6, y0 + H / 2, `${sides[0]} cm`, 'end') + T((ax + x0 + B) / 2 + 8, y0 + H / 2, `${sides[1]} cm`, 'start');
+    return CM.svg(B + 110, H + 34, g);
   }
   function rightTriFig(a, b, c) { // 밑변 a, 높이 b, 빗변 c
     const s = sc(a, b), A = a * s, B = b * s, x0 = 40, y0 = 10;
@@ -292,7 +292,7 @@
       const k = R.int(2, R.lv(L, [9, 6, 9, 9, 5]));
       const typ = L === 1 ? '+' : L === 2 ? '×' : R.pick(['+', '×', '−']);
       const st = typ === '−' ? k + R.int(1, 4) : L >= 3 ? R.int(2, 6) : 1;
-      const c = L === 5 ? R.int(1, 5) : 0;
+      const c = L === 5 && typ === '×' ? R.int(1, 5) : 0;
       const f = x => (typ === '+' ? x + k : typ === '−' ? x - k : x * k) + c;
       const xs = [0, 1, 2, 3, 4].map(i => st + i);
       const rule = `○ = △ ${typ} ${k}${c ? ' + ' + c : ''}`, calc1 = x => `${x} ${typ} ${k}${c ? ' + ' + c : ''}`;
@@ -331,8 +331,8 @@
       ][t];
       const n = R.int(...R.lv(L, [1, [5, 8], [9, 15], [20, 40], [20, 50]]));
       const pre = info.txt + (info.fig ? '<br>' + info.fig + '<br>' : ' ');
-      if (L === 5) { const m = info.f(n); return N(pre + info.inv(m), n, [n + 1, n - 1, Math.round(m / 3), Math.round(m / 2), n + 2], t === 2 ? '개' : '번째', `${info.fs('□')} = ${m}<br>□ = ${n}`); }
-      const v = info.f(n); return N(pre + info.ask(n), v, [4 * n, 3 * n, v + 1, v - 1, v + 2, 2 * n], info.u, `규칙: ${info.fs('□')}<br>${info.fs(n)} = ${v}`);
+      if (L === 5) { const m = info.f(n); return N(pre + info.inv(m), n, [n + 1, n - 1, Math.round(m / 3), Math.round(m / 2), n + 2], t === 2 ? '개' : '번째', `${info.fs('□')} = ${m}<br>□ = ${n} (${t === 2 ? '개' : '번째'})`); }
+      const v = info.f(n); return N(pre + info.ask(n), v, [4 * n, 3 * n, v + 1, v - 1, v + 2, 2 * n], info.u, `규칙: ${info.fs('□')}<br>${info.fs(n)} = ${v} (개)`);
     } },
     // 나이
     { min: 1, max: 3, f: (R, L) => {
@@ -346,8 +346,8 @@
       const s0 = R.int(3, 6); const xs = [s0, s0 + 1, s0 + 2];
       const tb = tbl('서울', xs.map(x => `오후 ${x}시`), cn, xs.map(x => `오후 ${x - d}시`));
       const fmt = v => `오후 ${v}시`;
-      if (L <= 3) { const m = R.int(s0 + 3, 11), v = m - d; return { q: `서울의 시각과 ${cn}의 시각 사이의 대응 관계를 나타낸 표이다. 서울이 오후 ${m}시일 때 ${cn}${eun} 몇 시인가?<br>${tb}`, a: fmt(v), d: dn(v, [m + d, m, v - 1, v + 1, m - d - 1], { max: 12 }).map(fmt), order: false , e: `${cn} = 서울 − ${d}시간<br>${m} − ${d} = ${v} → 오후 ${v}시` }; }
-      const h = R.int(s0 + 2, 11 - d), v = h + d; return { q: `서울의 시각과 ${cn}의 시각 사이의 대응 관계를 나타낸 표이다. ${cn}${ga} 오후 ${h}시일 때 서울은 몇 시인가?<br>${tb}`, a: fmt(v), d: dn(v, [h - d, h, v + 1, v - 1, h + 2 * d], { max: 12 }).map(fmt), order: false , e: `서울 = ${cn} + ${d}시간<br>${h} + ${d} = ${v} → 오후 ${v}시` };
+      if (L <= 3) { const m = R.int(s0 + 3, 11), v = m - d; return { q: `서울의 시각과 ${cn}의 시각 사이의 대응 관계를 나타낸 표이다. 서울이 오후 ${m}시일 때 ${cn}${eun} 몇 시인가?<br>${tb}`, a: fmt(v), d: dn(v, [m + d, m, v - 1, v + 1, m - d - 1], { max: 11 }).map(fmt), order: false , e: `${cn} = 서울 − ${d}시간<br>${m} − ${d} = ${v} → 오후 ${v}시` }; }
+      const h = R.int(s0 + 2, 11 - d), v = h + d; return { q: `서울의 시각과 ${cn}의 시각 사이의 대응 관계를 나타낸 표이다. ${cn}${ga} 오후 ${h}시일 때 서울은 몇 시인가?<br>${tb}`, a: fmt(v), d: dn(v, [h - d, h, v + 1, v - 1, h + 2 * d], { max: 11 }).map(fmt), order: false , e: `서울 = ${cn} + ${d}시간<br>${h} + ${d} = ${v} → 오후 ${v}시` };
     } },
     // 대응 관계 활용
     { min: 4, max: 5, f: (R, L) => {
@@ -580,14 +580,14 @@
     (R, L) => {
       const b = R.int(4, R.lv(L, [9, 12, 16, 16, 16])), h = R.int(3, R.lv(L, [7, 9, 12, 12, 12]));
       if (L === 4) { const A = b * h; return N(`넓이가 ${A} ${cm2}이고 밑변의 길이가 ${b} cm인 평행사변형의 높이는?`, h, [A - b, h + 1, h - 1, A / 2 / b, b], ' cm', `${A} ÷ ${b} = ${h} (cm)`); }
-      if (L === 5) { const A = b * h; const b2 = R.pick(divisors(A).filter(v => v !== b && v > 2 && v < A)); if (!b2) return U6[3](R, 4); const h2 = A / b2;
+      if (L === 5) { const A = b * h; const b2 = R.pick(divisors(A).filter(v => v !== b && v >= 3 && v <= 30 && A / v >= 3)); if (!b2) return U6[3](R, 4); const h2 = A / b2;
         return N(`다음 평행사변형과 넓이가 같고 밑변의 길이가 ${b2} cm인 평행사변형의 높이는?<br>${paraFig(b, h)}`, h2, [A - b2, h2 + 1, h2 - 1, A / 2 / b2, b2 * h / b, h], ' cm', `넓이: ${b} × ${h} = ${A}<br>${A} ÷ ${b2} = ${h2} (cm)`); }
       const side = L >= 2 ? h + R.int(1, 3) : 0;
       return N(`다음 평행사변형의 넓이는?<br>${paraFig(b, h, side)}`, b * h, [b * h / 2, side ? b * side : b * h + b, 2 * (b + h), b + h, b * h + h], ' ' + cm2, `밑변 × 높이<br>${b} × ${h} = ${b * h} (${cm2})`);
     },
     // 삼각형의 넓이
     (R, L) => {
-      let b = R.int(4, R.lv(L, [10, 14, 20, 20, 20])), h = R.int(3, R.lv(L, [8, 10, 14, 14, 14])); if ((b * h) % 2) b++;
+      let b = R.int(4, R.lv(L, [10, 14, 20, 20, 20])), h = R.int(3, R.lv(L, [8, 10, 14, 14, 14])); if (b < h) [b, h] = [h, b]; if ((b * h) % 2) b++;
       if (L === 4) { const A = b * h / 2; return N(`넓이가 ${A} ${cm2}이고 밑변의 길이가 ${b} cm인 삼각형의 높이는?`, h, [A / b, A - b, h + 1, h / 2, h * 2], ' cm', `${b} × □ ÷ 2 = ${A}<br>□ = ${A} × 2 ÷ ${b} = ${h} (cm)`); }
       if (L === 5) {
         const k = R.int(1, 3);
@@ -610,6 +610,7 @@
     { min: 2, max: 5, f: (R, L) => {
       let d1 = R.int(4, R.lv(L, [1, 10, 16, 16, 16])), d2 = R.int(4, R.lv(L, [1, 10, 14, 14, 14])); if ((d1 * d2) % 2) d1++;
       if (d1 === d2) d1 += 2;
+      if (d1 > 2 * d2) d2 = Math.ceil(d1 / 2) + 1; if (d2 > 2 * d1) d1 += 2 * Math.ceil((d2 / 2 - d1) / 2) + 2; if ((d1 * d2) % 2) d2++;
       const A = d1 * d2 / 2;
       if (L === 4) return N(`넓이가 ${A} ${cm2}이고 한 대각선의 길이가 ${d1} cm인 마름모의 다른 대각선의 길이는?`, d2, [A / d1, A - d1, d2 + 1, d2 - 1, d2 * 2], ' cm', `${d1} × □ ÷ 2 = ${A}<br>□ = ${A} × 2 ÷ ${d1} = ${d2} (cm)`);
       if (L === 5) { const w = d1, hh = d2; return N(`직사각형의 각 변의 가운데 점을 이어 마름모를 그렸다. 색칠한 마름모의 넓이는?<br>${rhombInRect(w, hh)}`, A, [w * hh, A / 2, 2 * (w + hh), A + w, A - hh], ' ' + cm2, `마름모 = 직사각형의 절반<br>${w} × ${hh} ÷ 2 = ${A} (${cm2})`); }

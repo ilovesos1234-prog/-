@@ -54,7 +54,7 @@
     (R, L) => {
       const n = R.int(102, 999); const ds = String(n).split('').map(Number);
       if (L === 1) { const p = R.int(0, 2); const nm = ['백', '십', '일'][p]; return N(`${n}에서 <b>${nm}의 자리 숫자</b>는?`, ds[p], [...ds, ds[p] + 1, ds[p] - 1], { e: `${n} → 백 ${ds[0]}, 십 ${ds[1]}, 일 ${ds[2]}<br>${nm}의 자리 숫자: ${ds[p]}` }); }
-      if (L <= 3) { let p; do { p = R.int(0, 2); } while (ds[p] === 0 || ds.filter(v => v === ds[p]).length > 1); const val = ds[p] * 10 ** (2 - p); return N(`${n}에서 숫자 <b>${ds[p]}</b>${hasB(ds[p]) ? '이' : '가'} 나타내는 값은?`, val, [ds[p], ds[p] * 10, ds[p] * 100, ds[p] * 1000].filter(v => v !== val).concat([n]), { e: `${n} = ${ds[0] * 100} + ${ds[1] * 10} + ${ds[2]}<br>${jo(ds[p], '은', '는')} ${['백', '십', '일'][p]}의 자리 → ${val}` }); }
+      if (L <= 3) { const okP = [0, 1, 2].filter(i => ds[i] !== 0 && ds.filter(v => v === ds[i]).length === 1); if (!okP.length) return U1[1](R, L); const p = R.pick(okP); const val = ds[p] * 10 ** (2 - p); return N(`${n}에서 숫자 <b>${ds[p]}</b>${hasB(ds[p]) ? '이' : '가'} 나타내는 값은?`, val, [ds[p], ds[p] * 10, ds[p] * 100, ds[p] * 1000].filter(v => v !== val).concat([n]), { e: `${n} = ${ds[0] * 100} + ${ds[1] * 10} + ${ds[2]}<br>${jo(ds[p], '은', '는')} ${['백', '십', '일'][p]}의 자리 → ${val}` }); }
       if (L === 4) {
         const dg = R.int(1, 9); const mk = p => { let v; do { const a = [R.int(1, 9), R.int(0, 9), R.int(0, 9)]; a[p] = dg; for (let i = 0; i < 3; i++) if (i !== p && a[i] === dg) a[i] = (dg + 1 + i) % 10 || 1; v = a[0] * 100 + a[1] * 10 + a[2]; } while (String(v).split('').filter(c => +c === dg).length !== 1); return v; };
         const ans = mk(0); const d = [mk(1), mk(1), mk(2), mk(2), mk(1)];

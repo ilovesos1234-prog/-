@@ -5,6 +5,17 @@
   /* 주차별 시험 날짜 (2/6 설 연휴 휴강) — 바꾸려면 여기만 고치면 됨 */
   const DATES = ['1/9', '1/16', '1/23', '1/30', '2/13', '2/20', '2/27', '3/6'];
   const STORE = 'chaemath-mock-2027';
+  /* 회차별 채쌤 한마디 */
+  const SSAM = [
+    '첫 모의고사, 점수보다 끝까지 풀어 본 게 더 중요해요. 오늘 시작한 너를 칭찬해!',
+    '틀린 문제는 실력이 자라는 자리예요. 다시 풀어 보면 내 것이 됩니다.',
+    '지난 단원이 다시 나와도 당황하지 마세요. 반복할수록 손이 먼저 기억해요.',
+    '풀이를 차근차근 쓰는 습관이 실수를 줄여요. 답보다 과정을 믿어 보자!',
+    '절반을 지나왔어요. 지난주의 나보다 한 문제 더 맞히면 그걸로 충분해요.',
+    '어려운 문제 앞에서 멈추지 말고 ☆ 표시하고 넘어가기! 시간 관리도 실력이에요.',
+    '총정리는 나를 점검하는 시간이에요. 약한 단원을 찾으면 그게 바로 수확!',
+    '8번의 도전을 끝까지 해낸 너, 정말 대단해요. 이제 새 학기도 자신 있게!',
+  ];
   const db = { load() { try { return JSON.parse(localStorage.getItem(STORE)) || { recs: [] }; } catch (e) { return { recs: [] }; } }, save(d) { localStorage.setItem(STORE, JSON.stringify(d)); } };
   let data = db.load();
   const grades = () => CM.order.slice().sort();
@@ -42,7 +53,7 @@
     for (let p = 0; p < 5; p++) {
       const head = p === 0 ? headHTML(t, T ? '교사용 손풀이' : '수학 영역 문제지') : `<div class="ehead small"><span>${CM.grades[t.grade].name} · ${t.week}회차 · ${t.level}단계 ${t.set}세트</span><span>${p * 5 + 1}~${p * 5 + 5}번</span></div>`;
       const five = t.items.slice(p * 5, p * 5 + 5).map(qHTML);
-      h += `<div class="page qpage ${T ? 'teacher' : ''}">${head}<div class="q2col"><div class="colL">${five.slice(0, 3).join('')}</div><div class="colR">${five.slice(3).join('')}</div></div><div class="efoot">채수학교습소 · ${p + 1} / 6</div></div>`;
+      h += `<div class="page qpage ${T ? 'teacher' : ''}">${head}<div class="q2col"><div class="colL">${five.slice(0, 3).join('')}</div><div class="colR">${five.slice(3).join('')}</div></div><div class="efoot">채수학교습소 · 010-8677-2263 · ${p + 1} / 6</div></div>`;
     }
     const grid = Array.from({ length: 25 }, (_, i) => `<div class="abox"><b>${i + 1}</b><span>${T ? `<em class="hand">${CM.CIRC[t.items[i].ans - 1]}</em>` : ''}</span><i>○ ✕</i></div>`).join('');
     h += `<div class="page qpage ${T ? 'teacher' : ''}"><div class="ehead small"><span>${CM.grades[t.grade].name} · ${t.week}회차 · ${t.level}단계 ${t.set}세트</span><span>활용법 · 답 적는 곳</span></div>
@@ -60,18 +71,19 @@
       <div class="agrid">${grid}</div>
       <p class="hint" style="margin-top:6px">답 칸에는 ①~⑤ 번호를 적어요. ○ ✕ 칸은 채점할 때 표시해요.</p>
       <div class="memo"><b>틀린 문제 다시 풀기 :</b> ____________________ &nbsp; <b>어려웠던 단원 :</b> ____________________</div>
-      <div class="efoot">채수학교습소 · 6 / 6</div></div>`;
+      <div class="ssam"><b>💬 채쌤 한마디</b>${SSAM[(t.week - 1) % SSAM.length]}</div>
+      <div class="efoot">채수학교습소 · 010-8677-2263 · 6 / 6</div></div>`;
     return h;
   }
   function sheetHTML(t) {
     const col = s => `<table><tr><th>번호</th><th>답 란</th></tr>${Array.from({ length: 13 }, (_, i) => s + i).filter(n => n <= 25).map(n => `<tr><td><b>${n}</b></td><td>${[1, 2, 3, 4, 5].map(k => `<span class="bub">${k}</span>`).join('')}</td></tr>`).join('')}</table>`;
     return `<div class="page ans-sheet">${headHTML(t, '답안지')}<p class="hint">답은 한 문항에 하나만, 동그라미를 까맣게 칠하세요.</p><div style="display:flex;gap:20px"><div style="flex:1">${col(1)}</div><div style="flex:1">${col(14)}</div></div>
-      <p style="margin-top:20px;font-weight:700;color:#5E7D1B">오늘 어려웠던 문제 번호 : ______________________</p><div class="efoot">채수학교습소</div></div>`;
+      <p style="margin-top:20px;font-weight:700;color:#5E7D1B">오늘 어려웠던 문제 번호 : ______________________</p><div class="efoot">채수학교습소 · 010-8677-2263</div></div>`;
   }
   function keyHTML(t) {
     return `<div class="page">${headHTML(t, '정답표 (선생님용)')}<table class="t"><tr><th>번호</th><th>정답</th><th>단원</th><th>번호</th><th>정답</th><th>단원</th></tr>
       ${Array.from({ length: 13 }, (_, i) => { const a = t.items[i], b = t.items[i + 13]; return `<tr><td>${a.no}</td><td class="ok">${CM.CIRC[a.ans - 1]}</td><td>${a.unitName}</td>${b ? `<td>${b.no}</td><td class="ok">${CM.CIRC[b.ans - 1]}</td><td>${b.unitName}</td>` : '<td></td><td></td><td></td>'}</tr>`; }).join('')}</table>
-      <p class="hint" style="margin-top:12px">빠른 입력용 정답: <b>${t.key.join('')}</b></p><div class="efoot">채수학교습소</div></div>`;
+      <p class="hint" style="margin-top:12px">빠른 입력용 정답: <b>${t.key.join('')}</b></p><div class="efoot">채수학교습소 · 010-8677-2263</div></div>`;
   }
   function allKeysHTML() {
     const def = CM.grades[state.g];
@@ -79,9 +91,9 @@
     for (let w = 1; w <= 8; w++) {
       h += `<h3 style="color:#5E7D1B;margin:10px 0 4px">${w}주 (${DATES[w - 1]}) · ${CM.weekInfo(def, w).label}</h3><table class="t" style="font-size:12px"><tr><th>단계/세트</th>${Array.from({ length: 25 }, (_, i) => `<th>${i + 1}</th>`).join('')}</tr>`;
       for (let L = 1; L <= 5; L++) for (const s of CM.SETS) { const t = CM.build(state.g, w, L, s); h += `<tr><td>${L}단계 ${s}</td>${t.key.map(k => `<td>${k}</td>`).join('')}</tr>`; }
-      h += '</table>'; if (w === 4) h += `<div class="efoot">채수학교습소</div></div><div class="page">`;
+      h += '</table>'; if (w === 4) h += `<div class="efoot">채수학교습소 · 010-8677-2263</div></div><div class="page">`;
     }
-    return h + `<div class="efoot">채수학교습소</div></div>`;
+    return h + `<div class="efoot">채수학교습소 · 010-8677-2263</div></div>`;
   }
   function renderExam(mode = 'exam') {
     let body = '', t;
@@ -217,6 +229,6 @@
     const t = tests[0];
     return `<div class="page">${headHTML(t, '정답표 (선생님용) · A·B·C 세트').replace(/<span>A세트<\/span>/, '')}<table class="t"><tr><th>번호</th><th>단원</th>${tests.map(x => `<th>${x.set}세트</th>`).join('')}</tr>
       ${t.items.map((it, i) => `<tr><td>${i + 1}</td><td>${it.unitName}</td>${tests.map(x => `<td class="ok">${CM.CIRC[x.items[i].ans - 1]}</td>`).join('')}</tr>`).join('')}</table>
-      <p class="hint" style="margin-top:10px">빠른 입력용 — ${tests.map(x => `${x.set}: <b>${x.key.join('')}</b>`).join(' &nbsp; ')}</p><div class="efoot">채수학교습소</div></div>`;
+      <p class="hint" style="margin-top:10px">빠른 입력용 — ${tests.map(x => `${x.set}: <b>${x.key.join('')}</b>`).join(' &nbsp; ')}</p><div class="efoot">채수학교습소 · 010-8677-2263</div></div>`;
   }
 })();
