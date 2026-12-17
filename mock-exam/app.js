@@ -32,11 +32,33 @@
       <div class="einfo"><span>${CM.grades[t.grade].label}</span><span>범위 ${t.range}</span><span>${t.level}단계 (${CM.LEVELS[t.level]})</span><span>${t.set}세트</span><span>25문항 · 50분 · 문항당 4점</span></div>`;
   }
   function examHTML(t) {
-    const qs = t.items.map(it => {
-      const long = it.choices.some(c => c.replace(/<[^>]+>/g, '').length > 14 || /<svg/.test(c));
-      return `<div class="q"><div class="qt"><b>${it.no}.</b><div>${it.q}</div></div><div class="ch ${long ? 'long' : ''}">${it.choices.map((c, i) => `<div>${CM.CIRC[i]} ${c}</div>`).join('')}</div></div>`;
-    }).join('');
-    return `<div class="page">${headHTML(t, '수학 영역 문제지')}<div class="qs">${qs}</div><div class="efoot">채수학교습소 · 가능성이 열리는 시간</div></div>`;
+    const qHTML = it => {
+      const txt = it.choices.map(c => c.replace(/<[^>]+>/g, ''));
+      const maxLen = Math.max(...txt.map(c => c.length)); const tall = it.choices.some(c => /class="fr"|<svg/.test(c));
+      const cols = it.choices.some(c => /<svg/.test(c)) ? 3 : maxLen <= 7 ? 5 : maxLen <= 16 ? 3 : 1;
+      return `<div class="q5"><div class="qt"><b>${it.no}.</b><div>${it.q}</div></div><div class="ch5" style="grid-template-columns:repeat(${cols},1fr)">${it.choices.map((c, i) => `<div>${CM.CIRC[i]} ${c}</div>`).join('')}</div></div>`;
+    };
+    let h = '';
+    for (let p = 0; p < 5; p++) {
+      const head = p === 0 ? headHTML(t, '수학 영역 문제지') : `<div class="ehead small"><span>${CM.grades[t.grade].name} · ${t.week}주차 · ${t.level}단계 ${t.set}세트</span><span>${p * 5 + 1}~${p * 5 + 5}번</span></div>`;
+      h += `<div class="page qpage">${head}<div class="q5wrap">${t.items.slice(p * 5, p * 5 + 5).map(qHTML).join('')}</div><div class="efoot">채수학교습소 · ${p + 1} / 6</div></div>`;
+    }
+    const grid = Array.from({ length: 25 }, (_, i) => `<div class="abox"><b>${i + 1}</b><span></span><i>○ ✕</i></div>`).join('');
+    h += `<div class="page qpage"><div class="ehead small"><span>${CM.grades[t.grade].name} · ${t.week}주차 · ${t.level}단계 ${t.set}세트</span><span>활용법 · 답 적는 곳</span></div>
+      <h2 class="h6">📌 모의고사 활용법</h2>
+      <table class="how"><tr><td><span class="nb">1</span></td><td><b>50분</b> 시간을 재고 혼자 풀어요. 모르는 문제는 <b>☆ 표시</b>하고 넘어가요.</td></tr>
+      <tr><td><span class="nb">2</span></td><td>문제지 빈칸에 <b>풀이 과정</b>을 꼭 적어요. 답만 쓰지 않아요.</td></tr>
+      <tr><td><span class="nb">3</span></td><td>다 풀면 아래 <b>답 적는 곳</b>에 번호를 옮겨 적고 제출해요.</td></tr>
+      <tr><td><span class="nb">4</span></td><td>채점 후 틀린 문제는 <b>풀이를 다시 써서</b> 선생님께 확인받아요.</td></tr>
+      <tr><td><span class="nb">5</span></td><td>다음 주 시험에는 <b>지난 단원이 다시</b> 나와요. 틀린 단원을 복습해요.</td></tr>
+      <tr><td><span class="nb">6</span></td><td><b>분석표</b>로 단원별 정답률과 점수 변화를 확인해요.</td></tr></table>
+      <h2 class="h6">✏️ 답 적는 곳</h2>
+      <div class="nmrow"><span>이름 : ______________</span><span>푼 시간 : ______ 분</span><span>점수 : ______ / 100</span></div>
+      <div class="agrid">${grid}</div>
+      <p class="hint" style="margin-top:6px">답 칸에는 ①~⑤ 번호를 적어요. ○ ✕ 칸은 채점할 때 표시해요.</p>
+      <div class="memo"><b>틀린 문제 다시 풀기 :</b> ____________________ &nbsp; <b>어려웠던 단원 :</b> ____________________</div>
+      <div class="efoot">채수학교습소 · 6 / 6</div></div>`;
+    return h;
   }
   function sheetHTML(t) {
     const col = s => `<table><tr><th>번호</th><th>답 란</th></tr>${Array.from({ length: 13 }, (_, i) => s + i).filter(n => n <= 25).map(n => `<tr><td><b>${n}</b></td><td>${[1, 2, 3, 4, 5].map(k => `<span class="bub">${k}</span>`).join('')}</td></tr>`).join('')}</table>`;

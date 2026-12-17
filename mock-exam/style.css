@@ -53,6 +53,25 @@ table.t td{border:1px solid #dde5cc;padding:5px;text-align:center}
 .ans-sheet th{background:#f6e6f0;color:#B34888}
 .bub{display:inline-block;width:22px;height:22px;border:1.3px solid #B34888;border-radius:50%;color:#B34888;font-size:12px;line-height:20px;margin:0 3px}
 .report h2{color:#5E7D1B;margin:6px 0}
+.qpage{height:297mm;display:flex;flex-direction:column;overflow:hidden}
+.ehead.small{font-size:12.5px;font-weight:700;color:#5E7D1B;padding-bottom:4px;border-bottom:2px solid #84AC26;margin-bottom:4px}
+.q5wrap{flex:1;display:flex;flex-direction:column;margin-bottom:6mm}
+.q5{flex:1;border-bottom:1.5px dashed #c9d6a8;padding:8px 2px;font-size:15px;line-height:1.65;overflow:hidden}
+.q5:last-child{border-bottom:0}
+.q5 .qt{display:flex;gap:8px}.q5 .qt b{color:#5E7D1B;font-size:17px;min-width:28px}
+.q5 svg.fig{max-height:33mm;width:auto}
+.ch5{display:grid;gap:2px 14px;margin:6px 0 0 36px;max-width:150mm}
+.h6{color:#5E7D1B;font-size:20px;margin:14px 0 8px}
+.how{width:100%;border-collapse:collapse;font-size:15px}
+.how td{border-bottom:1px solid #e3e9d3;padding:7px 6px}
+.how td:first-child{width:40px;text-align:center}
+.nb{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#84AC26;color:#fff;font-weight:900;align-items:center;justify-content:center}
+.nmrow{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin:4px 0 10px}
+.agrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.abox{display:flex;align-items:center;gap:6px;border:1.5px solid #84AC26;border-radius:8px;padding:6px 8px;height:16mm}
+.abox b{color:#5E7D1B;width:22px}.abox span{flex:1;height:100%;border-left:1px dashed #c9d6a8}
+.abox i{font-style:normal;font-size:11px;color:#aaa}
+.memo{margin-top:14px;border:1.5px solid #c9d6a8;border-radius:8px;padding:10px;font-size:14px}
 @media print{
   body{background:#fff}
   header.app,nav,.noprint,.panel.noprint{display:none!important}
