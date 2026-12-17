@@ -97,3 +97,8 @@ body.pdfmode .page{box-shadow:none;margin:0}
 .solA{display:block;width:max-content;margin-top:4px;font-size:24px;border-bottom:2px solid #E72827}
 .hand{font-family:"NanumPen",cursive;color:#d8262f;font-size:30px;font-style:normal;display:flex;height:100%;align-items:center;justify-content:center}
 .teacher .ehead .m{color:#d8262f}
+.plan{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.plan .pl{background:#F1F6E4;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.6}
+.plan .pl b{display:block;color:#5E7D1B;font-size:16px;margin-bottom:2px}
+.plan .pl em{font-style:normal;font-weight:900;color:#B34888}
+.abox{height:14mm}

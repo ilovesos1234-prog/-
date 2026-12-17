@@ -53,6 +53,8 @@
       <tr><td><span class="nb">4</span></td><td>채점 후 틀린 문제는 <b>풀이를 다시 써서</b> 선생님께 확인받아요.</td></tr>
       <tr><td><span class="nb">5</span></td><td>다음 주 시험에는 <b>지난 단원이 다시</b> 나와요. 틀린 단원을 복습해요.</td></tr>
       <tr><td><span class="nb">6</span></td><td><b>분석표</b>로 단원별 정답률과 점수 변화를 확인해요.</td></tr></table>
+      <div class="plan"><div class="pl"><b>A · B · C 세트</b>같은 범위를 숫자만 바꾼 3가지 시험지예요.<br>A로 실전 → B로 다시 풀기 → C로 마무리 점검.</div>
+        <div class="pl"><b>1년 5회 반복</b>8회차(1단원 → 누적 → 총정리) 과정을<br><em>1년 동안 5회 반복</em>하여 모의고사를 시행합니다.</div></div>
       <h2 class="h6">✏️ 답 적는 곳</h2>
       <div class="nmrow"><span>날짜 : ___월 ___일</span><span>이름 : ____________</span><span>푼 시간 : _____ 분</span><span>점수 : ______ / 100</span></div>
       <div class="agrid">${grid}</div>
