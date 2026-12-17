@@ -530,7 +530,7 @@
     // 눈금 한 칸의 크기
     { min: 3, max: 5, f: (R, L) => {
       const dt = barData(R, L); const v = dt.tick;
-      return { q: `세로 눈금 한 칸은 몇 ${dt.u}${dt.u === '명' ? '을' : '를'} 나타냅니까?<br>${barSvg(dt, { every: 5 })}`, a: S(v), n: v, d: D(v * 5, v * 2, v * 10, v + 1, v === 1 ? 3 : 1, v + 3), e: `큰 눈금 ${v * 5}${dt.u}가 5칸으로 나뉨<br>${v * 5} ÷ 5 = ${v}(${dt.u})` };
+      return { q: `세로 눈금 한 칸은 몇 ${dt.u}${dt.u === '명' ? '을' : '를'} 나타냅니까?<br>${barSvg(dt, { every: 5 })}`, a: S(v), n: v, d: D(v * 5, v * 2, v * 10, v + 1, v === 1 ? 3 : 1, v + 3), e: `큰 눈금 한 칸 ${jK(v * 5 + dt.u, "이", "가")} 작은 눈금 5칸으로 나뉨<br>${v * 5} ÷ 5 = ${v}(${dt.u})` };
     } },
     // 지워진 막대 (합계 이용)
     { min: 3, max: 5, f: (R, L) => {
@@ -562,7 +562,7 @@
         const dt = barData(R, L); const i = R.int(0, 4); const nt = R.pick([2, 5, 10, 20, 25].filter(x => x !== dt.tick));
         if (dt.vals[i] % nt) continue;
         const v = dt.vals[i] / nt;
-        return { q: `세로 눈금 한 칸을 ${nt}${dt.u}${nt % 10 === 0 || [3, 6].includes(nt % 10) ? '으로' : '로'} 하여 막대그래프를 다시 그린다면, ${dt.cats[i]}의 막대는 몇 칸으로 그려야 합니까?<br>${barSvg(dt)}`, a: S(v), n: v, d: D(dt.vals[i] / dt.tick, v + 1, v * 2, v - 1, dt.vals[i], v + 2), e: `${dt.cats[i]}: ${dt.vals[i]}${dt.u}<br>${dt.vals[i]} ÷ ${nt} = ${v}(칸)` };
+        return { q: `세로 눈금 한 칸을 ${nt}${dt.u}${dt.u === '명' ? '으로' : '로'} 하여 막대그래프를 다시 그린다면, ${dt.cats[i]}의 막대는 몇 칸으로 그려야 합니까?<br>${barSvg(dt)}`, a: S(v), n: v, d: D(dt.vals[i] / dt.tick, v + 1, v * 2, v - 1, dt.vals[i], v + 2), e: `${dt.cats[i]}: ${dt.vals[i]}${dt.u}<br>${dt.vals[i]} ÷ ${nt} = ${v}(칸)` };
       }
       return U5[1](R, L);
     } },

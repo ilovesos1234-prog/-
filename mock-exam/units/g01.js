@@ -219,8 +219,8 @@
         return T(`두 수를 모으기 하면 ${n}이 되지 <u>않는</u> 것은?`.replace(`${n}이`, jo(n, '이', '가')), ...(() => { const bd = R.pick(bads); const [x, y] = bd.split(', ').map(Number); return [bd, R.sample(goods, 4), `${x} + ${y} = ${x + y}<br>${n}이(가) 아니에요`.replace(`${n}이(가)`, jo(n, '이', '가'))]; })());
       }
       const t = R.int(0, 2);
-      if (t === 0) return N(`모으기를 해요. ?에 알맞은 수는?<br>${tree('?', a, b)}`, n, [n - 1, n + 1, a, b, Math.abs(a - b)], { hi: 10, e: `${a}와(과) ${b}를(을) 모으면 ${n}<br>${a} + ${b} = ${n}` });
-      if (t === 1) return N(`가르기를 해요. ?에 알맞은 수는?<br>${tree(n, a, '?')}`, b, [b + 1, b - 1, n, a, n + a], { hi: 10, e: `${n}은(는) ${a}와(과) ${b}로 가를 수 있어요<br>${n} − ${a} = ${b}` });
+      if (t === 0) return N(`모으기를 해요. ?에 알맞은 수는?<br>${tree('?', a, b)}`, n, [n - 1, n + 1, a, b, Math.abs(a - b)], { hi: 10, e: `${jo(a, '과', '와')} ${jo(b, '을', '를')} 모으면 ${n}<br>${a} + ${b} = ${n}` });
+      if (t === 1) return N(`가르기를 해요. ?에 알맞은 수는?<br>${tree(n, a, '?')}`, b, [b + 1, b - 1, n, a, n + a], { hi: 10, e: `${n} → ${a}, ${b}<br>${n} − ${a} = ${b}` });
       const [k] = R.pick(KINDS); const list = [...Array(a).fill([k]), ...Array(b).fill([k, k === 'ball' ? '#e45545' : '#4a86d9'])];
       return N(`두 가지 색을 모으면 모두 몇 개인가요?<br>${objs(list)}`, n, [n - 1, n + 1, a, b], { hi: 10, e: `${a} + ${b} = ${n}` });
     },
