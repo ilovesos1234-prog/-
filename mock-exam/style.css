@@ -1,0 +1,62 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;color:#222;background:#f4f6ef}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em;line-height:1.15}
+.fr>span:first-child{border-bottom:1.2px solid currentColor;padding:0 3px}
+.ov{text-decoration:overline}
+.sys{display:inline-flex;flex-direction:column;border-left:2px solid #333;border-radius:8px 0 0 8px;padding-left:6px;vertical-align:middle;margin:2px 4px}
+svg.fig{display:block;margin:6px 0}
+sup,sub{font-size:.7em}
+/* 화면 */
+header.app{background:#84AC26;color:#fff;display:flex;align-items:center;gap:16px;padding:10px 20px}
+header.app img{height:46px;background:#fff;border-radius:6px;padding:2px}
+header.app h1{font-size:21px;margin:0}
+nav{display:flex;gap:6px;padding:10px 20px;background:#fff;border-bottom:2px solid #dfe8c9;flex-wrap:wrap}
+nav button{border:2px solid #84AC26;background:#fff;color:#5E7D1B;font-weight:700;padding:8px 18px;border-radius:20px;font-size:15px;cursor:pointer}
+nav button.on{background:#84AC26;color:#fff}
+main{padding:16px 20px;max-width:1100px;margin:auto}
+.panel{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{font-weight:700;font-size:14px;color:#5E7D1B}
+select,input[type=text]{font-size:15px;padding:7px 10px;border:1.5px solid #c9d6a8;border-radius:8px;font-family:inherit}
+.btn{background:#84AC26;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.btn.gray{background:#888}.btn.red{background:#E72827}.btn.line{background:#fff;color:#5E7D1B;border:2px solid #84AC26}
+.hint{font-size:13px;color:#666}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th{background:#84AC26;color:#fff;padding:6px;font-weight:700}
+table.t td{border:1px solid #dde5cc;padding:5px;text-align:center}
+.ok{color:#028AB9;font-weight:900}.no{color:#E72827;font-weight:900}
+.omr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 14px}
+.omr .r{display:flex;align-items:center;gap:4px;font-size:14px}
+.omr .r b{width:22px;text-align:right}
+.omr .r span{width:26px;height:26px;border:1.5px solid #B34888;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:#B34888;font-size:13px;user-select:none}
+.omr .r span.sel{background:#222;color:#fff;border-color:#222}
+.omr .r.wrong span.key{outline:3px solid #E72827}
+.big{font-size:40px;font-weight:900;color:#5E7D1B}
+/* 시험지 (A4) */
+.page{width:210mm;min-height:297mm;background:#fff;margin:0 auto 16px;padding:12mm 12mm 14mm;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.ehead{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #84AC26;padding-bottom:6px}
+.ehead img{height:52px}
+.ehead .tt{text-align:center;flex:1}
+.ehead .tt .s{font-size:13px;color:#555252;font-weight:700}
+.ehead .tt .m{font-size:25px;font-weight:900;color:#5E7D1B}
+.ehead .nm{border:1.5px solid #555;border-radius:6px;font-size:13px;padding:4px 8px;line-height:1.9;min-width:150px}
+.einfo{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}
+.einfo span{background:#F1F6E4;color:#5E7D1B;border-radius:12px;padding:2px 10px;font-size:12.5px;font-weight:700}
+.qs{column-count:2;column-gap:9mm;column-rule:1px solid #ccc;font-size:13.5px;line-height:1.6}
+.q{break-inside:avoid;margin-bottom:14px;padding-bottom:4px}
+.q .qt{display:flex;gap:6px}.q .qt b{color:#5E7D1B;min-width:22px}
+.q .ch{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;margin:4px 0 0 26px}
+.q .ch.long{grid-template-columns:1fr}
+.efoot{position:absolute;bottom:6mm;left:0;right:0;text-align:center;font-size:11px;color:#777}
+.ans-sheet table{width:100%;border-collapse:collapse}
+.ans-sheet td,.ans-sheet th{border:1.5px solid #B34888;text-align:center;padding:4px;font-size:14px}
+.ans-sheet th{background:#f6e6f0;color:#B34888}
+.bub{display:inline-block;width:22px;height:22px;border:1.3px solid #B34888;border-radius:50%;color:#B34888;font-size:12px;line-height:20px;margin:0 3px}
+.report h2{color:#5E7D1B;margin:6px 0}
+@media print{
+  body{background:#fff}
+  header.app,nav,.noprint,.panel.noprint{display:none!important}
+  main{padding:0;max-width:none}
+  .page{box-shadow:none;margin:0;page-break-after:always;min-height:auto}
+  @page{size:A4;margin:0}
+}

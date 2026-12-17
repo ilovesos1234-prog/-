@@ -109,7 +109,8 @@
       const n = R.nz(-3, 4), s = R.nz(-5, 5);
       // m x(px+q) + n(sx ...) → keep simple: mx(px+q) - n x(x+s)
       const A = m * p - n, B = m * q - n * s;
-      return { q: `${num(m)}${x}(${polyX([p, q])}) − ${paren(n)}${x}(${polyX([1, s])}) 를 간단히 하면?`, a: polyX([A, B, 0]), d: [polyX([m * p + n, B, 0]), polyX([A, m * q + n * s, 0]), polyX([A, B]), polyX([A, -B, 0]), polyX([m * p - n, m * q - s, 0])], order: false };
+      const co = c => (c === 1 ? '' : c === -1 ? '−' : num(c));
+      return { q: `${co(m)}${x}(${polyX([p, q])}) ${n > 0 ? '−' : '+'} ${co(Math.abs(n))}${x}(${polyX([1, s])}) 를 간단히 하면?`, a: polyX([A, B, 0]), d: [polyX([m * p + n, B, 0]), polyX([A, m * q + n * s, 0]), polyX([A, B]), polyX([A, -B, 0]), polyX([m * p - n, m * q - s, 0])], order: false };
     },
     // 식의 값 대입
     (R, L) => {

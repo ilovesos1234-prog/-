@@ -20,7 +20,7 @@ while d<=end:
         cls='';body=''
         if x in hol: cls='red';body=f'<div class="b hol">{hol[x]}</div>'
         elif x in off: cls='gray';body='<div class="b off">보강<br>휴강</div>'
-        elif i==6: body='<div class="b bo">보강<br>10:00~2:00</div>'
+        elif i==6: body='<div class="b bo">보강<br>10:00~2:00</div><div class="b mo">주말 모의고사</div>'
         elif x<D.date(2026,12,28): body='<div class="b reg">정규 수업</div>'
         else: body=f'<div class="b {"sp" if i in(1,3,5) else "te"}">{"특강" if i in(1,3,5) else "테스트"}</div><div class="b reg">정규</div>'
         tr+=f'<td class="{cls}"><div class="d">{lab(x,i==1)}</div>{body}</td>'
