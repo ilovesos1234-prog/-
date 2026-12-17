@@ -4,6 +4,7 @@
   const comma = v => { const t = String(Math.round(v)); return v >= 10000 ? t.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : t; };
   const S = v => String(v);
   const D = (...xs) => xs.filter(v => Number.isFinite(v) && v >= 0).map(v => String(CM.round(v)));
+  const Dp = (...xs) => D(...xs.filter(v => v > 0));
   const DC = (...xs) => xs.filter(v => Number.isSafeInteger(v) && v >= 0).map(v => comma(v));
   const C1 = '#5E7D1B', FILL = '#cfe3a0';
   /* 수 뒤 조사 */
@@ -153,7 +154,7 @@
     for (let t = 0; t <= 180; t += 5) {
       const a = t * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a); const r1 = t % 10 ? r - 6 : r - 11;
       s += `<line x1="${(cx + r * c).toFixed(1)}" y1="${(cy - r * sn).toFixed(1)}" x2="${(cx + r1 * c).toFixed(1)}" y2="${(cy - r1 * sn).toFixed(1)}" stroke="#555"/>`;
-      if (t % 20 === 0 || t === 90) { s += `<text x="${(cx + (r - 21) * c).toFixed(1)}" y="${(cy - (r - 21) * sn + 3).toFixed(1)}" font-size="8" text-anchor="middle" fill="#333">${180 - t}</text>`; s += `<text x="${(cx + (r - 36) * c).toFixed(1)}" y="${(cy - (r - 36) * sn + 3).toFixed(1)}" font-size="8" text-anchor="middle" fill="#c0392b">${t}</text>`; }
+      if (t % 20 === 0) { s += `<text x="${(cx + (r - 21) * c).toFixed(1)}" y="${(cy - (r - 21) * sn + 3).toFixed(1)}" font-size="8" text-anchor="middle" fill="#333">${180 - t}</text>`; s += `<text x="${(cx + (r - 36) * c).toFixed(1)}" y="${(cy - (r - 36) * sn + 3).toFixed(1)}" font-size="8" text-anchor="middle" fill="#c0392b">${t}</text>`; }
     }
     const ray = a => { const t = a * Math.PI / 180; return `<line x1="${cx}" y1="${cy}" x2="${(cx + 128 * Math.cos(t)).toFixed(1)}" y2="${(cy - 128 * Math.sin(t)).toFixed(1)}" stroke="${C1}" stroke-width="2.5"/>`; };
     s += flip ? ray(180) + ray(180 - th) : ray(0) + ray(th);
@@ -372,11 +373,11 @@
   }
   const LB = ['ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ'];
   function gridPts(pts, labels, W = 9, H = 6) {
-    const u = 22; let s = '';
-    for (let i = 0; i <= W; i++) s += `<line x1="${8 + i * u}" y1="8" x2="${8 + i * u}" y2="${8 + H * u}" stroke="#ddd"/>`;
-    for (let j = 0; j <= H; j++) s += `<line x1="8" y1="${8 + j * u}" x2="${8 + W * u}" y2="${8 + j * u}" stroke="#ddd"/>`;
-    pts.forEach(([x, y], i) => s += `<circle cx="${8 + x * u}" cy="${8 + y * u}" r="4" fill="${i === 0 ? '#c0392b' : '#222'}"/><text x="${12 + x * u}" y="${4 + y * u}" font-size="12">${labels[i]}</text>`);
-    return svg(16 + W * u + 12, 16 + H * u, s);
+    const u = 22, ox = 10, oy = 18; let s = '';
+    for (let i = 0; i <= W; i++) s += `<line x1="${ox + i * u}" y1="${oy}" x2="${ox + i * u}" y2="${oy + H * u}" stroke="#ddd"/>`;
+    for (let j = 0; j <= H; j++) s += `<line x1="${ox}" y1="${oy + j * u}" x2="${ox + W * u}" y2="${oy + j * u}" stroke="#ddd"/>`;
+    pts.forEach(([x, y], i) => s += `<circle cx="${ox + x * u}" cy="${oy + y * u}" r="4" fill="${i === 0 ? '#c0392b' : '#222'}"/><text x="${ox + 4 + x * u}" y="${oy - 5 + y * u}" font-size="12" font-weight="bold">${labels[i]}</text>`);
+    return svg(ox * 2 + W * u + 8, oy + H * u + 6, s);
   }
   const dirTxt = (dx, dy) => [dx ? `${dx > 0 ? '오른쪽' : '왼쪽'}으로 ${Math.abs(dx)}칸` : '', dy ? `${dy > 0 ? '아래쪽' : '위쪽'}으로 ${Math.abs(dy)}칸` : ''].filter(Boolean).join(', ');
   const U4 = [
@@ -517,26 +518,26 @@
     (R, L) => {
       const dt = barData(R, L); const i = R.int(0, 4); const v = dt.vals[i];
       const sj = dt.nm(dt.cats[i]);
-      return { q: `${sj}${dt.u === '마리' ? '는' : '은'} 몇 ${dt.u}입니까?<br>${barSvg(dt)}`, a: S(v), n: v, d: D(v + dt.tick, v - dt.tick, v / dt.tick === v ? v + 3 * dt.tick : v / dt.tick, v + 2 * dt.tick, v * 2, v - 2 * dt.tick), e: `눈금 한 칸 = ${dt.tick}${dt.u}<br>${v / dt.tick}칸 × ${dt.tick} = ${v}(${dt.u})` };
+      return { q: `${sj}${dt.u === '마리' ? '는' : '은'} 몇 ${dt.u}입니까?<br>${barSvg(dt)}`, a: S(v), n: v, d: Dp(v + dt.tick, v - dt.tick, v / dt.tick === v ? v + 3 * dt.tick : v / dt.tick, v + 2 * dt.tick, v * 2, v - 2 * dt.tick), e: `눈금 한 칸 = ${dt.tick}${dt.u}<br>${v / dt.tick}칸 × ${dt.tick} = ${v}(${dt.u})` };
     },
     // 합계와 차
     (R, L) => {
       const dt = barData(R, L);
-      if (L >= 2 && R.chance(.5)) { const s = dt.vals.reduce((a, b) => a + b, 0); return { q: `조사한 ${dt.u === '마리' ? '소는' : '사람은'} 모두 몇 ${dt.u}입니까?<br>${barSvg(dt)}`, a: S(s), n: s, d: D(s + dt.tick, s - dt.tick, s / dt.tick === s ? s + 3 : s / dt.tick, s + 2 * dt.tick, s - 2 * dt.tick), e: `${dt.vals.join(' + ')}<br>= ${s}(${dt.u})` }; }
+      if (L >= 2 && R.chance(.5)) { const s = dt.vals.reduce((a, b) => a + b, 0); return { q: `조사한 ${dt.u === '마리' ? '소는' : '사람은'} 모두 몇 ${dt.u}입니까?<br>${barSvg(dt)}`, a: S(s), n: s, d: Dp(s + dt.tick, s - dt.tick, s / dt.tick === s ? s + 3 : s / dt.tick, s + 2 * dt.tick, s - 2 * dt.tick), e: `${dt.vals.join(' + ')}<br>= ${s}(${dt.u})` }; }
       const mx = Math.max(...dt.vals), mn = Math.min(...dt.vals); const v = mx - mn;
       const lab = { 과일: '가장 많은 학생이 좋아하는 과일과 가장 적은 학생이 좋아하는 과일의 학생 수의 차', 운동: '가장 많은 학생이 좋아하는 운동과 가장 적은 학생이 좋아하는 운동의 학생 수의 차', 반: '안경을 쓴 학생이 가장 많은 반과 가장 적은 반의 학생 수의 차', 마을: '소를 가장 많이 기르는 마을과 가장 적게 기르는 마을의 소의 수의 차', 요일: '방문자가 가장 많은 요일과 가장 적은 요일의 방문자 수의 차' }[dt.th[1]];
-      return { q: `${lab}는 몇 ${dt.u}입니까?<br>${barSvg(dt)}`, a: S(v), n: v, d: D(v + dt.tick, v - dt.tick, mx + mn, mx, v + 2 * dt.tick, mn), e: `가장 많은 것 ${mx}, 가장 적은 것 ${mn}<br>${mx} − ${mn} = ${v}(${dt.u})` };
+      return { q: `${lab}는 몇 ${dt.u}입니까?<br>${barSvg(dt)}`, a: S(v), n: v, d: Dp(v + dt.tick, v - dt.tick, mx + mn, mx, v + 2 * dt.tick, mn), e: `가장 많은 것 ${mx}, 가장 적은 것 ${mn}<br>${mx} − ${mn} = ${v}(${dt.u})` };
     },
     // 눈금 한 칸의 크기
     { min: 3, max: 5, f: (R, L) => {
       const dt = barData(R, L); const v = dt.tick;
-      return { q: `세로 눈금 한 칸은 몇 ${dt.u}${dt.u === '명' ? '을' : '를'} 나타냅니까?<br>${barSvg(dt, { every: 5 })}`, a: S(v), n: v, d: D(v * 5, v * 2, v * 10, v + 1, v === 1 ? 3 : 1, v + 3), e: `큰 눈금 한 칸 ${jK(v * 5 + dt.u, "이", "가")} 작은 눈금 5칸으로 나뉨<br>${v * 5} ÷ 5 = ${v}(${dt.u})` };
+      return { q: `세로 눈금 한 칸은 몇 ${dt.u}${dt.u === '명' ? '을' : '를'} 나타냅니까?<br>${barSvg(dt, { every: 5 })}`, a: S(v), n: v, d: Dp(v * 5, v * 2, v * 10, v + 1, v === 1 ? 3 : 1, v + 3), e: `큰 눈금 한 칸 ${jK(v * 5 + dt.u, "이", "가")} 작은 눈금 5칸으로 나뉨<br>${v * 5} ÷ 5 = ${v}(${dt.u})` };
     } },
     // 지워진 막대 (합계 이용)
     { min: 3, max: 5, f: (R, L) => {
       const dt = barData(R, L); const i = R.int(0, 4); const s = dt.vals.reduce((a, b) => a + b, 0); const v = dt.vals[i];
       const rest = dt.vals.filter((_, k) => k !== i);
-      return { q: `조사한 ${dt.u === '마리' ? '소는' : '사람은'} 모두 ${s}${dt.u}입니다. ${dt.cats[i]}의 막대가 지워졌을 때, ${dt.nm(dt.cats[i])}${dt.u === '마리' ? '는' : '은'} 몇 ${dt.u}입니까?<br>${barSvg(dt, { missing: i })}`, a: S(v), n: v, d: D(v + dt.tick, v - dt.tick, s - v, v + 2 * dt.tick, v * 2), e: `${rest.join(' + ')} = ${s - v}<br>${s} − ${s - v} = ${v}(${dt.u})` };
+      return { q: `조사한 ${dt.u === '마리' ? '소는' : '사람은'} 모두 ${s}${dt.u}입니다. ${dt.cats[i]}의 막대가 지워졌을 때, ${dt.nm(dt.cats[i])}${dt.u === '마리' ? '는' : '은'} 몇 ${dt.u}입니까?<br>${barSvg(dt, { missing: i })}`, a: S(v), n: v, d: Dp(v + dt.tick, v - dt.tick, s - v, v + 2 * dt.tick, v * 2), e: `${rest.join(' + ')} = ${s - v}<br>${s} − ${s - v} = ${v}(${dt.u})` };
     } },
     // 몇 배
     { min: 4, max: 5, f: (R, L) => {
@@ -562,7 +563,7 @@
         const dt = barData(R, L); const i = R.int(0, 4); const nt = R.pick([2, 5, 10, 20, 25].filter(x => x !== dt.tick));
         if (dt.vals[i] % nt) continue;
         const v = dt.vals[i] / nt;
-        return { q: `세로 눈금 한 칸을 ${nt}${dt.u}${dt.u === '명' ? '으로' : '로'} 하여 막대그래프를 다시 그린다면, ${dt.cats[i]}의 막대는 몇 칸으로 그려야 합니까?<br>${barSvg(dt)}`, a: S(v), n: v, d: D(dt.vals[i] / dt.tick, v + 1, v * 2, v - 1, dt.vals[i], v + 2), e: `${dt.cats[i]}: ${dt.vals[i]}${dt.u}<br>${dt.vals[i]} ÷ ${nt} = ${v}(칸)` };
+        return { q: `세로 눈금 한 칸을 ${nt}${dt.u}${dt.u === '명' ? '으로' : '로'} 하여 막대그래프를 다시 그린다면, ${dt.cats[i]}의 막대는 몇 칸으로 그려야 합니까?<br>${barSvg(dt)}`, a: S(v), n: v, d: Dp(dt.vals[i] / dt.tick, v + 1, v * 2, v - 1, dt.vals[i], v + 2), e: `${dt.cats[i]}: ${dt.vals[i]}${dt.u}<br>${dt.vals[i]} ÷ ${nt} = ${v}(칸)` };
       }
       return U5[1](R, L);
     } },

@@ -165,7 +165,7 @@
           const key = plain(item.q) + '|' + plain(item.a);
           if (!seenQ.has(key) || tries++ > 30) { seenQ.add(key); break; }
         }
-        local.push({ unit: u, unitName: unit.name, q: item.q, choices: ch.choices, ans: ch.ans, e: item.e || '', lvl: item.lvl || level });
+        local.push({ unit: u, unitName: unit.name, q: item.q, choices: ch.choices, ans: ch.ans, e: item.e || '', t: item.t || unit.tip || '', lvl: item.lvl || level });
       }
       items.push(...local);
     });

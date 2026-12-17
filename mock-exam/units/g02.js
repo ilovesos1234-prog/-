@@ -157,7 +157,7 @@
       const k = R.lv(L, [5, 6, 8, 10, 10]); const kinds = R.lv(L, [[3, 4, 0], [3, 4, 0], [3, 4, 5, 0], [3, 4, 5, 6, 0], [3, 4, 5, 6, 0]]);
       const list = []; for (let i = 0; i < k; i++) list.push(R.pick(kinds));
       const cnt = n => list.filter(v => v === n).length;
-      let s = ''; list.forEach((n, i) => s += shapeAt(R, n, 24 + (i % 5) * 50, 24 + Math.floor(i / 5) * 48, 20, R.pick(COLS), L >= 3));
+      let s = ''; list.forEach((n, i) => s += shapeAt(R, n, 24 + (i % 5) * 50, 24 + Math.floor(i / 5) * 48, 21, R.pick(COLS), false));
       const pic = svg(5 * 50 + 4, Math.ceil(k / 5) * 48 + 4, s);
       if (L <= 4) { const n = R.pick(kinds.filter(v => cnt(v) > 0)); return N(`<b>${SHN[n]}</b>은 몇 개인가요?<br>${pic}`, cnt(n), [cnt(n) + 1, cnt(n) - 1, k - cnt(n), cnt(n) + 2], { lo: 1, e: `${n ? `변이 ${n}개인 도형` : '동그란 도형'}을 세면 ${cnt(n)}개` }); }
       const ans = list.reduce((a, n) => a + n, 0); const parts = [3, 4, 5, 6].filter(n => cnt(n)).map(n => `${n}×${cnt(n)}`);
@@ -175,7 +175,7 @@
     // 옳은 것 / 옳지 않은 것
     { min: 2, max: 5, f: (R, L) => {
       if (L <= 3 || R.chance(.5)) { const a = R.pick(TF.t); return T('다음 중 <u>옳은</u> 것은?', a, R.sample(TF.f, 4), `옳은 문장: ${a}`); }
-      const a = R.pick(TF.f); return T('다음 중 <u>옳지 않은</u> 것은?', a, R.sample(TF.t, 4), `바르게 고치면: ${FIX[a]}`);
+      const a = R.pick(TF.f); return T('다음 중 <u>옳지 않은</u> 것은?', a, R.sample(TF.t, 4), `바르게 고치면: ${FIX[a]}<br>답: ${a}`);
     } },
     // 설명으로 도형 찾기
     (R, L) => {
@@ -341,8 +341,8 @@
   const U5 = [
     // 분류 기준
     (R, L) => {
-      if (R.chance(L <= 2 ? 1 : .5)) return T('분류 기준으로 알맞은 것은?', R.pick(GOOD), R.sample(BAD, 5), '누가 분류해도 결과가 같은 분명한 기준을 골라요.');
-      const a = R.pick(BAD); return T('분류 기준으로 알맞지 <u>않은</u> 것은?', a, R.sample(GOOD, 5), `‘${a}’은 사람마다 생각이 달라<br>분명한 기준이 아니에요.`);
+      if (R.chance(L <= 2 ? 1 : .5)) return T('분류 기준으로 알맞은 것은?', ...(() => { const a = R.pick(GOOD); return [a, R.sample(BAD, 5), `누가 분류해도 결과가 같은 기준<br>→ ${a}`]; })());
+      const a = R.pick(BAD); return T('분류 기준으로 알맞지 <u>않은</u> 것은?', a, R.sample(GOOD, 5), `‘${a}’은 사람마다 생각이 달라<br>분명한 기준이 아니에요. → ${a}`);
     },
     // 그림에서 세기
     (R, L) => {
@@ -392,7 +392,7 @@
       return T(`무엇에 따라 분류한 것인가요?<br>${pic}`, nm, ['색깔', '모양', '크기', '무게', '냄새'].filter(v => v !== nm), `${why}<br>→ ${nm}`);
     } },
     // 다리 수로 분류
-    { min: 2, max: 5, f: (R, L) => {
+    { min: 1, max: 5, f: (R, L) => {
       const list = R.sample(ANIM, R.lv(L, [5, 5, 6, 7, 8])); const legs = [...new Set(list.map(a => a[1]))];
       const g = R.pick(legs); const sel = list.filter(a => a[1] === g); const c = sel.length;
       if (L <= 4) return N(`동물을 다리의 수에 따라 분류했어요.<br>${list.map(a => a[0]).join(', ')}<br>${g ? `다리가 ${g}개인` : '다리가 없는'} 동물은 몇 마리인가요?`, c, [c + 1, c - 1, list.length - c, c + 2], { e: `${sel.map(a => a[0]).join(', ')}<br>→ ${c}마리` });

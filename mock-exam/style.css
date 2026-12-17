@@ -56,8 +56,8 @@ table.t td{border:1px solid #dde5cc;padding:5px;text-align:center}
 .report h2{color:#5E7D1B;margin:6px 0}
 .qpage{height:297mm;display:flex;flex-direction:column;overflow:hidden}
 .ehead.small{font-size:12.5px;font-weight:700;color:#5E7D1B;padding-bottom:4px;border-bottom:2px solid #84AC26;margin-bottom:4px}
-.q2col{flex:1;display:grid;grid-template-columns:1fr 1fr;column-gap:6mm;margin-bottom:6mm;min-height:0}
-.colL,.colR{display:flex;flex-direction:column;min-height:0}
+.q2col{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:6mm;margin-bottom:6mm;min-height:0}
+.colL,.colR{display:flex;flex-direction:column;min-height:0;min-width:0}
 .colR{border-left:1.5px solid #84AC26;padding-left:5mm}
 .q5wrap{flex:1;display:flex;flex-direction:column;margin-bottom:6mm}
 .q5{color:#222;flex:1 1 0;min-height:0;border-bottom:1.5px dashed #c9d6a8;padding:8px 2px;font-size:14px;line-height:1.65;overflow:hidden}
@@ -105,3 +105,4 @@ body.pdfmode .page{box-shadow:none;margin:0}
 .ssam{margin-top:12px;border:2px solid #84AC26;border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.6;background:#fff}
 .ssam b{display:block;color:#5E7D1B;font-size:16px}
 .efoot{font-weight:700;color:#5E7D1B}
+.tip{margin-top:5px;font-family:"NanumPen",cursive;color:#028AB9;font-size:19px;border:1.5px dashed #028AB9;border-radius:8px;padding:2px 8px;width:max-content;max-width:100%;transform:rotate(0.4deg)}

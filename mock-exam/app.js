@@ -47,7 +47,7 @@
       const txt = it.choices.map(c => c.replace(/<[^>]+>/g, ''));
       const maxLen = Math.max(...txt.map(c => c.length)); const tall = it.choices.some(c => /class="fr"|<svg/.test(c));
       const cols = it.choices.some(c => /<svg/.test(c)) ? 2 : maxLen <= 4 ? 5 : maxLen <= 8 ? 3 : maxLen <= 14 ? 2 : 1;
-      return `<div class="q5"><div class="qt"><b>${it.no}.</b><div>${it.q}</div></div><div class="ch5" style="grid-template-columns:repeat(${cols},1fr)">${it.choices.map((c, i) => `<div class="${T && i + 1 === it.ans ? 'hit' : ''}">${CM.CIRC[i]} ${c}</div>`).join('')}</div>${T ? `<div class="sol">${it.e}<div class="solA">답 ${CM.CIRC[it.ans - 1]}</div></div>` : ''}</div>`;
+      return `<div class="q5"><div class="qt"><b>${it.no}.</b><div>${it.q}</div></div><div class="ch5" style="grid-template-columns:repeat(${cols},1fr)">${it.choices.map((c, i) => `<div class="${T && i + 1 === it.ans ? 'hit' : ''}">${CM.CIRC[i]} ${c}</div>`).join('')}</div>${T ? `<div class="sol">${it.e}<div class="solA">답 ${CM.CIRC[it.ans - 1]}</div>${it.t ? `<div class="tip">💡 팁 · 공식 &nbsp;${it.t}</div>` : ''}</div>` : ''}</div>`;
     };
     let h = '';
     for (let p = 0; p < 5; p++) {

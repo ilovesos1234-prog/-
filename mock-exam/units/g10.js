@@ -70,6 +70,8 @@
     if (neg) return { q: '다음 중 옳지 <u>않은</u> 것은?', a: F[f][0], d: R.sample(T.map(s => s[0]), 4), order: false, e: F[f][1] };
     return { q: '다음 중 옳은 것은?', a: T[t][0], d: R.sample(F.map(s => s[0]), 4), order: false, e: T[t][1] };
   };
+  const cm = t => (t === 1 ? '' : t === -1 ? '−' : paren(t));
+  const ka = t => (t === 1 ? a : paren(t) + a);
   const D4 = '<i>D</i>/4', DD = '<i>D</i>';
 
   /* ===== 1. 다항식의 연산 ===== */
@@ -96,7 +98,7 @@
       if (L === 1) { const p = R.nz(-5, 6), q = R.nz(-5, 6); F = `(${polyX([1, p])})(${polyX([1, q])})`; ans = [1, p + q, p * q]; hint = `${sup(x, 2)} + (${num(p)} + ${paren(q)})${x} + ${paren(p)}×${paren(q)}`; ds = [[1, p + q, p + q], [1, p * q, p + q], [1, p + q, -p * q], [1, -(p + q), p * q], [1, p - q, p * q], [1, p + q + 1, p * q]]; }
       else if (L === 2) { const p = R.int(2, 3), q = R.int(1, 3), u = R.nz(-5, 5), v = R.nz(-5, 5); F = `(${polyX([p, u])})(${polyX([q, v])})`; ans = [p * q, p * v + q * u, u * v]; hint = `${p * q}${sup(x, 2)} + (${p}×${paren(v)} + ${paren(u)}×${q})${x} + ${paren(u)}×${paren(v)}`; ds = [[p * q, p * u + q * v, u * v], [p * q, u + v, u * v], [p * q, p * v + q * u, -u * v], [p + q, p * v + q * u, u * v], [p * q, -(p * v + q * u), u * v], [p * q, p * v + q * u + 1, u * v]]; }
       else if (L === 3) { const p = R.int(1, 3), u = R.nz(-6, 6); F = `(${polyX([p, u])})<sup>2</sup>`; ans = [p * p, 2 * p * u, u * u]; hint = `(${p === 1 ? '' : p}${x})<sup>2</sup> + 2×${p === 1 ? '' : p}${x}×${paren(u)} + ${paren(u)}<sup>2</sup>`; ds = [[p * p, p * u, u * u], [p * p, 0, u * u], [p * p, 2 * p * u, -u * u], [p * p, -2 * p * u, u * u], [p, 2 * p * u, u * u], [p * p, 2 * u, u * u], [p * p, 4 * p * u, u * u]]; }
-      else if (L === 4) { const u = R.nz(-3, 3); F = `(${polyX([1, u])})<sup>3</sup>`; ans = [1, 3 * u, 3 * u * u, u ** 3]; hint = `${sup(x, 3)} + 3×${paren(u)}${sup(x, 2)} + 3×${paren(u)}<sup>2</sup>${x} + ${paren(u)}<sup>3</sup>`; ds = [[1, u, u * u, u ** 3], [1, 0, 0, u ** 3], [1, 3 * u, 3 * u * u, -(u ** 3)], [1, 3 * u, u * u, u ** 3], [1, -3 * u, 3 * u * u, u ** 3], [1, 3 * u * u, 3 * u, u ** 3], [1, 3 * u, 3 * u * u, 3 * u ** 3]]; }
+      else if (L === 4) { const u = R.nz(-3, 3); F = `(${polyX([1, u])})<sup>3</sup>`; ans = [1, 3 * u, 3 * u * u, u ** 3]; hint = `${sup(x, 3)} + 3×${paren(u)}×${sup(x, 2)} + 3×${paren(u)}<sup>2</sup>×${x} + ${paren(u)}<sup>3</sup>`; ds = [[1, u, u * u, u ** 3], [1, 0, 0, u ** 3], [1, 3 * u, 3 * u * u, -(u ** 3)], [1, 3 * u, u * u, u ** 3], [1, -3 * u, 3 * u * u, u ** 3], [1, 3 * u * u, 3 * u, u ** 3], [1, 3 * u, 3 * u * u, 3 * u ** 3]]; }
       else { const u = R.nz(-3, 3), v = R.nz(-4, 4); F = `(${polyX([1, u, v])})(${polyX([1, -u, v])})`; ans = [1, 0, 2 * v - u * u, 0, v * v]; hint = `(${polyX([1, 0, v])})<sup>2</sup> − (${polyX([u, 0])})<sup>2</sup>`; ds = [[1, 0, 2 * v + u * u, 0, v * v], [1, 0, 2 * v, 0, v * v], [1, 0, 2 * v - u * u, 0, -v * v], [1, 0, v - u * u, 0, v * v], [1, 0, -u * u, 0, v * v], [1, 2 * u, 2 * v - u * u, 0, v * v]]; }
       return { q: `다음 식을 전개하면?<br>${F}`, a: polyX(ans), d: ds.map(cf => polyX(cf)), order: false, e: `${F}<br>= ${hint}<br>= ${polyX(ans)}` };
     },
@@ -200,17 +202,17 @@
     // 항등식의 미정계수
     (R, L) => {
       if (L === 1) { const p = R.nz(-5, 5), q = R.nz(-5, 5); const v = p - q; return { q: `등식 (${poly([[1, a], [-p, '']])})${x} + (${poly([[1, b], [q, '']])}) = 0 이 ${x}에 대한 항등식일 때, 상수 ${a}, ${b}에 대하여 ${a} + ${b}의 값은?`, a: num(v), n: v, d: [num(p + q), num(-v), num(-p - q), num(p * q)], e: `${poly([[1, a], [-p, '']])} = 0, ${poly([[1, b], [q, '']])} = 0<br>${a} = ${num(p)}, ${b} = ${num(-q)} → ${a} + ${b} = ${num(v)}` }; }
-      if (L === 2) { const u = R.nz(-5, 5), w = R.nz(-5, 5); const p = u + w, q = w - u; const v = u - w; return { q: `등식 ${a}(${x} − 1) + ${b}(${x} + 1) = ${polyX([p, q])} 이 ${x}에 대한 항등식일 때, 상수 ${a}, ${b}에 대하여 ${a} − ${b}의 값은?`, a: num(v), n: v, d: [num(-v), num(p), num(q), num(u * w), num(-p)], e: `${x} = 1 대입: 2${b} = ${num(p + q)}, ${b} = ${num(w)}<br>${x} = −1 대입: −2${a} = ${num(q - p)}, ${a} = ${num(u)}<br>${a} − ${b} = ${num(v)}` }; }
-      if (L === 3) { const p = R.nz(-4, 4), u = R.nz(-5, 5), w = R.nz(-6, 6); const v = u + w; return { q: `등식 (${polyX([1, p])})(${x} + ${a}) + ${b} = ${polyX([1, p + u, p * u + w])} 이 ${x}에 대한 항등식일 때, 상수 ${a}, ${b}에 대하여 ${a} + ${b}의 값은?`, a: num(v), n: v, d: [num(u - w), num(p + u + p * u + w), num(p * u + w + u), num(-v), num(u * w)], e: `좌변 = ${poly([[1, sup(x, 2)], [1, `(${a} ${p < 0 ? '−' : '+'} ${Math.abs(p)})${x}`], [p, a], [1, b]])}<br>${a} ${p < 0 ? '−' : '+'} ${Math.abs(p)} = ${num(p + u)} → ${a} = ${num(u)}, ${num(p)}${a} + ${b} = ${num(p * u + w)} → ${b} = ${num(w)}<br>${a} + ${b} = ${num(v)}` }; }
+      if (L === 2) { const u = R.nz(-5, 5), w = R.nz(-5, 5); const p = u + w, q = w - u; const v = u - w; return { q: `등식 ${a}(${x} − 1) + ${b}(${x} + 1) = ${iga(polyX([p, q]))} ${x}에 대한 항등식일 때, 상수 ${a}, ${b}에 대하여 ${a} − ${b}의 값은?`, a: num(v), n: v, d: [num(-v), num(p), num(q), num(u * w), num(-p)], e: `${x} = 1 대입: 2${b} = ${num(p + q)}, ${b} = ${num(w)}<br>${x} = −1 대입: −2${a} = ${num(q - p)}, ${a} = ${num(u)}<br>${a} − ${b} = ${num(v)}` }; }
+      if (L === 3) { const p = R.nz(-4, 4), u = R.nz(-5, 5), w = R.nz(-6, 6); const v = u + w; return { q: `등식 (${polyX([1, p])})(${x} + ${a}) + ${b} = ${iga(polyX([1, p + u, p * u + w]))} ${x}에 대한 항등식일 때, 상수 ${a}, ${b}에 대하여 ${a} + ${b}의 값은?`, a: num(v), n: v, d: [num(u - w), num(p + u + p * u + w), num(p * u + w + u), num(-v), num(u * w)], e: `좌변 = ${poly([[1, sup(x, 2)], [1, `(${a} ${p < 0 ? '−' : '+'} ${Math.abs(p)})${x}`], [p, a], [1, b]])}<br>${a} ${p < 0 ? '−' : '+'} ${Math.abs(p)} = ${num(p + u)} → ${a} = ${num(u)}, ${ka(p)} + ${b} = ${num(p * u + w)} → ${b} = ${num(w)}<br>${a} + ${b} = ${num(v)}` }; }
       if (L === 4) {
         let r1 = R.nz(-3, 3), r2 = R.nz(-3, 3); if (r2 === r1) r2 = -r1;
         const A = R.int(1, 3), B = R.nz(-5, 5), C = R.nz(-6, 6);
         const rhs = padd(padd(psc(pmul([1, -r1], [1, -r2]), A), psc([1, -r1], B)), [C]); const v = A + B + C;
-        return { q: `등식 ${a}(${lin(r1)})(${lin(r2)}) + ${b}(${lin(r1)}) + ${c} = ${polyX(rhs)} 이 ${x}에 대한 항등식일 때, 상수 ${a}, ${b}, ${c}에 대하여 ${a} + ${b} + ${c}의 값은?`, a: num(v), n: v, d: [num(A - B + C), num(A + B - C), num(-A + B + C), num(A * B * C), num(rhs.reduce((s, t) => s + t, 0))], e: `${sup(x, 2)}의 계수 비교: ${a} = ${A}<br>${x} = ${num(r1)} 대입: ${c} = ${num(C)}, ${x} = ${num(r2)} 대입: ${b} = ${num(B)}<br>${a} + ${b} + ${c} = ${num(v)}` };
+        return { q: `등식 ${a}(${lin(r1)})(${lin(r2)}) + ${b}(${lin(r1)}) + ${c} = ${iga(polyX(rhs))} ${x}에 대한 항등식일 때, 상수 ${a}, ${b}, ${c}에 대하여 ${a} + ${b} + ${c}의 값은?`, a: num(v), n: v, d: [num(A - B + C), num(A + B - C), num(-A + B + C), num(A * B * C), num(rhs.reduce((s, t) => s + t, 0))], e: `${sup(x, 2)}의 계수 비교: ${a} = ${A}<br>${x} = ${num(r1)} 대입: ${c} = ${num(C)}, ${x} = ${num(r2)} 대입: ${b} = ${num(B)}<br>${a} + ${b} + ${c} = ${num(v)}` };
       }
       const xs = R.nz(-5, 5), ys = R.nz(-5, 5); const p = xs - ys, q = xs + ys; const v = xs * ys;
       const rhs = poly([[p, k], [q, '']]);
-      return { q: `등식 (${k} + 1)${x} − (${k} − 1)${y} = ${rhs} 이 ${k}의 값에 관계없이 항상 성립할 때, ${x}${y}의 값은?`, a: num(v), n: v, d: [num(-v), num(p * q), num(xs + ys), num(xs - ys), num(v + 1)], e: `(${x} − ${y} − ${paren(p)})${k} + (${x} + ${y} − ${paren(q)}) = 0<br>${x} − ${y} = ${num(p)}, ${x} + ${y} = ${num(q)} → ${x} = ${num(xs)}, ${y} = ${num(ys)}<br>${x}${y} = ${num(v)}` };
+      return { q: `등식 (${k} + 1)${x} − (${k} − 1)${y} = ${iga(rhs)} ${k}의 값에 관계없이 항상 성립할 때, ${x}${y}의 값은?`, a: num(v), n: v, d: [num(-v), num(p * q), num(xs + ys), num(xs - ys), num(v + 1)], e: `(${poly([[1, x], [-1, y], [-p, '']])})${k} + (${poly([[1, x], [1, y], [-q, '']])}) = 0<br>${x} − ${y} = ${num(p)}, ${x} + ${y} = ${num(q)} → ${x} = ${num(xs)}, ${y} = ${num(ys)}<br>${x}${y} = ${num(v)}` };
     },
     // 나머지정리
     { min: 1, max: 4, f: (R, L) => {
@@ -230,7 +232,7 @@
       const p = R.nz(-3, 3);
       if (L === 1) { const q = R.nz(-5, 5); const v = -(p * p + q * p); return { q: `다항식 ${poly([[1, sup(x, 2)], [q, x], [1, a]])}가 ${ro(lin(p))} 나누어떨어질 때, 상수 ${a}의 값은?`, a: num(v), n: v, d: [num(-v), num(p * p - q * q * 0 - q * p), num(-(p * p - q * p)), num(v + p)], e: `<i>f</i>(${num(p)}) = 0<br>${paren(p)}<sup>2</sup> + ${paren(q)}×${paren(p)} + ${a} = 0<br>${a} = ${num(v)}` }; }
       if (L === 2) { const q = R.nz(-3, 3), r = R.nz(-4, 4); const v = -(p ** 3 + q * p * p + r * p); return { q: `다항식 ${poly([[1, sup(x, 3)], [q, sup(x, 2)], [r, x], [1, a]])}가 ${ro(lin(p))} 나누어떨어질 때, 상수 ${a}의 값은?`, a: num(v), n: v, d: [num(-v), num(-(-(p ** 3) + q * p * p - r * p)), num(v + 2), num(p ** 3 + q * p * p - r * p)], e: `<i>f</i>(${num(p)}) = 0<br>${num(p ** 3)} + ${paren(q * p * p)} + ${paren(r * p)} + ${a} = 0<br>${a} = ${num(v)}` }; }
-      if (L === 3) { const q = R.nz(-3, 3), ans = R.nz(-6, 6); const cc = -(p ** 3 + q * p * p + ans * p); const f = poly([[1, sup(x, 3)], [q, sup(x, 2)], [1, a + x], [cc, '']]); return { q: `다항식 ${iga(f)} ${ro(lin(p))} 나누어떨어질 때, 상수 ${a}의 값은?`, a: num(ans), n: ans, d: [num(-ans), num(ans + p), num(ans - p), num(cc), num(ans * 2)], e: `<i>f</i>(${num(p)}) = 0<br>${num(p ** 3)} + ${paren(q * p * p)} + ${paren(p)}${a} + ${paren(cc)} = 0<br>${a} = ${num(ans)}` }; }
+      if (L === 3) { const q = R.nz(-3, 3), ans = R.nz(-6, 6); const cc = -(p ** 3 + q * p * p + ans * p); const f = poly([[1, sup(x, 3)], [q, sup(x, 2)], [1, a + x], [cc, '']]); return { q: `다항식 ${iga(f)} ${ro(lin(p))} 나누어떨어질 때, 상수 ${a}의 값은?`, a: num(ans), n: ans, d: [num(-ans), num(ans + p), num(ans - p), num(cc), num(ans * 2)], e: `<i>f</i>(${num(p)}) = 0<br>${num(p ** 3)} + ${paren(q * p * p)} + ${ka(p)} + ${paren(cc)} = 0<br>${a} = ${num(ans)}` }; }
       let r1 = R.nz(-3, 3), r2 = R.nz(-3, 3), r3 = R.nz(-3, 3); if (r2 === r1) r2 = r1 > 0 ? -r1 : r1 - 1;
       const A = -(r1 + r2 + r3), B = r1 * r2 + r2 * r3 + r3 * r1, C0 = -r1 * r2 * r3;
       const f = poly([[1, sup(x, 3)], [1, a + sup(x, 2)], [1, b + x], [C0, '']]);
@@ -245,7 +247,7 @@
       const A = R.nz(-4, 4), B = R.int(-6, 6); const r1 = A * p + B, r2 = A * q + B;
       const dv = L === 3 ? `(${lin(p)})(${lin(q)})` : polyX([1, -(p + q), p * q]);
       const head = `다항식 ${fx}를 ${ro(lin(p))} 나누었을 때의 나머지는 ${num(r1)}, ${ro(lin(q))} 나누었을 때의 나머지는 ${num(r2)}이다. ${fx}를 ${ro(dv)} 나누었을 때의 나머지`;
-      const e0 = `나머지 ${a}${x} + ${b}: ${num(p)}${a} + ${b} = ${num(r1)}, ${num(q)}${a} + ${b} = ${num(r2)}<br>${a} = ${num(A)}, ${b} = ${num(B)}`;
+      const e0 = `나머지 ${a}${x} + ${b}: ${ka(p)} + ${b} = ${num(r1)}, ${ka(q)} + ${b} = ${num(r2)}<br>${a} = ${num(A)}, ${b} = ${num(B)}`;
       if (L <= 4) return { q: `${head}는?`, a: polyX([A, B]), d: [[B, A], [A, -B], [-A, B], [A + 1, B], [A, B + 1], [-A, -B], [A, r1]].map(cf => polyX(cf)), order: false, e: `${e0}<br>나머지: ${polyX([A, B])}` };
       const t = R.pick([0, 2, -2, 3]); const v = A * t + B;
       return { q: `${head}를 <i>R</i>(<i>x</i>)라 할 때, <i>R</i>(${num(t)})의 값은?`, a: num(v), n: v, d: [num(B * t + A), num(-v), num(r1 + r2), num(A * t - B), num(r1 - r2)], e: `${e0}<br><i>R</i>(${num(t)}) = ${num(A * t)} + ${paren(B)} = ${num(v)}` };
@@ -253,7 +255,7 @@
     // 조립제법
     (R, L) => {
       const deg = L <= 1 ? 2 : L <= 3 ? 3 : 4; const p = L <= 2 ? R.nz(-2, 3) : R.nz(-3, 3);
-      const A = [R.int(1, L >= 4 ? 2 : 1)]; for (let i = 0; i < deg; i++) A.push(R.int(-5, 5));
+      const A = [R.int(1, L >= 4 ? 2 : 1)]; for (let i = 0; i < deg; i++) A.push(i === deg - 1 ? R.nz(-5, 5) : R.int(-5, 5));
       const keys = []; for (let i = 1; i <= deg; i++) keys.push('m' + i, 'b' + i);
       const two = L >= 3; const ks = R.sample(keys, two ? 2 : 1);
       const blanks = {}; blanks[ks[0]] = '(가)'; if (two) blanks[ks[1]] = '(나)';
@@ -277,7 +279,7 @@
       let p = R.nz(-2, 2), q = R.nz(-3, 3); if (q === p) q = -p;
       if (L <= 4) {
         const A = R.nz(-5, 5); const B = -(p ** 3) - A * p; const r = q ** 3 + A * q + B; const v = A + B;
-        return { q: `다항식 ${poly([[1, sup(x, 3)], [1, a + x], [1, b]])}가 ${ro(lin(p))} 나누어떨어지고, ${ro(lin(q))} 나누었을 때의 나머지가 ${num(r)}일 때, 상수 ${a}, ${b}에 대하여 ${a} + ${b}의 값은?`, a: num(v), n: v, d: [num(A - B), num(-v), num(A * B), num(B - A), num(r)], e: `<i>f</i>(${num(p)}) = 0: ${num(p ** 3)} + ${paren(p)}${a} + ${b} = 0<br><i>f</i>(${num(q)}) = ${num(r)}: ${num(q ** 3)} + ${paren(q)}${a} + ${b} = ${num(r)}<br>${a} = ${num(A)}, ${b} = ${num(B)} → ${a} + ${b} = ${num(v)}` };
+        return { q: `다항식 ${poly([[1, sup(x, 3)], [1, a + x], [1, b]])}가 ${ro(lin(p))} 나누어떨어지고, ${ro(lin(q))} 나누었을 때의 나머지가 ${num(r)}일 때, 상수 ${a}, ${b}에 대하여 ${a} + ${b}의 값은?`, a: num(v), n: v, d: [num(A - B), num(-v), num(A * B), num(B - A), num(r)], e: `<i>f</i>(${num(p)}) = 0: ${num(p ** 3)} + ${ka(p)} + ${b} = 0<br><i>f</i>(${num(q)}) = ${num(r)}: ${num(q ** 3)} + ${ka(q)} + ${b} = ${num(r)}<br>${a} = ${num(A)}, ${b} = ${num(B)} → ${a} + ${b} = ${num(v)}` };
       }
       const A = R.nz(-4, 4), B = R.nz(-5, 5), C0 = -(p ** 3 + A * p * p + B * p);
       const r = q ** 3 + A * q * q + B * q + C0; const v = A * B;
@@ -395,7 +397,7 @@
       const N = R.pick(L === 4 ? [6, 8, 10, 12, 15, 18, 20] : [12, 18, 20, 24, 30, 36]);
       const ks = new Set(); const prs = [];
       for (let d = 1; d <= N; d++) if (N % d === 0) { if (L === 4) { ks.add(d - N / d); prs.push(`(${d}, −${N / d})`); } else { ks.add(d + N / d); ks.add(-(d + N / d)); } }
-      if (L === 4) { const v = ks.size; return { q: `${x}에 대한 이차식 ${poly([[1, sup(x, 2)], [1, k + x], [-N, '']])}가 (${x} + ${a})(${x} + ${b}) (${a}, ${b}는 정수) 꼴로 인수분해되도록 하는 정수 ${k}의 개수는?`, a: num(v), n: v, d: [num(v * 2), num(v / 2 | 0 || v + 1), num(v + 1), num(v - 1), num(v + 2)], e: `${a}${b} = −${N}, ${k} = ${a} + ${b}<br>(${a}, ${b}) = ${prs.join(', ')} …<br>${k} = ${[...ks].sort((p, q) => p - q).map(num).join(', ')} → ${v}개` }; }
+      if (L === 4) { const v = ks.size; return { q: `${x}에 대한 이차식 ${iga(poly([[1, sup(x, 2)], [1, k + x], [-N, '']]))} (${x} + ${a})(${x} + ${b}) (${a}, ${b}는 정수) 꼴로 인수분해되도록 하는 정수 ${k}의 개수는?`, a: num(v), n: v, d: [num(v * 2), num(v / 2 | 0 || v + 1), num(v + 1), num(v - 1), num(v + 2)], e: `${a}${b} = −${N}, ${k} = ${a} + ${b}<br>(${a}, ${b}) = ${prs.join(', ')} …<br>${k} = ${[...ks].sort((p, q) => p - q).map(num).join(', ')} → ${v}개` }; }
       const v = N + 1; return { q: `${x}에 대한 이차식 ${iga(poly([[1, sup(x, 2)], [1, k + x], [N, '']]))} (${x} + ${a})(${x} + ${b}) (${a}, ${b}는 정수) 꼴로 인수분해되도록 하는 정수 ${k}의 최댓값은?`, a: num(v), n: v, d: [num(N), num(2 * Math.sqrt(N) | 0), num([...ks].sort((p, q) => q - p)[1]), num(ks.size), num(N + 2)], e: `${a}${b} = ${N}, ${k} = ${a} + ${b}<br>최대: ${a} = 1, ${b} = ${N} → ${k} = ${num(v)}` };
     } },
     // 인수 찾기 (기초)
@@ -495,11 +497,11 @@
     // 복소수 대입
     { min: 3, max: 5, f: (R, L) => {
       const p = R.nz(-3, 3), q = R.int(1, 3); const w0 = [p, q];
-      if (L === 3) { const A = R.nz(-4, 4), B = R.nz(-5, 5); const w = cev([1, A, B], w0); const sq = cpow(w0, 2); const wc = cev([1, A, B], [p, -q]); return { q: `${x} = ${cx(w0)} 일 때, ${polyX([1, A, B])}의 값은?`, a: cx(w), d: [cx(wc) === cx(w) ? cx([w[0] + 2, w[1]]) : cx(wc), cx(cadd(w, [2 * q * q, 0])), ...cxD(w)], order: false, e: `${sup(x, 2)} = ${cx(sq)}<br>(${cx(sq)}) + ${paren(A)}(${cx(w0)}) + ${paren(B)} = ${cx(w)}` }; }
-      if (L === 4) { const C = R.int(-6, 10); const v = C - p * p - q * q; return { q: `${x} = ${cx(w0)} 일 때, ${polyX([1, -2 * p, C])}의 값은?`, a: num(v), n: v, d: [num(C + p * p + q * q), num(C - p * p + q * q), num(-v), cx([v, 2]), num(C)], e: `${x} − ${paren(p)} = ${cx([0, q])} 양변 제곱: ${polyX([1, -2 * p, p * p + q * q])} = 0<br>${polyX([1, -2 * p, C])} = 0 + ${paren(C - p * p - q * q)} = ${num(v)}` }; }
+      if (L === 3) { const A = R.nz(-4, 4), B = R.nz(-5, 5); const w = cev([1, A, B], w0); const sq = cpow(w0, 2); const wc = cev([1, A, B], [p, -q]); return { q: `${x} = ${cx(w0)} 일 때, ${polyX([1, A, B])}의 값은?`, a: cx(w), d: [cx(wc) === cx(w) ? cx([w[0] + 2, w[1]]) : cx(wc), cx(cadd(w, [2 * q * q, 0])), ...cxD(w)], order: false, e: `${sup(x, 2)} = ${cx(sq)}<br>(${cx(sq)}) + ${cm(A)}(${cx(w0)}) + ${paren(B)} = ${cx(w)}` }; }
+      if (L === 4) { const C = R.int(-6, 10); const v = C - p * p - q * q; return { q: `${x} = ${cx(w0)} 일 때, ${polyX([1, -2 * p, C])}의 값은?`, a: num(v), n: v, d: [num(C + p * p + q * q), num(C - p * p + q * q), num(-v), cx([v, 2]), num(C)], e: `${lin(p)} = ${cx([0, q])} 양변 제곱: ${polyX([1, -2 * p, p * p + q * q])} = 0<br>${polyX([1, -2 * p, C])} = 0 + ${paren(C - p * p - q * q)} = ${num(v)}` }; }
       const A = R.nz(-3, 3), B = R.nz(-4, 4), C = R.nz(-5, 5); const w = cev([1, A, B, C], w0);
       const sq = cpow(w0, 2), cu = cpow(w0, 3);
-      return { q: `${x} = ${cx(w0)} 일 때, ${polyX([1, A, B, C])}의 값은?`, a: cx(w), d: [cx(cev([1, A, B, C], [p, -q])), ...cxD(w)], order: false, e: `${sup(x, 2)} = ${cx(sq)}, ${sup(x, 3)} = ${cx(cu)}<br>(${cx(cu)}) + ${paren(A)}(${cx(sq)}) + ${paren(B)}(${cx(w0)}) + ${paren(C)}<br>= ${cx(w)}` };
+      return { q: `${x} = ${cx(w0)} 일 때, ${polyX([1, A, B, C])}의 값은?`, a: cx(w), d: [cx(cev([1, A, B, C], [p, -q])), ...cxD(w)], order: false, e: `${sup(x, 2)} = ${cx(sq)}, ${sup(x, 3)} = ${cx(cu)}<br>(${cx(cu)}) + ${cm(A)}(${cx(sq)}) + ${cm(B)}(${cx(w0)}) + ${paren(C)}<br>= ${cx(w)}` };
     } },
     // 개념
     { min: 1, max: 3, f: (R) => {
@@ -592,7 +594,7 @@
       if (L <= 2) {
         const r = R.nz(-5, 5); let s = R.nz(-5, 5); if (s === r) s = -s; const C = r * s, A = -(r + s);
         const E = `${poly([[1, sup(x, 2)], [1, a + x], [C, '']])} = 0`;
-        if (L === 1) return { q: `이차방정식 ${E}의 한 근이 ${num(r)}일 때, 상수 ${a}의 값은?`, a: num(A), n: A, d: [num(-A), num(s), num(r), num(C)], e: `${x} = ${num(r)} 대입: ${r * r} + ${paren(r)}${a} + ${paren(C)} = 0<br>${a} = ${num(A)}` };
+        if (L === 1) return { q: `이차방정식 ${E}의 한 근이 ${num(r)}일 때, 상수 ${a}의 값은?`, a: num(A), n: A, d: [num(-A), num(s), num(r), num(C)], e: `${x} = ${num(r)} 대입: ${r * r} + ${ka(r)} + ${paren(C)} = 0<br>${a} = ${num(A)}` };
         return { q: `이차방정식 ${E}의 한 근이 ${num(r)}일 때, 다른 한 근은?`, a: num(s), n: s, d: [num(-s), num(-r), num(A), num(C)], e: `두 근의 곱 = ${num(C)}<br>${num(r)} × (다른 근) = ${num(C)} → ${num(s)}` };
       }
       const p = R.nz(-4, 4), q = R.int(1, 4); const A = -2 * p;
@@ -710,7 +712,7 @@
     // 그래프가 지나는 점
     { min: 1, max: 2, f: (R, L) => {
       const A = R.nz(-5, 5), p = R.nz(L === 1 ? 1 : -3, 3), C = R.int(-6, 6); const q = p * p + A * p + C;
-      return { q: `이차함수 ${y} = ${poly([[1, sup(x, 2)], [1, a + x], [C, '']])}의 그래프가 점 ${eul(pt(p, q))} 지날 때, 상수 ${a}의 값은?`, a: num(A), n: A, d: [num(-A), num(A + 1), num(q - C), num(q), num(A - 2)], e: `${x} = ${num(p)}, ${y} = ${num(q)} 대입<br>${num(q)} = ${p * p} + ${paren(p)}${a} + ${paren(C)}<br>${a} = ${num(A)}` };
+      return { q: `이차함수 ${y} = ${poly([[1, sup(x, 2)], [1, a + x], [C, '']])}의 그래프가 점 ${eul(pt(p, q))} 지날 때, 상수 ${a}의 값은?`, a: num(A), n: A, d: [num(-A), num(A + 1), num(q - C), num(q), num(A - 2)], e: `${x} = ${num(p)}, ${y} = ${num(q)} 대입<br>${num(q)} = ${poly([[p * p, ''], [p, a], [C, '']])}<br>${a} = ${num(A)}` };
     } },
   ];
 
