@@ -31,21 +31,21 @@
       <div class="nm">날짜 : ____월 ____일<br>이름 : ____________<br>점수 : ______ / 100</div></div>
       <div class="einfo"><span>${CM.grades[t.grade].label}</span><span>범위 ${t.range}</span><span>${t.level}단계 (${CM.LEVELS[t.level]})</span><span>${t.set}세트</span><span>25문항 · 50분 · 문항당 4점</span></div>`;
   }
-  function examHTML(t) {
+  function examHTML(t, T = false) {
     const qHTML = it => {
       const txt = it.choices.map(c => c.replace(/<[^>]+>/g, ''));
       const maxLen = Math.max(...txt.map(c => c.length)); const tall = it.choices.some(c => /class="fr"|<svg/.test(c));
       const cols = it.choices.some(c => /<svg/.test(c)) ? 2 : maxLen <= 4 ? 5 : maxLen <= 8 ? 3 : maxLen <= 14 ? 2 : 1;
-      return `<div class="q5"><div class="qt"><b>${it.no}.</b><div>${it.q}</div></div><div class="ch5" style="grid-template-columns:repeat(${cols},1fr)">${it.choices.map((c, i) => `<div>${CM.CIRC[i]} ${c}</div>`).join('')}</div></div>`;
+      return `<div class="q5"><div class="qt"><b>${it.no}.</b><div>${it.q}</div></div><div class="ch5" style="grid-template-columns:repeat(${cols},1fr)">${it.choices.map((c, i) => `<div class="${T && i + 1 === it.ans ? 'hit' : ''}">${CM.CIRC[i]} ${c}</div>`).join('')}</div>${T ? `<div class="sol">${it.e}<div class="solA">답 ${CM.CIRC[it.ans - 1]}</div></div>` : ''}</div>`;
     };
     let h = '';
     for (let p = 0; p < 5; p++) {
-      const head = p === 0 ? headHTML(t, '수학 영역 문제지') : `<div class="ehead small"><span>${CM.grades[t.grade].name} · ${t.week}회차 · ${t.level}단계 ${t.set}세트</span><span>${p * 5 + 1}~${p * 5 + 5}번</span></div>`;
+      const head = p === 0 ? headHTML(t, T ? '교사용 손풀이' : '수학 영역 문제지') : `<div class="ehead small"><span>${CM.grades[t.grade].name} · ${t.week}회차 · ${t.level}단계 ${t.set}세트</span><span>${p * 5 + 1}~${p * 5 + 5}번</span></div>`;
       const five = t.items.slice(p * 5, p * 5 + 5).map(qHTML);
-      h += `<div class="page qpage">${head}<div class="q2col"><div class="colL">${five.slice(0, 3).join('')}</div><div class="colR">${five.slice(3).join('')}</div></div><div class="efoot">채수학교습소 · ${p + 1} / 6</div></div>`;
+      h += `<div class="page qpage ${T ? 'teacher' : ''}">${head}<div class="q2col"><div class="colL">${five.slice(0, 3).join('')}</div><div class="colR">${five.slice(3).join('')}</div></div><div class="efoot">채수학교습소 · ${p + 1} / 6</div></div>`;
     }
-    const grid = Array.from({ length: 25 }, (_, i) => `<div class="abox"><b>${i + 1}</b><span></span><i>○ ✕</i></div>`).join('');
-    h += `<div class="page qpage"><div class="ehead small"><span>${CM.grades[t.grade].name} · ${t.week}회차 · ${t.level}단계 ${t.set}세트</span><span>활용법 · 답 적는 곳</span></div>
+    const grid = Array.from({ length: 25 }, (_, i) => `<div class="abox"><b>${i + 1}</b><span>${T ? `<em class="hand">${CM.CIRC[t.items[i].ans - 1]}</em>` : ''}</span><i>○ ✕</i></div>`).join('');
+    h += `<div class="page qpage ${T ? 'teacher' : ''}"><div class="ehead small"><span>${CM.grades[t.grade].name} · ${t.week}회차 · ${t.level}단계 ${t.set}세트</span><span>활용법 · 답 적는 곳</span></div>
       <h2 class="h6">📌 모의고사 활용법</h2>
       <table class="how"><tr><td><span class="nb">1</span></td><td><b>50분</b> 시간을 재고 혼자 풀어요. 모르는 문제는 <b>☆ 표시</b>하고 넘어가요.</td></tr>
       <tr><td><span class="nb">2</span></td><td>문제지 빈칸에 <b>풀이 과정</b>을 꼭 적어요. 답만 쓰지 않아요.</td></tr>
@@ -84,9 +84,9 @@
   function renderExam(mode = 'exam') {
     let body = '', t;
     try { t = testOf(); } catch (e) { body = `<div class="panel">이 학년 문제가 아직 준비 중입니다. (${e.message})</div>`; }
-    if (t) body = mode === 'exam' ? examHTML(t) : mode === 'sheet' ? sheetHTML(t) : mode === 'key' ? keyHTML(t) : mode === 'all' ? examHTML(t) + sheetHTML(t) + keyHTML(t) : allKeysHTML();
+    if (t) body = mode === 'exam' ? examHTML(t) : mode === 'teacher' ? examHTML(t, true) : mode === 'sheet' ? sheetHTML(t) : mode === 'key' ? keyHTML(t) : mode === 'all' ? examHTML(t) + sheetHTML(t) + keyHTML(t) : allKeysHTML();
     main.innerHTML = `<div class="panel noprint">${pickers('e')}
-      <div class="row" style="margin-top:10px"><button class="btn ${mode === 'exam' ? '' : 'line'}" data-m="exam">문제지</button><button class="btn ${mode === 'sheet' ? '' : 'line'}" data-m="sheet">답안지</button><button class="btn ${mode === 'key' ? '' : 'line'}" data-m="key">정답표</button><button class="btn ${mode === 'all' ? '' : 'line'}" data-m="all">문제지+답안지+정답표</button><button class="btn ${mode === 'allkeys' ? '' : 'line'}" data-m="allkeys">이 학년 전체 정답표</button><button class="btn" onclick="print()">🖨 인쇄 / PDF 저장</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn ${mode === 'exam' ? '' : 'line'}" data-m="exam">문제지</button><button class="btn ${mode === 'teacher' ? '' : 'line'}" data-m="teacher">교사용 손풀이</button><button class="btn ${mode === 'sheet' ? '' : 'line'}" data-m="sheet">답안지</button><button class="btn ${mode === 'key' ? '' : 'line'}" data-m="key">정답표</button><button class="btn ${mode === 'all' ? '' : 'line'}" data-m="all">문제지+답안지+정답표</button><button class="btn ${mode === 'allkeys' ? '' : 'line'}" data-m="allkeys">이 학년 전체 정답표</button><button class="btn" onclick="print()">🖨 인쇄 / PDF 저장</button></div>
       <p class="hint">같은 학년·주차·단계·세트는 언제 열어도 같은 시험지가 나옵니다. 인쇄 창에서 'PDF로 저장'을 고르면 파일로 저장됩니다.</p></div>${body}`;
     bindPickers('e', () => renderExam(mode));
     main.querySelectorAll('[data-m]').forEach(b => b.onclick = () => renderExam(b.dataset.m));
@@ -207,7 +207,8 @@
   if (pm) {
     const [g, w, L] = pm.split('-'); document.body.classList.add('pdfmode');
     const tests = CM.SETS.map(s => CM.build(g, +w, +L, s));
-    main.innerHTML = tests.map(examHTML).join('') + keysABC(tests);
+    const kind = new URLSearchParams(location.search).get('kind') || 'student';
+    main.innerHTML = tests.map(t => examHTML(t, kind === 'teacher')).join('');
     document.title = 'ready';
   } else renderExam();
   function keysABC(tests) {
