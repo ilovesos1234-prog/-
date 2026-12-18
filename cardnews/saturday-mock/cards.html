@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans KR',sans-serif;color:#222;background:#ddd}
+.card{width:1080px;height:1350px;background:#fff;position:relative;overflow:hidden;padding:80px 80px 0;margin-bottom:20px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.pill{border:3px solid #5E7D1B;color:#5E7D1B;border-radius:40px;padding:10px 28px;font-weight:700;font-size:28px}
+.pill.fill{background:#84AC26;border-color:#84AC26;color:#fff}
+.num{font-size:56px;font-weight:900;color:#84AC26;margin-top:50px}
+h1{font-size:76px;font-weight:900;line-height:1.25;color:#222;letter-spacing:-2px}
+h1 em{font-style:normal;color:#5E7D1B}
+.foot{position:absolute;left:80px;right:80px;bottom:36px;border-top:4px solid #84AC26;padding-top:18px;display:flex;justify-content:center}
+.logo{display:flex;flex-direction:column;align-items:center}
+.logo .slo{color:#E72827;font-weight:700;font-size:20px;letter-spacing:1px}
+.logo .row{display:flex;align-items:center;gap:12px}
+.logo .name{font-weight:900;font-size:44px;color:#555252;letter-spacing:2px}
+.tiles{display:grid;grid-template-columns:22px 22px;gap:3px;transform:rotate(8deg)}
+.tiles span{width:22px;height:22px;color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:3px}
+.logo .en{font-size:16px;color:#555252;letter-spacing:4px;margin-top:-4px}
+.t1{background:#028AB9}.t2{background:#B34888}.t3{background:#6B4C93}.t4{background:#84AC26}
+.chips{display:flex;gap:14px;flex-wrap:wrap}
+.chip{border-radius:40px;padding:12px 30px;font-size:30px;font-weight:700;color:#fff}
+.list .it{display:flex;align-items:center;gap:30px;padding:28px 0;border-bottom:2px solid #e3e9d3}
+.circle{width:96px;height:96px;border-radius:50%;background:#84AC26;color:#fff;font-weight:900;font-size:40px;display:flex;align-items:center;justify-content:center;flex:none}
+.it b{display:block;font-size:40px;font-weight:900}
+.it small{font-size:28px;color:#555}
+.paper{background:#fff;border:2px solid #ccc;border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.15);padding:26px}
+.paper .ttl{font-size:20px;font-weight:700;text-align:center;color:#555252}
+.paper .sub{font-size:30px;font-weight:900;text-align:center;margin:6px 0 14px}
+.ln{height:10px;background:#e5e5e5;border-radius:5px;margin:10px 0}
+.q{font-size:18px;font-weight:700;color:#5E7D1B;margin-top:14px}
+</style></head><body>
+
+<!-- 1 표지 -->
+<div class="card" id="c1">
+  <div class="top"><div class="pill fill">매주 토요일</div><div class="pill">교습소에서 실전처럼</div></div>
+  <div style="margin-top:70px;font-size:40px;font-weight:700;color:#5E7D1B">채수학 × 토요일</div>
+  <div style="font-size:150px;font-weight:900;letter-spacing:-6px;line-height:1.1;color:#5E7D1B">수학<br>모의고사</div>
+  <div style="font-size:56px;font-weight:900;margin-top:20px">초1부터 고3까지</div>
+  <div style="font-size:34px;font-weight:700;margin-top:10px;color:#555">1주 1단원 · 누적 모의고사</div>
+  <div class="chips" style="margin-top:34px">
+    <div class="chip t1">초등 1~6</div><div class="chip t4">중등 1~3</div><div class="chip t3">고등 1~3</div>
+  </div>
+  <div style="position:absolute;right:70px;top:420px;width:330px;transform:rotate(5deg)" class="paper">
+    <div class="ttl">채수학 토요 모의고사</div><div class="sub">수학 영역</div>
+    <div class="q">1. 다음을 계산하시오.</div><div class="ln"></div><div class="ln" style="width:70%"></div>
+    <div class="q">2. 그래프를 보고 답하시오.</div>
+    <svg width="270" height="110"><line x1="20" y1="95" x2="260" y2="95" stroke="#999" stroke-width="2"/><line x1="30" y1="5" x2="30" y2="105" stroke="#999" stroke-width="2"/><line x1="30" y1="90" x2="240" y2="15" stroke="#84AC26" stroke-width="5"/></svg>
+    <div class="q">3. 풀이 과정을 쓰시오.</div><div class="ln"></div><div class="ln" style="width:60%"></div>
+  </div>
+  <div class="foot"><img src="chaemath-logo.png" style="height:120px"></div>
+</div>
+
+<!-- 2 누적 -->
+<div class="card" id="c2">
+  <div class="top"><div class="pill fill">01</div><div class="pill">채수학 토요 모의고사</div></div>
+  <div class="num">01</div>
+  <h1><em>1주 1단원</em>씩,<br>앞 단원까지 <em>누적</em>해서 봅니다.</h1>
+  <style>.wk{display:flex;align-items:center;gap:14px;margin:14px 0}.wk .w{width:120px;font-size:32px;font-weight:900}
+  .bx{height:76px;width:150px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+  .nw{background:#84AC26;color:#fff}.old{background:#F1F6E4;color:#5E7D1B;border:2px dashed #84AC26}</style>
+  <div style="margin-top:44px">
+    <div class="wk"><div class="w">1주</div><div class="bx nw">1단원</div></div>
+    <div class="wk"><div class="w">2주</div><div class="bx old">1단원</div><div class="bx nw">2단원</div></div>
+    <div class="wk"><div class="w">3주</div><div class="bx old">1단원</div><div class="bx old">2단원</div><div class="bx nw">3단원</div></div>
+    <div class="wk"><div class="w">4주</div><div class="bx old">1단원</div><div class="bx old">2단원</div><div class="bx old">3단원</div><div class="bx nw">4단원</div></div>
+  </div>
+  <div style="display:flex;gap:30px;font-size:24px;margin-top:14px;color:#555"><span><span class="bx nw" style="display:inline-block;width:28px;height:20px;vertical-align:middle"></span> 이번 주 새 단원</span><span><span class="bx old" style="display:inline-block;width:28px;height:20px;vertical-align:middle"></span> 지난 단원 다시</span></div>
+  <div style="margin-top:34px;background:#F1F6E4;border-radius:20px;padding:28px 36px;font-size:31px;line-height:1.6;font-weight:500">
+    배운 단원을 매주 다시 만나니까<br><b style="color:#5E7D1B">잊어버릴 틈 없이, 시험 범위 전체가 쌓입니다.</b>
+  </div>
+  <div class="foot"><img src="chaemath-logo.png" style="height:120px"></div>
+</div>
+
+<!-- 3 학년별 -->
+<div class="card" id="c3">
+  <div class="top"><div class="pill fill">02</div><div class="pill">채수학 토요 모의고사</div></div>
+  <div class="num">02</div>
+  <h1>학년마다 <em>따로 만든</em><br>시험지로 봅니다.</h1>
+  <style>.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+  .g{border-radius:16px;padding:20px 22px;color:#fff}.g b{font-size:38px;font-weight:900;display:block}.g small{font-size:22px;font-weight:500;line-height:1.35;display:block;margin-top:4px}</style>
+  <div class="grid">
+    <div class="g t1"><b>초1</b><small>덧셈·뺄셈 감 잡기</small></div>
+    <div class="g t1"><b>초2</b><small>구구단·받아올림</small></div>
+    <div class="g t1"><b>초3</b><small>분수 첫걸음</small></div>
+    <div class="g t1"><b>초4</b><small>큰 수·분수 계산</small></div>
+    <div class="g t1"><b>초5</b><small>약분·통분 완성</small></div>
+    <div class="g t1"><b>초6</b><small>비와 비율, 중학 준비</small></div>
+    <div class="g t4"><b>중1</b><small>방정식·좌표 기초</small></div>
+    <div class="g t4"><b>중2</b><small>연립방정식·일차함수</small></div>
+    <div class="g t4"><b>중3</b><small>이차방정식·이차함수</small></div>
+    <div class="g t3"><b>고1</b><small>공통수학 내신 대비</small></div>
+    <div class="g t3"><b>고2</b><small>유형별 실전 감각</small></div>
+    <div class="g t3"><b>고3</b><small>수능형 실전 훈련</small></div>
+  </div>
+  <div style="font-size:22px;color:#777;margin-top:18px">* 학년·진도에 따라 단원은 바뀔 수 있습니다.</div>
+  <div class="foot"><img src="chaemath-logo.png" style="height:120px"></div>
+</div>
+
+<!-- 4 푼 다음 -->
+<div class="card" id="c4">
+  <div class="top"><div class="pill fill">03</div><div class="pill">채수학 토요 모의고사</div></div>
+  <div class="num" style="margin-top:30px">03</div>
+  <h1>푼 다음이<br><em>진짜 공부</em>입니다.</h1>
+  <div class="list" style="margin-top:30px">
+    <div class="it" style="padding:14px 0"><div class="circle" style="width:80px;height:80px;font-size:36px">1</div><div><b>그날 바로 채점</b><small>단원별 정답·오답을 한눈에</small></div></div>
+    <div class="it" style="padding:14px 0"><div class="circle" style="width:80px;height:80px;font-size:36px">2</div><div><b>틀린 문제 다시 풀기</b><small>같은 원리의 쌍둥이 문제로 한 번 더</small></div></div>
+    <div class="it" style="padding:14px 0"><div class="circle" style="width:80px;height:80px;font-size:36px">3</div><div><b>점수 변화 그래프</b><small>매주 쌓이는 결과를 학부모님께 안내</small></div></div>
+  </div>
+  <div style="margin-top:20px;background:#F1F6E4;border-radius:20px;padding:22px 30px">
+    <div style="font-size:24px;font-weight:700;color:#5E7D1B">주차별 점수 변화 (예시)</div>
+    <svg width="860" height="175" viewBox="0 0 860 230" font-family="Noto Sans KR">
+      <line x1="40" y1="190" x2="850" y2="190" stroke="#999" stroke-width="2"/>
+      <g font-size="22" fill="#222" text-anchor="middle" font-weight="700">
+        <rect x="90" y="110" width="90" height="80" fill="#c9dc9a" rx="6"/><text x="135" y="100">62</text><text x="135" y="220" font-weight="500">1주</text>
+        <rect x="250" y="95" width="90" height="95" fill="#b3cf6e" rx="6"/><text x="295" y="85">70</text><text x="295" y="220" font-weight="500">2주</text>
+        <rect x="410" y="80" width="90" height="110" fill="#9ebf48" rx="6"/><text x="455" y="70">76</text><text x="455" y="220" font-weight="500">3주</text>
+        <rect x="570" y="55" width="90" height="135" fill="#84AC26" rx="6"/><text x="615" y="45">85</text><text x="615" y="220" font-weight="500">4주</text>
+        <rect x="730" y="35" width="90" height="155" fill="#5E7D1B" rx="6"/><text x="775" y="25">92</text><text x="775" y="220" font-weight="500">5주</text>
+      </g>
+    </svg>
+  </div>
+  <div class="foot"><img src="chaemath-logo.png" style="height:120px"></div>
+</div>
+
+<!-- 5 연락처 -->
+<div class="card" id="c5">
+  <div class="top"><div class="pill fill">상담 문의</div><div class="pill">채수학 토요 모의고사</div></div>
+  <h1 style="margin-top:80px">겨울방학,<br>새 학년 준비는<br><em>매주 토요일 실전</em>부터.</h1>
+  <div style="margin-top:56px;background:#84AC26;border-radius:24px;padding:40px 48px;color:#fff">
+    <div style="font-size:30px;font-weight:700">상담 문의</div>
+    <div style="font-size:88px;font-weight:900;letter-spacing:1px">010-8677-2263</div>
+  </div>
+  <div style="margin-top:36px;font-size:30px;line-height:1.7">
+    <b>대구 수성구 범어동 261-33, 4층</b> (수성구청역 2번 출구)<br>
+    <span style="color:#5E7D1B;font-weight:700">blog.naver.com/chaemath2263</span>
+  </div>
+  <div class="chips" style="margin-top:30px"><div class="chip t1">초등 1~6</div><div class="chip t4">중등 1~3</div><div class="chip t3">고등 1~3</div></div>
+  <div style="margin-top:26px;font-size:24px;color:#555">"수학하는 방법을 가르칩니다" · 교습소 등록번호: 교재2015-225</div>
+  <div class="foot"><img src="chaemath-logo.png" style="height:120px"></div>
+</div>
+</body></html>
