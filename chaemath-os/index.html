@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 교습소 OS</title>
-<meta name="claude:search" content="교습소용 출석·명단·수강료 관리 앱입니다. 학생 명단을 만들고, 날짜별로 등원·지각·결석을 누르고, 달마다 수강료 납부를 체크합니다. 녹색 머리띠와 아래쪽 탭이 있는 휴대폰 앱 모양이며, 등원·하원 시간을 찍고 학부모 알림 문구(문자·카톡용)를 만들며, 결석한 학생의 보강 날짜를 잡고 완료를 체크하는 보강 탭, 월별 출석률 막대그래프와 미납 안내 문구 복사 기능이 있습니다.">
+<meta name="claude:search" content="교습소용 출석·명단·수강료 관리 앱입니다. 학생 명단을 만들고, 날짜별로 등원·지각·결석을 누르고, 달마다 수강료 납부를 체크합니다. 녹색 머리띠와 아래쪽 탭이 있는 휴대폰 앱 모양이며, 등원·하원 시간을 찍고 학부모 알림 문구(도착·하원·결석·보강·수강료 안내, 문자·카톡용)를 만들며, 결석한 학생의 보강 날짜를 잡고 완료를 체크하는 보강 탭, 월별 출석률 막대그래프와 미납 안내 문구 복사 기능이 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -63,8 +63,8 @@ h2{font-size:24px;margin:4px 0 2px;font-weight:900}
 .paid{border:2px solid var(--line);background:none;border-radius:10px;height:40px;min-width:74px;font-weight:700;font-size:14px}
 .paid.on{background:var(--g);border-color:var(--g);color:#fff}
 .amt{font-weight:700;white-space:nowrap}
-#payList .row{flex-wrap:nowrap}#payList .nm{flex:1 1 auto}#payList .amt{font-size:14px}
-@media(max-width:420px){#payList .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto}#payList .amt{grid-column:1/-1;grid-row:2;color:var(--sub);font-weight:500}}
+#payList .row{flex-wrap:nowrap}#payList .msg{margin-left:0}#payList .nm{flex:1 1 auto}#payList .amt{font-size:14px}
+@media(max-width:420px){#payList .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto}#payList .amt{grid-column:1/-1;grid-row:2;color:var(--sub);font-weight:500}}
 .meta{font-size:13px;color:var(--sub)}
 .rep .row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px}
 .track{height:22px;background:var(--gl);border-radius:6px;display:flex;overflow:hidden}
@@ -86,6 +86,8 @@ form.add input,form.add select{height:44px;border:1px solid var(--line);border-r
 .times label{display:flex;align-items:center;gap:6px}
 .times input{height:36px;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:var(--bg);font-size:15px;color:var(--ink)}
 .msg{color:var(--gd);margin-left:auto}
+#mKinds{display:grid;grid-template-columns:repeat(3,1fr)}#mKinds button{border-top:1px solid var(--line)}#mKinds button:nth-child(-n+3){border-top:0}#mKinds button:nth-child(3n+1){border-left:0}
+#mSms[hidden]{display:none!important}
 #mText{font-family:inherit;width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
 .mkbar{background:var(--gl);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:15px}
 .mkbar b{color:var(--gd)}
@@ -321,7 +323,8 @@ function render(){
   $('payList').innerHTML=L.length?L.map(s=>{const p=P[s.id]||{};return `<div class="row"><div class="nm">${esc(s.name)} <small>${esc(s.grade)} · ${p.paid?esc(p.date.slice(5).replace('-','/'))+' '+esc(p.method):'미납'}</small></div>
     <span class="amt">${man(p.paid?p.amount:s.fee)}</span>
     ${p.paid?'':`<select data-method="${esc(s.id)}" aria-label="납부 방법" style="height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 6px">${['계좌','카드','현금'].map(x=>`<option>${x}</option>`).join('')}</select>`}
-    <button class="paid ${p.paid?'on':''}" data-pay="${esc(s.id)}" aria-pressed="${!!p.paid}">${p.paid?'납부 ✓':'납부'}</button></div>`}).join(''):emptyRoster;
+    <button class="paid ${p.paid?'on':''}" data-pay="${esc(s.id)}" aria-pressed="${!!p.paid}">${p.paid?'납부 ✓':'납부'}</button>
+    <button class="btn sm msg" data-msg="${esc(s.id)}" data-kind2="${p.paid?'paid':'fee'}">알림</button></div>`}).join(''):emptyRoster;
 
   // report
   const rm=$('repMonth').value||monthStr;
@@ -344,7 +347,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.att){const d=$('attDate').value||todayStr,o={...(S.att[d]||{})},id=t.dataset.att,a=st(o[id]),k=t.dataset.k;
     if(a.k===k)delete o[id];else o[id]=k==='a'?{k}:{...a,k,in:a.in||(d===todayStr?hm():'')};put('att',d,o)}
   else if(t.dataset.leave){const d=$('attDate').value||todayStr,o={...(S.att[d]||{})},id=t.dataset.leave;o[id]={...st(o[id]),out:hm()};put('att',d,o);openMsg(id,'out')}
-  else if(t.dataset.msg)openMsg(t.dataset.msg)
+  else if(t.dataset.msg)openMsg(t.dataset.msg,t.dataset.kind2)
   else if(t.dataset.pay){const m=$('payMonth').value||monthStr,o={...(S.pay[m]||{})},id=t.dataset.pay,s=S.students[id];
     if(o[id]?.paid)delete o[id];else{const sel=document.querySelector(`[data-method="${CSS.escape(id)}"]`);o[id]={paid:true,amount:Number(s?.fee)||0,date:todayStr,method:sel?.value||'계좌'}}
     put('pay',m,o)}
@@ -365,12 +368,15 @@ $('mkForm').addEventListener('submit',e=>{e.preventDefault();const sid=$('mStu')
   put('mk','m'+Date.now().toString(36),{sid,date:$('mDate').value||todayStr,time:$('mTime').value,from:$('mFrom').value,memo:$('mMemo').value.trim(),done:false});
   $('mFrom').value='';$('mMemo').value='';toast(S.students[sid].name+' 보강을 잡았어요')});
 
-const KINDS={in:'도착',out:'하원',ab:'결석',mk:'보강'};
+const KINDS={in:'도착',out:'하원',ab:'결석',mk:'보강',fee:'수강료',paid:'납부 확인'};
 let msgId=null;
 function msgText(id,kind){const s=S.students[id]||{},d=$('attDate').value||todayStr,a=st((S.att[d]||{})[id]),n=s.name||'';
   const dd=`${Number(d.slice(5,7))}월 ${Number(d.slice(8))}일`;
   const nx=Object.values(S.mk).filter(m=>m.sid===id&&!m.done).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time))[0];
-  return {in:`[채수학교습소] ${n} 학생이 ${dd} ${a.in||hm()}에 교습소에 잘 도착했습니다.`,
+  const pm=$('payMonth').value||monthStr,mo=Number(pm.slice(5)),pp=(S.pay[pm]||{})[id];
+  return {fee:`[채수학교습소] 안녕하세요. ${n} 학생 ${mo}월 수강료 ${won(s.fee)} 납부 안내드립니다. 확인 부탁드리며, 이미 보내셨다면 이 문자는 넘겨 주세요. 감사합니다.`,
+    paid:`[채수학교습소] ${n} 학생 ${mo}월 수강료 ${won(pp?.amount??s.fee)}${pp?.method?' ('+pp.method+')':''} 잘 받았습니다. 감사합니다.`,
+    in:`[채수학교습소] ${n} 학생이 ${dd} ${a.in||hm()}에 교습소에 잘 도착했습니다.`,
     out:`[채수학교습소] ${n} 학생이 ${dd} ${a.out||hm()}에 수업을 마치고 출발했습니다. 오늘도 수고 많았습니다.`,
     ab:`[채수학교습소] 안녕하세요. ${n} 학생이 ${dd} 수업에 오지 않아 연락드립니다. 사정이 있으시면 알려 주세요. 보강 날짜를 함께 잡겠습니다.`,
     mk:nx?`[채수학교습소] ${n} 학생 보강 안내입니다. ${Number(nx.date.slice(5,7))}월 ${Number(nx.date.slice(8))}일(${dow(nx.date)}) ${nx.time||''}에 보강 수업이 있습니다.${nx.memo?' ('+nx.memo+')':''}`:`[채수학교습소] ${n} 학생 보강 날짜를 정해 다시 안내드리겠습니다.`}[kind]}
