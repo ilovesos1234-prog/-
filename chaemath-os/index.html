@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 교습소 OS</title>
-<meta name="claude:search" content="교습소용 출석·명단·수강료 관리 앱입니다. 학생 명단을 만들고, 날짜별로 등원·지각·결석을 누르고, 달마다 수강료 납부를 체크합니다. 녹색 머리띠와 아래쪽 탭이 있는 휴대폰 앱 모양이며, 월별 출석률 막대그래프와 미납 안내 문구 복사 기능이 있습니다.">
+<meta name="claude:search" content="교습소용 출석·명단·수강료 관리 앱입니다. 학생 명단을 만들고, 날짜별로 등원·지각·결석을 누르고, 달마다 수강료 납부를 체크합니다. 녹색 머리띠와 아래쪽 탭이 있는 휴대폰 앱 모양이며, 등원·하원 시간을 찍고 학부모 알림 문구(문자·카톡용)를 만들며, 결석한 학생의 보강 날짜를 잡고 완료를 체크하는 보강 탭, 월별 출석률 막대그래프와 미납 안내 문구 복사 기능이 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -33,7 +33,7 @@ h1{font-size:34px;line-height:1.05;margin:18px 0 4px;font-weight:900}
 .kpi .warn b{color:#ffd84d}
 main{padding:16px 16px 110px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:5}
-nav .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+nav .wrap{display:grid;grid-template-columns:repeat(5,1fr)}
 nav button{border:0;background:none;padding:12px 4px 14px;font-size:14px;font-weight:700;color:var(--sub);min-height:56px;border-top:3px solid transparent}
 nav button[aria-current=page]{color:var(--gd);border-top-color:var(--g)}
 h2{font-size:24px;margin:4px 0 2px;font-weight:900}
@@ -75,6 +75,21 @@ h2{font-size:24px;margin:4px 0 2px;font-weight:900}
 form.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;padding:12px;background:var(--gl);border-radius:14px;margin-bottom:12px}
 form.add input,form.add select{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);font-size:16px;width:100%}
 @media(max-width:560px){form.add{grid-template-columns:1fr 1fr}form.add .btn{grid-column:span 2}.kpi b{font-size:24px}h1{font-size:30px}}
+.mkf{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr)}
+.fl{display:grid;gap:2px;font-size:12px;color:var(--sub)}.fl input,.fl select{color:var(--ink)}.mkf .wide{grid-column:1/-2}.mkf .btn{align-self:end}
+@media(max-width:560px){.mkf{grid-template-columns:1fr 1fr}.mkf .wide{grid-column:1/-1}}
+.sh{font-size:16px;margin:18px 2px 8px;color:var(--gd)}
+.when{flex:0 0 auto;text-align:center;background:var(--gl);color:var(--gd);border-radius:10px;padding:6px 10px;font-weight:900;line-height:1.2;min-width:64px}
+.when small{display:block;font-weight:500;font-size:12px}
+.when.late{background:var(--red);color:#fff}
+.times{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--sub)}
+.times label{display:flex;align-items:center;gap:6px}
+.times input{height:36px;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:var(--bg);font-size:15px;color:var(--ink)}
+.msg{color:var(--gd);margin-left:auto}
+#mText{font-family:inherit;width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical}
+.mkbar{background:var(--gl);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.mkbar b{color:var(--gd)}
+.seg .mkb{min-width:auto;padding:0 8px;color:var(--blue)}
 .note{font-size:13px;color:var(--sub);margin:14px 2px}
 .status{font-size:13px;background:var(--gl);color:var(--gd);border-radius:10px;padding:8px 12px;margin-bottom:12px}
 .status.w{color:var(--red)}
@@ -111,8 +126,9 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 
   <section id="v-att">
     <h2>오늘 출석</h2>
-    <p class="hint">한 번 더 누르면 취소돼요.</p>
+    <p class="hint">등원·지각을 누르면 들어온 시간이, <b>하원</b>을 누르면 나간 시간이 찍혀요. 시간은 눌러서 고칠 수 있어요.</p>
     <div class="bar"><input type="date" id="attDate" aria-label="출석 날짜"><button class="btn sm" id="allP">모두 등원</button></div>
+    <div id="attMk"></div>
     <div class="card" id="attList"></div>
   </section>
 
@@ -121,11 +137,33 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
     <p class="hint">이름 대신 별명이나 번호를 써도 돼요. 줄을 누르면 고칠 수 있어요.</p>
     <form class="add" id="addForm">
       <input id="fName" placeholder="이름 또는 별명" required aria-label="이름">
-      <select id="fGrade" aria-label="학년"><option>중1</option><option selected>중2</option><option>중3</option><option>초6</option><option>고1</option></select>
+      <select id="fGrade" aria-label="학년"><option>초1</option><option>초2</option><option>초3</option><option>초4</option><option>초5</option><option>초6</option><option>중1</option><option selected>중2</option><option>중3</option><option>고1</option><option>고2</option><option>고3</option></select>
       <input id="fFee" type="number" inputmode="numeric" step="10000" min="0" placeholder="월 수강료(원)" aria-label="월 수강료">
       <button class="btn pri">추가</button>
     </form>
     <div class="card" id="rosterList"></div>
+  </section>
+
+  <section id="v-mk" hidden>
+    <h2>보강</h2>
+    <p class="hint">결석한 수업을 언제 채울지 적어 두세요. 끝나면 '완료'를 눌러요.</p>
+    <form class="add mkf" id="mkForm">
+      <label class="fl">학생<select id="mStu" required></select></label>
+      <label class="fl">보강 날짜<input id="mDate" type="date" required></label>
+      <label class="fl">시간<input id="mTime" type="time" value="17:00"></label>
+      <label class="fl">빠진 날 (안 적어도 됨)<input id="mFrom" type="date"></label>
+      <label class="fl wide">메모<input id="mMemo" placeholder="예: 일차방정식 활용"></label>
+      <button class="btn pri">보강 잡기</button>
+    </form>
+    <div class="sum">
+      <div><b id="mkUp">0</b><span>남은 보강</span></div>
+      <div><b id="mkWeek">0</b><span>이번 주</span></div>
+      <div class="r"><b id="mkLate">0</b><span>날짜 지남</span></div>
+    </div>
+    <h3 class="sh">예정</h3>
+    <div class="card" id="mkList"></div>
+    <h3 class="sh">완료</h3>
+    <div class="card" id="mkDone"></div>
   </section>
 
   <section id="v-pay" hidden>
@@ -155,6 +193,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <nav><div class="wrap">
   <button data-v="att" aria-current="page">출석</button>
   <button data-v="roster">명단</button>
+  <button data-v="mk">보강</button>
   <button data-v="pay">수강료</button>
   <button data-v="rep">보고</button>
 </div></nav>
@@ -162,10 +201,18 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <dialog id="dlg"><form method="dialog" id="editForm">
   <h2 style="font-size:20px;margin:0">학생 정보</h2>
   <label>이름 또는 별명<input id="eName" required></label>
-  <label>학년<select id="eGrade"><option>초6</option><option>중1</option><option>중2</option><option>중3</option><option>고1</option></select></label>
+  <label>학년<select id="eGrade"><option>초1</option><option>초2</option><option>초3</option><option>초4</option><option>초5</option><option>초6</option><option>중1</option><option>중2</option><option>중3</option><option>고1</option><option>고2</option><option>고3</option></select></label>
   <label>월 수강료(원)<input id="eFee" type="number" inputmode="numeric" step="10000" min="0"></label>
   <label>메모<input id="eMemo" placeholder="예: 화·목 반"></label>
+  <label>학부모 휴대폰 (알림 문자용, 안 적어도 됨)<input id="ePhone" type="tel" inputmode="tel" placeholder="010-0000-0000"></label>
   <div class="acts"><button type="button" class="btn del" id="eDel">삭제</button><button type="button" class="btn" id="eCancel">닫기</button><button class="btn pri">저장</button></div>
+</form></dialog>
+<dialog id="mdlg"><form method="dialog" id="mForm">
+  <h2 style="font-size:20px;margin:0" id="mTitle">학부모 알림</h2>
+  <div class="seg" role="group" aria-label="알림 종류" id="mKinds"></div>
+  <textarea id="mText" aria-label="보낼 내용"></textarea>
+  <p class="meta" id="mTo" style="margin:0"></p>
+  <div class="acts"><button type="button" class="btn" id="mClose">닫기</button><a class="btn" id="mSms" style="display:inline-grid;place-items:center;text-decoration:none">문자 앱 열기</a><button type="button" class="btn pri" id="mCopy">복사 (카톡에 붙여넣기)</button></div>
 </form></dialog>
 <div class="toast" id="toast"></div>
 
@@ -179,17 +226,20 @@ const todayStr=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate(
 const monthStr=todayStr.slice(0,7);
 const won=n=>(Number(n)||0).toLocaleString('ko-KR')+'원';
 const man=n=>{n=Number(n)||0;return n>=10000?(Math.round(n/1000)/10).toLocaleString('ko-KR')+'만원':won(n)};
-const GO=['초6','중1','중2','중3','고1'];
+const GO=["초1", "초2", "초3", "초4", "초5", "초6", "중1", "중2", "중3", "고1", "고2", "고3"];
 
-const S={students:{},att:{},pay:{}};
+const S={students:{},att:{},pay:{},mk:{}};
+const st=v=>typeof v==='string'?{k:v}:(v||{});
+const hm=()=>{const x=new Date();return pad(x.getHours())+':'+pad(x.getMinutes())};
+const COLS=['students','att','pay','mk'];
 let view='att';
-$('attDate').value=todayStr;$('payMonth').value=monthStr;$('repMonth').value=monthStr;
+$('attDate').value=todayStr;$('mDate').value=todayStr;$('payMonth').value=monthStr;$('repMonth').value=monthStr;
 $('todayTxt').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 ${'일월화수목금토'[now.getDay()]}요일`;
 
 /* ---------- storage: db if available, else this browser ---------- */
 let db=null,mode='wait';
 const LK='chaemath-os-v1';
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d){Object.assign(S,d)}}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d){Object.assign(S,d);S.mk=S.mk||{}}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
 function setStatus(t,w){const s=$('status');s.textContent=t;s.className='status'+(w?' w':'');s.hidden=!t}
 async function put(col,id,data){
@@ -204,16 +254,20 @@ const timer=setTimeout(()=>startLocal('서버 연결이 늦어 이 기기에만 
   try{db=await window.claude?.use?.('db')}catch(e){db=null}
   if(!db){clearTimeout(timer);startLocal('지금은 이 기기에만 저장돼요. claude.ai에 로그인하면 휴대폰·노트북이 함께 바뀝니다.');return}
   let got=0;
-  for(const col of ['students','att','pay']){
+  for(const col of COLS){
     db.collection(col).onSnapshot(snap=>{
       if(mode!=='db'){mode='db';clearTimeout(timer)}
       const o={};snap.docs.forEach(d=>o[d.id]=d.data());S[col]=o;
-      if(++got>=3)setStatus('');render();
+      if(++got>=COLS.length)setStatus('');render();
     },()=>{clearTimeout(timer);startLocal('저장소를 열지 못해 이 기기에만 저장하고 있어요.')});
   }
 })();
 
 /* ---------- helpers ---------- */
+function ymd(x){return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`}
+const md=d=>d?Number(d.slice(5,7))+'/'+Number(d.slice(8)):'';
+const dow=d=>d?'일월화수목금토'[new Date(d+'T00:00').getDay()]:'';
+const mkOf=(sid,from)=>Object.values(S.mk).some(m=>m.sid===sid&&m.from===from);
 function list(){return Object.entries(S.students).map(([id,s])=>({id,...s})).sort((a,b)=>GO.indexOf(a.grade)-GO.indexOf(b.grade)||String(a.name).localeCompare(b.name,'ko'))}
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)}
 const emptyRoster=`<div class="empty">아직 학생이 없어요.<br><br><button class="btn pri" data-go="roster">명단에서 학생 추가</button> <button class="btn" data-sample>예시 6명 넣어 보기</button></div>`;
@@ -222,15 +276,37 @@ const emptyRoster=`<div class="empty">아직 학생이 없어요.<br><br><button
 function render(){
   const L=list();
   const day=S.att[todayStr]||{};
-  const c={p:0,l:0,a:0};Object.values(day).forEach(v=>c[v]!=null&&c[v]++);
+  const c={p:0,l:0,a:0};Object.values(day).forEach(v=>{const k=st(v).k;c[k]!=null&&c[k]++});
   $('kP').textContent=c.p;$('kL').textContent=c.l;$('kA').textContent=c.a;
   const pm=S.pay[monthStr]||{};
   $('kU').textContent=L.filter(s=>!pm[s.id]?.paid).length;
 
   // attendance
   const d=$('attDate').value||todayStr, A=S.att[d]||{};
-  $('attList').innerHTML=L.length?L.map(s=>`<div class="row"><div class="nm">${esc(s.name)} <small>${esc(s.grade)}${s.memo?' · '+esc(s.memo):''}</small></div>
-    <div class="seg" role="group" aria-label="${esc(s.name)} 출석">${[['p','등원'],['l','지각'],['a','결석']].map(([k,t])=>`<button data-att="${esc(s.id)}" data-k="${k}" class="${A[s.id]===k?'on '+k:''}" aria-pressed="${A[s.id]===k}">${t}</button>`).join('')}</div></div>`).join(''):emptyRoster;
+  $('attList').innerHTML=L.length?L.map(s=>{const a=st(A[s.id]);const here=a.k==='p'||a.k==='l';return `<div class="row"><div class="nm">${esc(s.name)} <small>${esc(s.grade)}${s.memo?' · '+esc(s.memo):''}</small></div>
+<div class="seg" role="group" aria-label="${esc(s.name)} 출석">${[['p','등원'],['l','지각'],['a','결석']].map(([k,t])=>`<button data-att="${esc(s.id)}" data-k="${k}" class="${a.k===k?'on '+k:''}" aria-pressed="${a.k===k}">${t}</button>`).join('')}</div>
+    ${here?`<div class="times"><label>들어옴<input type="time" data-tin="${esc(s.id)}" value="${esc(a.in||'')}"></label>
+      ${a.out?`<label>나감<input type="time" data-tout="${esc(s.id)}" value="${esc(a.out)}"></label>`:`<button class="btn sm" data-leave="${esc(s.id)}">하원</button>`}
+      <button class="btn sm msg" data-msg="${esc(s.id)}">학부모 알림</button></div>`:''}
+    ${a.k==='a'?`<div class="times"><button class="btn sm" data-mkfor="${esc(s.id)}" style="color:var(--blue)">${mkOf(s.id,d)?'보강 잡힘 ✓':'+ 보강 잡기'}</button><button class="btn sm msg" data-msg="${esc(s.id)}">학부모 알림</button></div>`:''}</div>`}).join(''):emptyRoster;
+
+  // makeups
+  const M=Object.entries(S.mk).map(([id,m])=>({id,...m,name:S.students[m.sid]?.name||'(지운 학생)'}));
+  const up=M.filter(m=>!m.done).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const dn=M.filter(m=>m.done).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
+  const wk=new Date(now);wk.setDate(wk.getDate()+(7-wk.getDay())%7);const wkEnd=ymd(wk);
+  $('mkUp').textContent=up.length;$('mkWeek').textContent=up.filter(m=>m.date>=todayStr&&m.date<=wkEnd).length;$('mkLate').textContent=up.filter(m=>m.date<todayStr).length;
+  const mkRow=m=>`<div class="row"><div class="when ${!m.done&&m.date<todayStr?'late':''}">${esc(md(m.date))}<small>${esc(dow(m.date))} ${esc(m.time||'')}</small></div>
+    <div class="nm">${esc(m.name)} <small>${m.from?'빠진 날 '+esc(md(m.from)):''}${m.from&&m.memo?' · ':''}${esc(m.memo||'')}</small></div>
+    ${m.done?`<button class="btn sm" data-mkdone="${esc(m.id)}">되돌리기</button>`:`<button class="paid" data-mkdone="${esc(m.id)}">완료</button>`}
+    <button class="btn sm" data-mkdel="${esc(m.id)}" aria-label="삭제" style="color:var(--red)">삭제</button></div>`;
+  $('mkList').innerHTML=up.length?up.map(mkRow).join(''):'<div class="empty">잡힌 보강이 없어요.</div>';
+  $('mkDone').innerHTML=dn.length?dn.map(mkRow).join(''):'<div class="empty">아직 완료한 보강이 없어요.</div>';
+  const td=up.filter(m=>m.date===todayStr);
+  $('attMk').innerHTML=td.length?`<div class="mkbar"><b>오늘 보강 ${td.length}명</b> · ${td.map(m=>esc(m.name)+' '+esc(m.time||'')).join(', ')}</div>`:'';
+  const sel=$('mStu'),cur=sel.value;
+  sel.innerHTML='<option value="">학생 고르기</option>'+L.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.grade)})</option>`).join('');
+  if(cur&&S.students[cur])sel.value=cur;
 
   // roster
   $('rosterList').innerHTML=L.length?L.map(s=>`<button class="row" data-edit="${esc(s.id)}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left"><span class="nm">${esc(s.name)} <small>${esc(s.grade)}${s.memo?' · '+esc(s.memo):''}</small></span><span class="amt">${s.fee?won(s.fee):'수강료 미입력'}</span></button>`).join(''):emptyRoster;
@@ -251,36 +327,70 @@ function render(){
   const rm=$('repMonth').value||monthStr;
   const days=Object.keys(S.att).filter(k=>k.startsWith(rm)).sort();
   $('repNote').textContent=days.length?`${rm.replace('-','년 ')}월 · 출석 기록한 날 ${days.length}일`:'이 달에는 아직 출석 기록이 없어요.';
-  $('repList').innerHTML=L.length?L.map(s=>{const t={p:0,l:0,a:0};days.forEach(k=>{const v=S.att[k][s.id];if(t[v]!=null)t[v]++});const tot=t.p+t.l+t.a;const w=k=>tot?t[k]/tot*100:0;const r=tot?Math.round((t.p+t.l)/tot*100):0;
-    return `<div class="row"><div class="nm">${esc(s.name)} <small>등원 ${t.p} · 지각 ${t.l} · 결석 ${t.a}</small></div>
+  $('repList').innerHTML=L.length?L.map(s=>{const t={p:0,l:0,a:0};days.forEach(k=>{const v=st(S.att[k][s.id]).k;if(t[v]!=null)t[v]++});const tot=t.p+t.l+t.a;const w=k=>tot?t[k]/tot*100:0;const r=tot?Math.round((t.p+t.l)/tot*100):0;
+    return `<div class="row"><div class="nm">${esc(s.name)} <small>등원 ${t.p} · 지각 ${t.l} · 결석 ${t.a}${(()=>{const k=Object.values(S.mk).filter(m=>m.sid===s.id&&m.done&&m.date.startsWith(rm)).length;return k?' · 보강 '+k:''})()}</small></div>
     <div class="track" aria-label="출석률 ${r}%"><i style="width:${w('p')}%;background:var(--g)"></i><i style="width:${w('l')}%;background:var(--yel)"></i><i style="width:${w('a')}%;background:var(--red)"></i></div>
     <div class="pct" style="color:${tot&&r<80?'var(--red)':'inherit'}">${tot?r+'%':'-'}</div></div>`}).join(''):emptyRoster;
 }
 
 /* ---------- events ---------- */
-function show(v){view=v;['att','roster','pay','rep'].forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
+function show(v){view=v;['att','roster','mk','pay','rep'].forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)});
 ['attDate','payMonth','repMonth'].forEach(i=>$(i).addEventListener('change',render));
+$('attList').addEventListener('change',e=>{const i=e.target,id=i.dataset.tin||i.dataset.tout;if(!id)return;const d=$('attDate').value||todayStr,o={...(S.att[d]||{})};o[id]={...st(o[id]),[i.dataset.tin?'in':'out']:i.value};put('att',d,o)});
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.att){const d=$('attDate').value||todayStr,o={...(S.att[d]||{})};o[t.dataset.att]===t.dataset.k?delete o[t.dataset.att]:o[t.dataset.att]=t.dataset.k;put('att',d,o)}
+  if(t.dataset.att){const d=$('attDate').value||todayStr,o={...(S.att[d]||{})},id=t.dataset.att,a=st(o[id]),k=t.dataset.k;
+    if(a.k===k)delete o[id];else o[id]=k==='a'?{k}:{...a,k,in:a.in||(d===todayStr?hm():'')};put('att',d,o)}
+  else if(t.dataset.leave){const d=$('attDate').value||todayStr,o={...(S.att[d]||{})},id=t.dataset.leave;o[id]={...st(o[id]),out:hm()};put('att',d,o);openMsg(id,'out')}
+  else if(t.dataset.msg)openMsg(t.dataset.msg)
   else if(t.dataset.pay){const m=$('payMonth').value||monthStr,o={...(S.pay[m]||{})},id=t.dataset.pay,s=S.students[id];
     if(o[id]?.paid)delete o[id];else{const sel=document.querySelector(`[data-method="${CSS.escape(id)}"]`);o[id]={paid:true,amount:Number(s?.fee)||0,date:todayStr,method:sel?.value||'계좌'}}
     put('pay',m,o)}
+  else if(t.dataset.mkfor){const d=$('attDate').value||todayStr;show('mk');render();$('mStu').value=t.dataset.mkfor;$('mFrom').value=d;$('mDate').focus()}
+  else if(t.dataset.mkdone){const m=S.mk[t.dataset.mkdone];if(m){put('mk',t.dataset.mkdone,{...m,done:!m.done});toast(m.done?'예정으로 되돌렸어요':'보강 완료!')}}
+  else if(t.dataset.mkdel){if(t.dataset.sure){put('mk',t.dataset.mkdel,null);toast('보강을 지웠어요')}else{t.dataset.sure=1;t.textContent='정말?'}}
   else if(t.dataset.edit)openEdit(t.dataset.edit);
   else if(t.dataset.go)show(t.dataset.go);
   else if('sample' in t.dataset){[['김하늘','중2',300000,'화·목'],['박서진','중2',300000,'화·목'],['이도윤','중2',320000,'월·수·금'],['강시우','중3',350000,'월·수·금'],['정민재','중3',350000,'화·목'],['최유나','중1',280000,'월·수']].forEach(([name,grade,fee,memo],i)=>put('students','ex'+i,{name,grade,fee,memo:memo+' (예시)'}));toast('예시 학생 6명을 넣었어요')}
 });
-$('allP').addEventListener('click',()=>{const d=$('attDate').value||todayStr,o={...(S.att[d]||{})};list().forEach(s=>{if(!o[s.id])o[s.id]='p'});put('att',d,o);toast('빈 칸을 모두 등원으로 채웠어요')});
+$('allP').addEventListener('click',()=>{const d=$('attDate').value||todayStr,o={...(S.att[d]||{})};const tm=hm();list().forEach(s=>{if(!st(o[s.id]).k)o[s.id]={k:'p',in:tm}});put('att',d,o);toast('빈 칸을 모두 등원으로 채웠어요')});
 
 $('addForm').addEventListener('submit',e=>{e.preventDefault();const name=$('fName').value.trim();if(!name)return;
   put('students','s'+Date.now().toString(36),{name,grade:$('fGrade').value,fee:Number($('fFee').value)||0,memo:''});
   $('fName').value='';$('fFee').value='';$('fName').focus();toast(name+' 학생을 추가했어요')});
 
+$('mkForm').addEventListener('submit',e=>{e.preventDefault();const sid=$('mStu').value;if(!sid){toast('학생을 골라 주세요');return}
+  put('mk','m'+Date.now().toString(36),{sid,date:$('mDate').value||todayStr,time:$('mTime').value,from:$('mFrom').value,memo:$('mMemo').value.trim(),done:false});
+  $('mFrom').value='';$('mMemo').value='';toast(S.students[sid].name+' 보강을 잡았어요')});
+
+const KINDS={in:'도착',out:'하원',ab:'결석',mk:'보강'};
+let msgId=null;
+function msgText(id,kind){const s=S.students[id]||{},d=$('attDate').value||todayStr,a=st((S.att[d]||{})[id]),n=s.name||'';
+  const dd=`${Number(d.slice(5,7))}월 ${Number(d.slice(8))}일`;
+  const nx=Object.values(S.mk).filter(m=>m.sid===id&&!m.done).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time))[0];
+  return {in:`[채수학교습소] ${n} 학생이 ${dd} ${a.in||hm()}에 교습소에 잘 도착했습니다.`,
+    out:`[채수학교습소] ${n} 학생이 ${dd} ${a.out||hm()}에 수업을 마치고 출발했습니다. 오늘도 수고 많았습니다.`,
+    ab:`[채수학교습소] 안녕하세요. ${n} 학생이 ${dd} 수업에 오지 않아 연락드립니다. 사정이 있으시면 알려 주세요. 보강 날짜를 함께 잡겠습니다.`,
+    mk:nx?`[채수학교습소] ${n} 학생 보강 안내입니다. ${Number(nx.date.slice(5,7))}월 ${Number(nx.date.slice(8))}일(${dow(nx.date)}) ${nx.time||''}에 보강 수업이 있습니다.${nx.memo?' ('+nx.memo+')':''}`:`[채수학교습소] ${n} 학생 보강 날짜를 정해 다시 안내드리겠습니다.`}[kind]}
+function openMsg(id,kind){const d=$('attDate').value||todayStr,a=st((S.att[d]||{})[id]);msgId=id;
+  kind=kind||(a.k==='a'?'ab':a.out?'out':'in');
+  $('mTitle').textContent=(S.students[id]?.name||'')+' 학부모 알림';
+  $('mKinds').innerHTML=Object.entries(KINDS).map(([k,t])=>`<button type="button" data-kind="${k}" class="${k===kind?'on p':''}">${t}</button>`).join('');
+  $('mText').value=msgText(id,kind);
+  const ph=(S.students[id]?.phone||'').replace(/[^0-9+]/g,'');
+  $('mSms').hidden=!ph;if(ph)$('mSms').href=`sms:${ph}?body=${encodeURIComponent($('mText').value)}`;
+  $('mTo').textContent=ph?`받는 사람: ${S.students[id].phone} · 문자 앱이 안 열리면 복사해서 보내 주세요.`:'명단에서 학부모 휴대폰을 넣으면 문자 앱으로 바로 열 수 있어요.';
+  if(!$('mdlg').open)$('mdlg').showModal()}
+$('mKinds').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(b&&msgId)openMsg(msgId,b.dataset.kind)});
+$('mText').addEventListener('input',()=>{const a=$('mSms');if(!a.hidden)a.href=a.href.split('?')[0]+'?body='+encodeURIComponent($('mText').value)});
+$('mCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('mText').value);toast('복사했어요. 카톡이나 문자에 붙여 넣으세요')}catch(e){$('mText').select();toast('글을 길게 눌러 복사해 주세요')}});
+$('mClose').addEventListener('click',()=>$('mdlg').close());
+
 let editId=null;
-function openEdit(id){const s=S.students[id];if(!s)return;editId=id;$('eName').value=s.name;$('eGrade').value=s.grade;$('eFee').value=s.fee||'';$('eMemo').value=s.memo||'';$('dlg').showModal()}
-$('editForm').addEventListener('submit',e=>{e.preventDefault();if(!editId)return;put('students',editId,{name:$('eName').value.trim()||'이름 없음',grade:$('eGrade').value,fee:Number($('eFee').value)||0,memo:$('eMemo').value.trim()});$('dlg').close();toast('저장했어요')});
+function openEdit(id){const s=S.students[id];if(!s)return;editId=id;$('eName').value=s.name;$('eGrade').value=s.grade;$('eFee').value=s.fee||'';$('eMemo').value=s.memo||'';$('ePhone').value=s.phone||'';$('dlg').showModal()}
+$('editForm').addEventListener('submit',e=>{e.preventDefault();if(!editId)return;put('students',editId,{name:$('eName').value.trim()||'이름 없음',grade:$('eGrade').value,fee:Number($('eFee').value)||0,memo:$('eMemo').value.trim(),phone:$('ePhone').value.trim()});$('dlg').close();toast('저장했어요')});
 $('eCancel').addEventListener('click',()=>$('dlg').close());
 $('eDel').addEventListener('click',()=>{if($('eDel').dataset.sure){put('students',editId,null);$('dlg').close();toast('삭제했어요')}else{$('eDel').dataset.sure=1;$('eDel').textContent='한 번 더 누르면 삭제'}});
 $('dlg').addEventListener('close',()=>{delete $('eDel').dataset.sure;$('eDel').textContent='삭제'});
